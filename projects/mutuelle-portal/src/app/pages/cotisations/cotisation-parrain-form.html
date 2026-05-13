@@ -1,0 +1,363 @@
+<div class="container mx-auto px-4 py-6 max-w-6xl">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Nouvelle Cotisation Parrain</h1>
+            <p class="text-sm text-slate-500 mt-1">Le parrain paie pour un ou plusieurs filleuls</p>
+        </div>
+        <a [routerLink]="['/cotisations/parrains']"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Retour
+        </a>
+    </div>
+
+    <!-- Message d'erreur global -->
+    @if (errorMessage()) {
+    <div class="mb-5 p-4 bg-danger/10 border border-danger/30 rounded-lg flex items-start gap-3">
+        <i data-lucide="alert-circle" class="h-5 w-5 text-danger mt-0.5"></i>
+        <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+    </div>
+    }
+
+    <form [formGroup]="cotisationForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Section: Sélection du Parrain -->
+        <div class="box box--stacked p-5 mb-5">
+            <div class="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <i data-lucide="user-check" class="h-5 w-5 text-primary"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold text-slate-700">Sélection du Parrain</h3>
+                    <p class="text-sm text-slate-500">Choisissez le parrain qui effectue le paiement</p>
+                </div>
+            </div>
+
+            <!-- Champ de recherche parrain -->
+            <div class="relative mb-3">
+                <input type="text"
+                    placeholder="Rechercher un parrain..."
+                    [value]="searchTermParrain()"
+                    (input)="searchTermParrain.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 pl-9 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+                <i data-lucide="search" class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"></i>
+            </div>
+
+            <!-- Liste des parrains -->
+            <div class="border border-slate-300 rounded-lg max-h-64 overflow-y-auto">
+                @if (parrains().length === 0) {
+                    <div class="p-4 text-center text-slate-500 text-sm">
+                        Aucun parrain disponible
+                    </div>
+                } @else if (getFilteredParrains().length === 0) {
+                    <div class="p-4 text-center text-slate-500 text-sm">
+                        Aucun parrain ne correspond à votre recherche
+                    </div>
+                } @else {
+                    @for (parrain of getFilteredParrains(); track parrain.id) {
+                        <label class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100 last:border-0"
+                            [ngClass]="selectedParrainId() === toStringId(parrain.id) ? 'bg-primary/5' : ''">
+                            <input 
+                                type="radio"
+                                name="parrainRadio"
+                                [checked]="selectedParrainId() === toStringId(parrain.id)"
+                                (change)="selectParrain(parrain.id)"
+                                class="w-4 h-4 text-primary border-slate-300 focus:ring-primary"
+                            />
+                            <div class="flex-1">
+                                <div class="text-sm font-medium text-slate-900">{{ parrain.nom }}</div>
+                                <div class="text-xs text-slate-500">{{ parrain.filleuls?.length || 0 }} personne(s) parrainée(s)</div>
+                            </div>
+                        </label>
+                    }
+                }
+            </div>
+
+            <!-- Info parrain sélectionné -->
+            @if (selectedParrainInfo()) {
+                <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div class="flex items-center gap-2 text-sm text-blue-800">
+                        <i data-lucide="info" class="h-4 w-4"></i>
+                        <span>Parrain: <span class="font-medium">{{ selectedParrainInfo()!.systemeAdhesionNom }}</span></span>
+                        <span class="mx-2">•</span>
+                        <span>Montant par cotisation: <span class="font-medium">{{ selectedParrainInfo()!.montantCotisation | number:'1.0-0' }} FCFA</span></span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Section: Sélection des Filleuls (Bénéficiaires) -->
+        @if (selectedParrainId()) {
+            <div class="box box--stacked p-5 mb-5">
+                <div class="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                        <i data-lucide="users" class="h-5 w-5 text-primary"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-700">Sélection des personnes parrainées</h3>
+                        <p class="text-sm text-slate-500">Cochez une ou plusieurs personnes parrainées pour lesquels le parrain paie</p>
+                    </div>
+                </div>
+
+                <!-- Champ de recherche -->
+                <div class="relative mb-3">
+                    <input type="text"
+                        placeholder="Rechercher une personne parrainée..."
+                        [value]="searchTermBeneficiaire()"
+                        (input)="searchTermBeneficiaire.set($any($event.target).value)"
+                        class="w-full rounded-md border border-slate-200 px-3 py-2 pl-9 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+                    <i data-lucide="search" class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"></i>
+                </div>
+
+                <!-- Liste des filleuls -->
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                    @if (filteredBeneficiaires().length === 0) {
+                        <div class="p-4 text-center text-slate-500 text-sm border border-slate-200 rounded-lg">
+                            Aucun filleul pour ce parrain
+                        </div>
+                    } @else if (getFilteredBeneficiairesWithSearch().length === 0) {
+                        <div class="p-4 text-center text-slate-500 text-sm border border-slate-200 rounded-lg">
+                            Aucun filleul ne correspond à votre recherche
+                        </div>
+                    } @else {
+                        @for (filleul of getFilteredBeneficiairesWithSearch(); track filleul.id) {
+                            <div class="border rounded-lg p-3"
+                                [ngClass]="isBeneficiaireSelected(filleul.id) ? 'border-primary bg-primary/5' : 'border-slate-200 hover:border-slate-300'">
+                                
+                                <!-- Ligne avec checkbox et info -->
+                                <label class="flex items-start gap-3 cursor-pointer">
+                                    <input 
+                                        type="checkbox"
+                                        [checked]="isBeneficiaireSelected(filleul.id)"
+                                        (change)="toggleBeneficiaire($event, filleul.id)"
+                                        class="mt-1 w-4 h-4 text-primary border-slate-300 rounded focus:ring-primary"
+                                    />
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-slate-900">{{ filleul.nom }} {{ filleul.prenom }}</div>
+                                        <div class="text-xs text-slate-500">
+                                            Type: {{ filleul.type === 'ADHERENT' ? 'Adhérent' : 'Personne à charge' }}
+                                            @if (filleul.systemeAdhesionNom) {
+                                                • Système: {{ filleul.systemeAdhesionNom }}
+                                            }
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <!-- Champs inline quand sélectionné -->
+                                @if (isBeneficiaireSelected(filleul.id)) {
+                                    @for (benef of selectedBeneficiaires(); track benef.id) {
+                                        @if (benef.id === filleul.id) {
+                                            <div class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3">
+                                                <!-- Date de Cotisation -->
+                                                <div>
+                                                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                                                        Date <span class="text-danger">*</span>
+                                                    </label>
+                                                    <input type="date"
+                                                        [value]="benef.dateCotisation"
+                                                        (input)="updateBeneficiaireField(benef.id, 'dateCotisation', $any($event.target).value)"
+                                                        class="w-full rounded-md border border-slate-200 px-2 py-1.5 text-xs shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                                </div>
+
+                                                <!-- Période d'Observation -->
+                                                <div>
+                                                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                                                        Période (jours) <span class="text-danger">*</span>
+                                                    </label>
+                                                    <input type="number"
+                                                        [value]="benef.periodeObservation"
+                                                        (input)="updateBeneficiaireField(benef.id, 'periodeObservation', $any($event.target).value)"
+                                                        class="w-full rounded-md border border-slate-200 px-2 py-1.5 text-xs shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                                </div>
+
+                                                <!-- Montant Payé -->
+                                                <div>
+                                                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                                                        Montant <span class="text-danger">*</span>
+                                                    </label>
+                                                    <input type="number"
+                                                        [value]="benef.montantPaye"
+                                                        (input)="updateBeneficiaireField(benef.id, 'montantPaye', $any($event.target).value)"
+                                                        class="w-full rounded-md border border-slate-200 px-2 py-1.5 text-xs shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                                </div>
+
+                                                <!-- Date Début Soins -->
+                                                <div>
+                                                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                                                        Début Soins
+                                                    </label>
+                                                    <input type="text"
+                                                        [value]="benef.dateDebutSoins"
+                                                        disabled
+                                                        class="w-full rounded-md border border-primary/30 bg-primary/5 px-2 py-1.5 text-xs font-semibold text-primary">
+                                                </div>
+
+                                                <!-- Pack (Optionnel) -->
+                                                <div>
+                                                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                                                        <i data-lucide="box" class="inline h-3 w-3 mr-1"></i>
+                                                        Pack (Optionnel)
+                                                    </label>
+                                                    <select
+                                                        [value]="benef.packId || ''"
+                                                        (change)="updateBeneficiaireField(benef.id, 'packId', $any($event.target).value || null)"
+                                                        class="w-full rounded-md border border-slate-200 px-2 py-1.5 text-xs shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                                        <option value="">Aucun pack</option>
+                                                        @for (pack of packs(); track pack.id) {
+                                                            <option [value]="pack.id">{{ pack.libelle }} ({{ pack.prix | number:'1.0-0' }} FCFA)</option>
+                                                        }
+                                                    </select>
+                                                </div>
+
+                                                <!-- Infos supplémentaires -->
+                                                <div class="md:col-span-4 text-xs text-slate-600">
+                                                    <span class="font-medium">Système:</span> {{ benef.systemeAdhesionNom }} | 
+                                                    <span class="font-medium">Montant:</span> {{ benef.montantPaye | number:'1.0-0' }} FCFA
+                                                    @if (benef.packId) {
+                                                        <span class="text-success font-medium ml-2">(Pack sélectionné)</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <!-- Résumé de sélection -->
+                @if (selectedBeneficiaires().length > 0) {
+                    <div class="mt-5 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div class="flex items-center justify-between text-sm text-blue-800">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="info" class="h-4 w-4"></i>
+                                <span><span class="font-medium">{{ selectedBeneficiaires().length }}</span> filleul(s) sélectionné(s)</span>
+                            </div>
+                            <div class="font-medium">
+                                Total: {{ totalMontantPaye() | number:'1.0-0' }} FCFA
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Résultats Batch -->
+        @if (batchResponse()) {
+            <div class="box box--stacked p-5 mb-5">
+                <div class="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg"
+                        [ngClass]="batchResponse()!.success ? 'bg-success/10' : 'bg-danger/10'">
+                        <i [attr.data-lucide]="batchResponse()!.success ? 'check' : 'alert-circle'" 
+                           class="h-5 w-5"
+                           [ngClass]="batchResponse()!.success ? 'text-success' : 'text-danger'"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-700">Résultat de l'Enregistrement</h3>
+                        <p class="text-sm text-slate-500">{{ batchResponse()!.message }}</p>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div class="p-4 bg-slate-50 rounded-lg">
+                        <div class="text-xs text-slate-600 mb-1">Total Soumis</div>
+                        <div class="text-2xl font-bold text-slate-900">{{ batchResponse()!.statistiques.totalSoumis }}</div>
+                    </div>
+                    <div class="p-4 bg-success/10 rounded-lg">
+                        <div class="text-xs text-success mb-1">Créées</div>
+                        <div class="text-2xl font-bold text-success">{{ batchResponse()!.statistiques.cotisationsCreees }}</div>
+                    </div>
+                    <div class="p-4 bg-danger/10 rounded-lg">
+                        <div class="text-xs text-danger mb-1">Échouées</div>
+                        <div class="text-2xl font-bold text-danger">{{ batchResponse()!.statistiques.cotisationsEchouees }}</div>
+                    </div>
+                </div>
+
+                <!-- Liste des succès -->
+                @if (batchResponse()!.data.length > 0) {
+                    <div class="mb-5">
+                        <h4 class="text-sm font-semibold text-success mb-3">
+                            <i data-lucide="check" class="inline h-4 w-4 mr-1"></i>
+                            Cotisations Créées avec Succès
+                        </h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-slate-50 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left text-xs font-medium text-slate-600">Bénéficiaire</th>
+                                        <th class="px-3 py-2 text-left text-xs font-medium text-slate-600">Date Paiement</th>
+                                        <th class="px-3 py-2 text-left text-xs font-medium text-slate-600">Début Soins</th>
+                                        <th class="px-3 py-2 text-right text-xs font-medium text-slate-600">Montant Payé</th>
+                                        <th class="px-3 py-2 text-left text-xs font-medium text-slate-600">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @for (cot of batchResponse()!.data; track cot.id) {
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="px-3 py-2 text-slate-900">
+                                                @if (cot.adherentNom) {
+                                                    {{ cot.adherentNom }} {{ cot.adherentPrenom }}
+                                                } @else {
+                                                    {{ cot.personneAChargeNom }} {{ cot.personneAChargePrenom }}
+                                                }
+                                            </td>
+                                            <td class="px-3 py-2 text-slate-600">{{ cot.datePaiement | date:'dd/MM/yyyy' }}</td>
+                                            <td class="px-3 py-2 text-slate-600">{{ cot.dateDebutSoins | date:'dd/MM/yyyy' }}</td>
+                                            <td class="px-3 py-2 text-right text-slate-900 font-medium">{{ cot.montantPaye | number:'1.0-0' }} FCFA</td>
+                                            <td class="px-3 py-2">
+                                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-success/10 text-success">
+                                                    {{ cot.statut }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                <!-- Liste des erreurs -->
+                @if (batchResponse()!.erreurs.length > 0) {
+                    <div>
+                        <h4 class="text-sm font-semibold text-danger mb-3">
+                            <i data-lucide="alert-circle" class="inline h-4 w-4 mr-1"></i>
+                            Erreurs Rencontrées
+                        </h4>
+                        <div class="space-y-2">
+                            @for (err of batchResponse()!.erreurs; track err.index) {
+                                <div class="p-3 bg-danger/5 border border-danger/20 rounded-lg text-sm text-danger">
+                                    <span class="font-medium">Ligne {{ err.index + 1 }}:</span> {{ err.raison }}
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-3">
+            <button type="button" 
+                (click)="cancel()"
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+                <i data-lucide="x" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Annuler
+            </button>
+            <button type="submit" 
+                [disabled]="isSaving() || selectedBeneficiaires().length === 0 || !selectedParrainId()"
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed">
+                @if (isSaving()) {
+                <div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                Création en cours...
+                } @else {
+                <i data-lucide="check" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Créer les Cotisations ({{ selectedBeneficiaires().length }})
+                }
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,686 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="mb-8">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-500 mb-4">
+      <a [routerLink]="['/initiatives-mutuelles']" class="hover:text-slate-700 font-medium">Initiatives Mutuelles</a>
+      <span class="text-slate-400">/</span>
+      <span class="text-slate-900 font-medium">{{ isEditMode ? 'Modifier' : 'Créer' }}</span>
+    </div>
+
+    <!-- Title -->
+    <div class="flex items-center gap-4">
+      <!-- <button 
+        (click)="goBack()" 
+        class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors"
+        title="Retour">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button> -->
+      <h1 class="text-3xl font-bold text-slate-900">{{ getFormTitle() }}</h1>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-slate-600">Chargement...</div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error && !loading" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+    {{ error }}
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" class="space-y-6">
+    <!-- MUTUELLE Form -->
+    @if (initiativeType === 'MUTUELLE') {
+      <!-- General Information -->
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations Générales</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Code -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Code <span class="text-red-500">*</span></label>
+            <input
+              type="text"
+              formControlName="code"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Code"
+            />
+            @if (form.get('code')?.invalid && form.get('code')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Code requis</p>
+            }
+          </div>
+
+          <!-- Nom -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Nom <span class="text-red-500">*</span></label>
+            <input
+              type="text"
+              formControlName="nom"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Nom"
+            />
+            @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Nom requis</p>
+            }
+          </div>
+
+          <!-- Abréviation -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Abréviation <span class="text-red-500">*</span></label>
+            <input
+              type="text"
+              formControlName="abbreviation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Abréviation"
+            />
+            @if (form.get('abbreviation')?.invalid && form.get('abbreviation')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Abréviation requise</p>
+            }
+          </div>
+
+          <!-- Catégorie -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Catégorie <span class="text-red-500">*</span></label>
+            <select
+              formControlName="categorie"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une catégorie</option>
+              @for (cat of categories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+            @if (form.get('categorie')?.invalid && form.get('categorie')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Catégorie requise</p>
+            }
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Email <span class="text-red-500">*</span></label>
+            <input
+              type="email"
+              formControlName="mail"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Email"
+            />
+            @if (form.get('mail')?.hasError('required') && form.get('mail')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Email requis</p>
+            }
+            @if (form.get('mail')?.hasError('email') && form.get('mail')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Email invalide</p>
+            }
+          </div>
+
+          <!-- Téléphone -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Téléphone <span class="text-red-500">*</span></label>
+            <input
+              type="tel"
+              formControlName="telephone"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Téléphone"
+            />
+            @if (form.get('telephone')?.invalid && form.get('telephone')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Téléphone requis</p>
+            }
+          </div>
+
+          <!-- Site Web -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Site Web</label>
+            <input
+              type="url"
+              formControlName="siteWeb"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="https://example.com"
+            />
+          </div>
+
+          <!-- Adresse -->
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Adresse <span class="text-red-500">*</span></label>
+            <input
+              type="text"
+              formControlName="adresse"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Adresse"
+            />
+            @if (form.get('adresse')?.invalid && form.get('adresse')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Adresse requise</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Information -->
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations Financières</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Montant Cotisation -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Montant Cotisation (FCFA) <span class="text-red-500">*</span></label>
+            <input
+              type="number"
+              formControlName="montantCotisation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              min="0"
+              step="0.01"
+            />
+            @if (form.get('montantCotisation')?.invalid && form.get('montantCotisation')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Montant requis et doit être positif</p>
+            }
+          </div>
+
+          <!-- Durée Observation -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Durée Observation (mois) <span class="text-red-500">*</span></label>
+            <input
+              type="number"
+              formControlName="dureeObservationMois"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              min="0"
+            />
+            @if (form.get('dureeObservationMois')?.invalid && form.get('dureeObservationMois')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Durée requise et doit être positive</p>
+            }
+          </div>
+
+          <!-- Alerte Nombre Contact -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Alerte Nombre Contact</label>
+            <input
+              type="number"
+              formControlName="alerteNombreContact"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              min="0"
+            />
+          </div>
+
+          <!-- Alerte Mandat par Personne -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Alerte Mandat par Personne</label>
+            <input
+              type="number"
+              formControlName="alerteNombreMandatParPersonne"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              min="0"
+            />
+          </div>
+
+          <!-- Alerte Durée Pénalité -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Alerte Durée Pénalité (jours)</label>
+            <input
+              type="number"
+              formControlName="alerteDureePenaliteJours"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              min="0"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Localisation -->
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Localisation</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Région -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Région <span class="text-red-500">*</span></label>
+            <select
+              formControlName="regionId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une région</option>
+              @for (region of regions; track region.id) {
+                <option [value]="region.id">{{ region.nom }}</option>
+              }
+            </select>
+            @if (form.get('regionId')?.invalid && form.get('regionId')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Région requise</p>
+            }
+          </div>
+
+          <!-- Province -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Province <span class="text-red-500">*</span></label>
+            <select
+              formControlName="provinceId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une province</option>
+              @for (province of displayProvinces(); track province.id) {
+                <option [value]="province.id">{{ province.nom }}</option>
+              }
+            </select>
+            @if (form.get('provinceId')?.invalid && form.get('provinceId')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Province requise</p>
+            }
+          </div>
+
+          <!-- Commune -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Commune <span class="text-red-500">*</span></label>
+            <select
+              formControlName="communeId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une commune</option>
+              @for (commune of displayCommunes(); track commune.id) {
+                <option [value]="commune.id">{{ commune.nom }}</option>
+              }
+            </select>
+            @if (form.get('communeId')?.invalid && form.get('communeId')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Commune requise</p>
+            }
+          </div>
+
+          <!-- Structure Accompagnement -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Structure d'Accompagnement</label>
+            <select
+              formControlName="structureAccompagnementId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une structure</option>
+              @for (structure of structures; track structure.id) {
+                <option [value]="structure.id">{{ structure.raisonSociale }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- FEDERATION Form -->
+    @if (initiativeType === 'FEDERATION') {
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations Fédération</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Nom -->
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Nom *</label>
+            <input
+              type="text"
+              formControlName="nom"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Nom"
+            />
+            @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Nom requis</p>
+            }
+          </div>
+
+          <!-- Sigle -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Sigle</label>
+            <input
+              type="text"
+              formControlName="sigle"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Sigle"
+            />
+          </div>
+
+          <!-- Adresse -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Adresse</label>
+            <input
+              type="text"
+              formControlName="adresse"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Adresse"
+            />
+          </div>
+
+          <!-- Siège -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Siège</label>
+            <input
+              type="text"
+              formControlName="siege"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Siège"
+            />
+          </div>
+
+          <!-- Téléphone -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Téléphone</label>
+            <input
+              type="tel"
+              formControlName="telephone"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Téléphone"
+            />
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Email"
+            />
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Email invalide</p>
+            }
+          </div>
+
+          <!-- Date Création -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Date de Création</label>
+            <input
+              type="date"
+              formControlName="dateCreation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <!-- Description -->
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Description</label>
+            <textarea
+              formControlName="description"
+              rows="3"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Description"
+            ></textarea>
+          </div>
+
+          <!-- Président -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Nom Président</label>
+            <input
+              type="text"
+              formControlName="nomPresident"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Nom"
+            />
+          </div>
+
+          <!-- Prénom Président -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Prénom Président</label>
+            <input
+              type="text"
+              formControlName="prenomPresident"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Prénom"
+            />
+          </div>
+
+          <!-- Téléphone Président -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Téléphone Président</label>
+            <input
+              type="tel"
+              formControlName="telephonePresident"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Téléphone"
+            />
+          </div>
+
+          <!-- Checkbox Agrée la mutuelle -->
+          <div class="col-span-2 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <input
+              type="checkbox"
+              formControlName="isAgreed"
+              id="federationIsAgreed"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+            />
+            <div>
+              <label for="federationIsAgreed" class="block text-sm font-medium text-slate-900 cursor-pointer">
+                Agréer cette fédération
+              </label>
+              <p class="text-xs text-slate-600 mt-1">
+                ℹ️ Si coché, les champs N° Immatriculation et N° Arrêté seront disponibles. Si vous remplissez cette section, la fédération deviendra agréée et disparaîtra de la liste des fédérations non agréées.
+              </p>
+            </div>
+          </div>
+
+          <!-- N° Immatriculation -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              N° Immatriculation
+              @if (form.get('isAgreed')?.value) {
+                <span class="text-red-500">*</span>
+              }
+            </label>
+            <input
+              type="text"
+              formControlName="numeroImmatriculation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+              placeholder="N° Immatriculation"
+            />
+            @if (form.get('numeroImmatriculation')?.invalid && form.get('numeroImmatriculation')?.touched && form.get('isAgreed')?.value) {
+              <p class="text-red-600 text-sm mt-1">N° Immatriculation requis</p>
+            }
+          </div>
+
+          <!-- N° Arrêté -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              N° Arrêté
+              @if (form.get('isAgreed')?.value) {
+                <span class="text-red-500">*</span>
+              }
+            </label>
+            <input
+              type="text"
+              formControlName="numeroArrete"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+              placeholder="N° Arrêté"
+            />
+            @if (form.get('numeroArrete')?.invalid && form.get('numeroArrete')?.touched && form.get('isAgreed')?.value) {
+              <p class="text-red-600 text-sm mt-1">N° Arrêté requis</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- UNION Form -->
+    @if (initiativeType === 'UNION') {
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations Union</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Intitulé -->
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Intitulé *</label>
+            <input
+              type="text"
+              formControlName="intitule"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Intitulé"
+            />
+            @if (form.get('intitule')?.invalid && form.get('intitule')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Intitulé requis</p>
+            }
+          </div>
+
+          <!-- Abréviation -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Abréviation</label>
+            <input
+              type="text"
+              formControlName="abreviation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Abréviation"
+            />
+          </div>
+
+          <!-- Région -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Région *</label>
+            <select
+              formControlName="regionId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une région</option>
+              @for (region of regions; track region.id) {
+                <option [value]="region.id">{{ region.nom }}</option>
+              }
+            </select>
+            @if (form.get('regionId')?.invalid && form.get('regionId')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Région requise</p>
+            }
+          </div>
+
+          <!-- Fédération -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Fédération</label>
+            <select
+              formControlName="federationId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sélectionner une fédération</option>
+              @if (federations && federations.length > 0) {
+                @for (federation of federations; track federation.id) {
+                  <option [value]="federation.id">{{ federation.nom }}</option>
+                }
+              }
+            </select>
+          </div>
+
+          <!-- Adresse -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Adresse</label>
+            <input
+              type="text"
+              formControlName="adresse"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Adresse"
+            />
+          </div>
+
+          <!-- Téléphone -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Téléphone</label>
+            <input
+              type="tel"
+              formControlName="telephone"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Téléphone"
+            />
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+            <input
+              type="email"
+              formControlName="email"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Email"
+            />
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+              <p class="text-red-600 text-sm mt-1">Email invalide</p>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Description</label>
+            <textarea
+              formControlName="description"
+              rows="3"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Description"
+            ></textarea>
+          </div>
+
+          <!-- Checkbox Agrée la mutuelle -->
+          <div class="col-span-2 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <input
+              type="checkbox"
+              formControlName="isAgreed"
+              id="unionIsAgreed"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+            />
+            <div>
+              <label for="unionIsAgreed" class="block text-sm font-medium text-slate-900 cursor-pointer">
+                Agréer cette union
+              </label>
+              <p class="text-xs text-slate-600 mt-1">
+                ℹ️ Si coché, les champs N° Immatriculation et N° Arrêté seront disponibles. Si vous remplissez cette section, l'union deviendra agréée et disparaîtra de la liste des unions non agréées.
+              </p>
+            </div>
+          </div>
+
+          <!-- N° Immatriculation -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              N° Immatriculation
+              @if (form.get('isAgreed')?.value) {
+                <span class="text-red-500">*</span>
+              }
+            </label>
+            <input
+              type="text"
+              formControlName="numeroImmatriculation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+              placeholder="N° Immatriculation"
+            />
+            @if (form.get('numeroImmatriculation')?.invalid && form.get('numeroImmatriculation')?.touched && form.get('isAgreed')?.value) {
+              <p class="text-red-600 text-sm mt-1">N° Immatriculation requis</p>
+            }
+          </div>
+
+          <!-- N° Arrêté -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              N° Arrêté
+              @if (form.get('isAgreed')?.value) {
+                <span class="text-red-500">*</span>
+              }
+            </label>
+            <input
+              type="text"
+              formControlName="numeroArrete"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+              placeholder="N° Arrêté"
+            />
+            @if (form.get('numeroArrete')?.invalid && form.get('numeroArrete')?.touched && form.get('isAgreed')?.value) {
+              <p class="text-red-600 text-sm mt-1">N° Arrêté requis</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form Actions -->
+    <div class="flex gap-4">
+      <button
+        type="button"
+        (click)="goBack()"
+        class="px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg transition font-medium"
+      >
+        Annuler
+      </button>
+      <button
+        type="submit"
+        [disabled]="!form.valid || submitting"
+        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium disabled:bg-slate-400 disabled:cursor-not-allowed"
+      >
+        @if (submitting) {
+          Enregistrement...
+        } @else {
+          {{ isEditMode ? 'Mettre à jour' : 'Créer' }}
+        }
+      </button>
+    </div>
+  </form>
+</div>

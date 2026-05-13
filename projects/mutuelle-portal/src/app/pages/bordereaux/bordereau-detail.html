@@ -1,0 +1,350 @@
+<div class="p-6">
+    @if (loading()) {
+        <div class="flex justify-center items-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+    } @else if (bordereau()) {
+        <!-- En-tête -->
+        <div class="mb-6 flex items-center justify-between">
+            <div>
+                <button (click)="retourListe()" class="text-blue-600 hover:text-blue-800 mb-2 flex items-center gap-1">
+                    ← Retour à la liste
+                </button>
+                <h1 class="text-2xl font-bold text-slate-900">Facture {{ bordereau()!.reference }}</h1>
+                <p class="text-sm text-slate-500 mt-1">{{ bordereau()!.centreSante.nom }}</p>
+            </div>
+            <span class="px-4 py-2 text-sm font-medium rounded-full {{ getStatutColor(bordereau()!.statut) }}">
+                {{ getStatutLabel(bordereau()!.statut) }}
+            </span>
+        </div>
+
+        <!-- Informations générales -->
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Informations générales</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Période</div>
+                    <div class="text-base font-medium text-slate-900">
+                        {{ bordereau()!.dateDebut | date:'dd/MM/yyyy' }} - {{ bordereau()!.dateFin | date:'dd/MM/yyyy' }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Date d'envoi</div>
+                    <div class="text-base font-medium text-slate-900">
+                        {{ bordereau()!.dateEnvoi | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Centre de santé</div>
+                    <div class="text-base font-medium text-slate-900">
+                        {{ bordereau()!.centreSante.nom }}
+                        <span class="text-sm text-slate-500">({{ bordereau()!.centreSante.code }})</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (bordereau()!.dateValidation) {
+                <div class="mt-4 pt-4 border-t border-slate-200">
+                    <div class="text-sm text-slate-500 mb-1">Date de validation</div>
+                    <div class="text-base font-medium text-green-700">
+                        {{ bordereau()!.dateValidation | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                </div>
+            }
+
+            @if (bordereau()!.dateRejet) {
+                <div class="mt-4 pt-4 border-t border-slate-200">
+                    <div class="text-sm text-slate-500 mb-1">Date de rejet</div>
+                    <div class="text-base font-medium text-red-700">
+                        {{ bordereau()!.dateRejet | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                    @if (bordereau()!.motifRejet) {
+                        <div class="mt-2">
+                            <div class="text-sm text-slate-500 mb-1">Motif du rejet</div>
+                            <div class="text-base text-slate-900">{{ bordereau()!.motifRejet }}</div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (bordereau()!.dateRemboursement) {
+                <div class="mt-4 pt-4 border-t border-slate-200">
+                    <div class="text-sm text-slate-500 mb-1">Date de remboursement complet</div>
+                    <div class="text-base font-medium text-purple-700">
+                        {{ bordereau()!.dateRemboursement | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Récapitulatif financier -->
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Récapitulatif financier</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Nombre de soins</div>
+                    <div class="text-2xl font-bold text-slate-900">{{ bordereau()!.nombreActes }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Montant total</div>
+                    <div class="text-2xl font-bold text-slate-900">{{ bordereau()!.montantTotal | number:'1.0-0' }} XOF</div>
+                </div>
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Montant payé</div>
+                    <div class="text-2xl font-bold text-green-600">{{ bordereau()!.montantPaye | number:'1.0-0' }} XOF</div>
+                </div>
+                <div>
+                    <div class="text-sm text-slate-500 mb-1">Montant restant</div>
+                    <div class="text-2xl font-bold text-orange-600">{{ bordereau()!.montantRestant | number:'1.0-0' }} XOF</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        @if (bordereau()!.statut === StatutBordereau.ENVOYE) {
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-center justify-between">
+                <p class="text-sm text-blue-800">Ce bordereau est en attente de validation</p>
+                <div class="flex gap-2">
+                    <button (click)="openRejetModal()"
+                            class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                        Rejeter
+                    </button>
+                    <button (click)="openApprouveModal()"
+                            class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                        Approuver
+                    </button>
+                </div>
+            </div>
+        }
+
+        @if (bordereau()!.statut === StatutBordereau.VALIDE || bordereau()!.statut === StatutBordereau.PARTIELLEMENT_PAYE) {
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6 flex items-center justify-between">
+                <p class="text-sm text-green-800">
+                    @if (bordereau()!.montantRestant > 0) {
+                        Facture validée - Montant restant à payer: {{ bordereau()!.montantRestant | number:'1.0-0' }} XOF
+                    } @else {
+                        Facture validée - Entièrement remboursé
+                    }
+                </p>
+                @if (bordereau()!.montantRestant > 0) {
+                    <button (click)="openPaiementModal()"
+                            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        Enregistrer un paiement
+                    </button>
+                }
+            </div>
+        }
+
+        <!-- Détails par bénéficiaire -->
+        @if (bordereau()!.lignes && bordereau()!.lignes!.length > 0) {
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mb-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-4">Détails par bénéficiaire</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 text-left text-xs font-medium text-slate-500 uppercase">Bénéficiaire</th>
+                                <th class="py-3 text-left text-xs font-medium text-slate-500 uppercase">N° Carte</th>
+                                <th class="py-3 text-center text-xs font-medium text-slate-500 uppercase">Soins</th>
+                                <th class="py-3 text-right text-xs font-medium text-slate-500 uppercase">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @for (ligne of bordereau()!.lignes; track ligne.id) {
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 text-sm text-slate-900">
+                                        {{ ligne.beneficiaireNom }} {{ ligne.beneficiairePrenom }}
+                                    </td>
+                                    <td class="py-3 text-sm text-slate-600">{{ ligne.numeroCarte }}</td>
+                                    <td class="py-3 text-sm text-slate-900 text-center">{{ ligne.nombreActes }}</td>
+                                    <td class="py-3 text-sm font-medium text-slate-900 text-right">
+                                        {{ ligne.montantTotal | number:'1.0-0' }} XOF
+                                    </td>
+                                </tr>
+                            }
+                            <!-- Total -->
+                            <tr class="bg-slate-50 font-semibold">
+                                <td colspan="2" class="py-3 text-sm text-slate-900">TOTAL</td>
+                                <td class="py-3 text-sm text-slate-900 text-center">{{ bordereau()!.nombreActes }}</td>
+                                <td class="py-3 text-sm text-green-600 text-right">{{ bordereau()!.montantTotal | number:'1.0-0' }} XOF</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- Historique des paiements -->
+        @if (paiements().length > 0) {
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-4">Historique des paiements</h2>
+                <div class="space-y-4">
+                    @for (paiement of paiements(); track paiement.id) {
+                        <div class="border border-slate-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="text-lg font-semibold text-green-600">
+                                    {{ paiement.montantPaye | number:'1.0-0' }} XOF
+                                </div>
+                                <div class="text-sm text-slate-500">
+                                    {{ paiement.datePaiement | date:'dd/MM/yyyy HH:mm' }}
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span class="text-slate-500">Mode:</span>
+                                    <span class="ml-2 text-slate-900">{{ paiement.modePaiement }}</span>
+                                </div>
+                                @if (paiement.referencePaiement) {
+                                    <div>
+                                        <span class="text-slate-500">Référence:</span>
+                                        <span class="ml-2 text-slate-900">{{ paiement.referencePaiement }}</span>
+                                    </div>
+                                }
+                                <div>
+                                    <span class="text-slate-500">Créé par:</span>
+                                    <span class="ml-2 text-slate-900">{{ paiement.createdByNom }}</span>
+                                </div>
+                            </div>
+                            @if (paiement.commentaire) {
+                                <div class="mt-2 text-sm text-slate-600">
+                                    <span class="text-slate-500">Commentaire:</span> {{ paiement.commentaire }}
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Modal Approbation -->
+@if (showApprouveModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Approuver le bordereau</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Êtes-vous sûr de vouloir approuver ce bordereau ?<br>
+                Le statut changera à "Validé" et les actes médicaux seront validés.
+            </p>
+            <div class="flex gap-3 justify-end">
+                <button (click)="closeApprouveModal()"
+                        class="px-4 py-2 bg-slate-100 text-slate-700 rounded-md hover:bg-slate-200">
+                    Annuler
+                </button>
+                <button (click)="confirmerApprobation()"
+                        class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                    Confirmer l'approbation
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal Rejet -->
+@if (showRejetModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Rejeter le bordereau</h3>
+            <form [formGroup]="rejetForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Motif du rejet <span class="text-red-500">*</span>
+                    </label>
+                    <textarea formControlName="motifRejet"
+                              rows="4"
+                              class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Indiquez la raison du rejet..."></textarea>
+                    @if (rejetForm.get('motifRejet')?.invalid && rejetForm.get('motifRejet')?.touched) {
+                        <p class="text-xs text-red-600 mt-1">Le motif est obligatoire</p>
+                    }
+                </div>
+                <div class="flex gap-3 justify-end">
+                    <button type="button" 
+                            (click)="closeRejetModal()"
+                            class="px-4 py-2 bg-slate-100 text-slate-700 rounded-md hover:bg-slate-200">
+                        Annuler
+                    </button>
+                    <button type="button" 
+                            (click)="confirmerRejet()"
+                            [disabled]="rejetForm.invalid"
+                            [class.opacity-50]="rejetForm.invalid"
+                            [class.cursor-not-allowed]="rejetForm.invalid"
+                            class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                        Confirmer le rejet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- Modal Paiement -->
+@if (showPaiementModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Enregistrer un paiement</h3>
+            <form [formGroup]="paiementForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Montant à payer <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" 
+                           formControlName="montantPaye"
+                           class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-xs text-slate-500 mt-1">
+                        Montant restant: {{ bordereau()!.montantRestant | number:'1.0-0' }} XOF
+                    </p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Mode de paiement <span class="text-red-500">*</span>
+                    </label>
+                    <select formControlName="modePaiement"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @for (mode of modesPaiement; track mode.value) {
+                            <option [value]="mode.value">{{ mode.label }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Référence de paiement
+                    </label>
+                    <input type="text" 
+                           formControlName="referencePaiement"
+                           placeholder="Numéro de transaction, chèque, etc."
+                           class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Commentaire
+                    </label>
+                    <textarea formControlName="commentaire"
+                              rows="2"
+                              placeholder="Informations complémentaires..."
+                              class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="flex gap-3 justify-end">
+                    <button type="button" 
+                            (click)="closePaiementModal()"
+                            class="px-4 py-2 bg-slate-100 text-slate-700 rounded-md hover:bg-slate-200">
+                        Annuler
+                    </button>
+                    <button type="button" 
+                            (click)="confirmerPaiement()"
+                            [disabled]="paiementForm.invalid"
+                            [class.opacity-50]="paiementForm.invalid"
+                            [class.cursor-not-allowed]="paiementForm.invalid"
+                            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        Enregistrer le paiement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

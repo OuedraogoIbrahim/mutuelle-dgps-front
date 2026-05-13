@@ -1,0 +1,251 @@
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+        <button 
+            (click)="cancel()"
+            class="flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-4">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Retour à la liste
+        </button>
+        <h1 class="text-2xl font-bold text-slate-800">Nouvelle Convention</h1>
+        <p class="text-sm text-slate-600 mt-1">Créer une convention avec un ou plusieurs centres de santé</p>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <p class="text-sm text-red-800">{{ error() }}</p>
+            </div>
+        </div>
+    }
+
+    <!-- Form -->
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200">
+        <div class="border-b border-slate-200 px-6 py-4">
+            <h2 class="text-lg font-semibold text-slate-800">Informations de la convention</h2>
+        </div>
+
+        <form [formGroup]="conventionForm" (ngSubmit)="onSubmit()" class="p-6">
+            <div class="grid grid-cols-1 gap-6">
+                <!-- Référence -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Référence (optionnel)
+                    </label>
+                    <input 
+                        type="text" 
+                        formControlName="reference"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                        [class.border-red-500]="validationErrors()['reference']"
+                        placeholder="Ex: CONV-2026-001"
+                    />
+                    @if (validationErrors()['reference']) {
+                        <p class="mt-1 text-sm text-red-600">{{ validationErrors()['reference'] }}</p>
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Date début -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Date de début <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="date" 
+                            formControlName="dateDebut"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['dateDebut']"
+                        />
+                        @if (conventionForm.get('dateDebut')?.invalid && conventionForm.get('dateDebut')?.touched) {
+                            <p class="mt-1 text-sm text-red-600">La date de début est requise</p>
+                        }
+                        @if (validationErrors()['dateDebut']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['dateDebut'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Taux de couverture -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Taux de couverture (%) <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            formControlName="tauxCouverture"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['tauxCouverture']"
+                            placeholder="Ex: 80"
+                        />
+                        @if (conventionForm.get('tauxCouverture')?.invalid && conventionForm.get('tauxCouverture')?.touched) {
+                            <p class="mt-1 text-sm text-red-600">Le taux doit être entre 0 et 100</p>
+                        }
+                        @if (validationErrors()['tauxCouverture']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['tauxCouverture'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Délai Contractuel -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Délai Contractuel de Paiement
+                        </label>
+                        <input 
+                            type="number" 
+                            formControlName="delaiContractuel"
+                            min="0"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                            placeholder="Ex: 30"
+                        />
+                        <p class="mt-1 text-xs text-slate-500">Délai en jours (optionnel)</p>
+                    </div>
+                </div>
+
+                <!-- Document PDF -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Document de convention (PDF, max 5 MB)
+                    </label>
+                    <div class="flex items-center gap-3">
+                        <label class="flex-1 flex items-center justify-center px-4 py-3 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-green-500 transition-colors">
+                            <div class="flex items-center gap-2 text-slate-600">
+                                <i data-lucide="upload" class="w-5 h-5"></i>
+                                <span class="text-sm">
+                                    @if (selectedFileName()) {
+                                        {{ selectedFileName() }}
+                                    } @else {
+                                        Choisir un fichier PDF
+                                    }
+                                </span>
+                            </div>
+                            <input 
+                                type="file" 
+                                id="fichier"
+                                accept=".pdf,application/pdf"
+                                (change)="onFileSelected($event)"
+                                class="hidden"
+                            />
+                        </label>
+                        @if (selectedFileName()) {
+                            <button 
+                                type="button"
+                                (click)="removeFile()"
+                                class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        }
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Format PDF uniquement, taille maximale : 5 MB</p>
+                </div>
+
+                <!-- Centres de santé -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Centres de santé <span class="text-red-500">*</span>
+                    </label>
+                    
+                    @if (loadingCentres()) {
+                        <div class="flex items-center justify-center py-8">
+                            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600"></div>
+                            <span class="ml-3 text-sm text-slate-600">Chargement des centres...</span>
+                        </div>
+                    } @else {
+                        <!-- Champ de recherche -->
+                        <div class="mb-3">
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    [value]="searchTerm()"
+                                    (input)="searchTerm.set($any($event.target).value)"
+                                    placeholder="Rechercher par nom ou code..."
+                                    class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                                />
+                                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-300 rounded-lg max-h-64 overflow-y-auto">
+                            @if (centresSante().length === 0) {
+                                <div class="p-4 text-center text-slate-500 text-sm">
+                                    Aucun centre de santé disponible
+                                </div>
+                            } @else if (getFilteredCentres().length === 0) {
+                                <div class="p-4 text-center text-slate-500 text-sm">
+                                    Aucun centre ne correspond à votre recherche
+                                </div>
+                            } @else {
+                                @for (centre of getFilteredCentres(); track centre.id) {
+                                    <label class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100 last:border-0">
+                                        <input 
+                                            type="checkbox"
+                                            [checked]="isCentreSelected(centre.id)"
+                                            (change)="toggleCentre(centre.id)"
+                                            class="w-4 h-4 text-green-600 border-slate-300 rounded focus:ring-green-500"
+                                        />
+                                        <div class="flex-1">
+                                            <div class="text-sm font-medium text-slate-900">{{ centre.nom }}</div>
+                                            <div class="text-xs text-slate-500">{{ centre.code }} - {{ centre.type }}</div>
+                                        </div>
+                                    </label>
+                                }
+                            }
+                        </div>
+                    }
+                    
+                    @if (conventionForm.get('centresSanteIds')?.invalid && conventionForm.get('centresSanteIds')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">Veuillez sélectionner au moins un centre de santé</p>
+                    }
+                    @if (validationErrors()['centresSanteIds']) {
+                        <p class="mt-1 text-sm text-red-600">{{ validationErrors()['centresSanteIds'] }}</p>
+                    }
+                    
+                    @if (conventionForm.get('centresSanteIds')?.value?.length > 0) {
+                        <p class="mt-2 text-sm text-green-600">
+                            {{ conventionForm.get('centresSanteIds')?.value?.length }} centre(s) sélectionné(s)
+                        </p>
+                    }
+                </div>
+            </div>
+
+            <!-- Info Notice -->
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg mt-8">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="info" class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5"></i>
+                    <div class="text-sm text-blue-700">
+                        <p class="font-medium mb-1">Statut par défaut</p>
+                        <p>La convention sera créée avec le statut <strong>inactif</strong> par défaut. Vous pourrez l'activer ultérieurement depuis la liste des conventions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-slate-200">
+                <button 
+                    type="button"
+                    (click)="cancel()"
+                    class="px-5 py-2.5 border border-slate-300 rounded-lg text-slate-700 font-medium hover:bg-slate-50 transition-colors"
+                    [disabled]="saving()"
+                >
+                    Annuler
+                </button>
+                <button 
+                    type="submit"
+                    class="px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    [disabled]="conventionForm.invalid || saving()"
+                >
+                    @if (saving()) {
+                        <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        <span>Création...</span>
+                    } @else {
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Créer la convention</span>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

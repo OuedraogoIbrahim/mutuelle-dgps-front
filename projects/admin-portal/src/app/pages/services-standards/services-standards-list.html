@@ -1,0 +1,163 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">Services Standards</h1>
+            <p class="text-slate-600 mt-1">Gestion des services standards disponibles pour toutes les mutuelles sociales</p>
+        </div>
+        <a routerLink="/services-standards/new" 
+            class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            Nouveau service
+        </a>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+    <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-red-500"></i>
+            <p class="text-red-800 font-semibold">{{ error() }}</p>
+        </div>
+    </div>
+    }
+
+    <!-- Table -->
+    @if (!loading() && !error()) {
+    <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                            Code
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                            Libellé
+                        </th>
+                        <!-- <th class="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                            Type de service
+                        </th> -->
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                            Statut
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                            Date de création
+                        </th>
+                        <th class="px-6 py-3 text-right text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-slate-200">
+                    @if (services().length === 0) {
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center">
+                            <i data-lucide="inbox" class="w-12 h-12 mx-auto text-slate-400 mb-3"></i>
+                            <p class="text-slate-600 font-medium">Aucun service standard trouvé</p>
+                            <p class="text-slate-500 text-sm mt-1">Créez votre premier service standard</p>
+                        </td>
+                    </tr>
+                    }
+                    @for (service of services(); track service.id) {
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="font-mono text-sm text-slate-900 font-medium">{{ service.code }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div>
+                                <p class="font-medium text-slate-900">{{ service.libelle }}</p>
+                                @if (service.description) {
+                                <p class="text-sm text-slate-600 mt-1 line-clamp-1">{{ service.description }}</p>
+                                }
+                            </div>
+                        </td>
+                        <!-- <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm text-slate-700">{{ service.typeServiceLibelle }}</span>
+                        </td> -->
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span [class]="getStatutBadgeClass(service.statut)">
+                                {{ getStatutLabel(service.statut) }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                            {{ service.createdAt | date:'dd/MM/yyyy' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div class="flex items-center justify-end gap-2">
+                                <a [routerLink]="['/services-standards', service.id, 'edit']"
+                                    class="text-indigo-600 hover:text-indigo-900" title="Modifier">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </a>
+                                <button (click)="openDeleteModal(service)"
+                                    class="text-red-600 hover:text-red-900" title="Supprimer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 0) {
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+            <div class="text-sm text-slate-600">
+                Page <span class="font-medium">{{ page() + 1 }}</span> sur 
+                <span class="font-medium">{{ totalPages() }}</span>
+                ({{ totalElements() }} services au total)
+            </div>
+            <div class="flex items-center gap-2">
+                <button (click)="onPageChange(page() - 1)" 
+                    [disabled]="page() === 0"
+                    class="px-3 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Précédent
+                </button>
+                <button (click)="onPageChange(page() + 1)" 
+                    [disabled]="page() + 1 >= totalPages()"
+                    class="px-3 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Suivant
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Delete Modal -->
+    @if (showDeleteModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Confirmer la suppression</h3>
+            <p class="text-slate-600 mb-6">
+                Êtes-vous sûr de vouloir supprimer le service standard 
+                <span class="font-semibold">"{{ selectedService()?.libelle }}"</span> ?
+                <br><br>
+                <span class="text-red-600 font-medium">⚠️ Cette action est irréversible.</span>
+            </p>
+            <div class="flex justify-end gap-3">
+                <button (click)="closeDeleteModal()" [disabled]="deleting()"
+                    class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50">
+                    Annuler
+                </button>
+                <button (click)="confirmDelete()" [disabled]="deleting()"
+                    class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2">
+                    @if (deleting()) {
+                    <div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    }
+                    <span>Supprimer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

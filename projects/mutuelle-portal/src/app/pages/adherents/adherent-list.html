@@ -1,0 +1,450 @@
+<div class="grid grid-cols-12 gap-x-6 gap-y-10">
+    <div class="col-span-12">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center gap-y-3 mb-5">
+            <div>
+                <div class="text-lg font-medium text-primary">Gestion des Adhérents</div>
+                <div class="text-slate-500 mt-0.5">
+                    Liste complète des membres - {{ totalElements() }} adhérents au total
+                </div>
+            </div>
+            <div class="flex gap-3 md:ml-auto">
+                <button
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border-primary hover:bg-primary/90"
+                    (click)="openAddForm()">
+                    <i data-lucide="user-plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Nouvel Adhérent
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtres de recherche -->
+        <div class="box box--stacked p-5 mb-6">
+            <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                <div class="text-[0.94rem] font-medium flex items-center">
+                    <i data-lucide="search" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                    Filtres de recherche
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4 mb-4">
+                <div>
+                    <label class="inline-block mb-2 text-slate-600 text-sm">Code adhérent</label>
+                    <input type="text" 
+                           [(ngModel)]="searchMatricule" 
+                           placeholder="Ex: ADH-001"
+                           class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                </div>
+                <div>
+                    <label class="inline-block mb-2 text-slate-600 text-sm">Nom</label>
+                    <input type="text" 
+                           [(ngModel)]="searchNom" 
+                           placeholder="Nom de famille"
+                           class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                </div>
+                <div>
+                    <label class="inline-block mb-2 text-slate-600 text-sm">Prénom</label>
+                    <input type="text" 
+                           [(ngModel)]="searchPrenom" 
+                           placeholder="Prénom"
+                           class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                </div>
+                <div>
+                    <label class="inline-block mb-2 text-slate-600 text-sm">Date d'adhésion</label>
+                    <input type="date" 
+                           [(ngModel)]="searchDateAdhesion"
+                           class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                </div>
+                <div>
+                    <label class="inline-block mb-2 text-slate-600 text-sm">Lieu de résidence</label>
+                    <select [(ngModel)]="searchLocaliteId"
+                           class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        <option value="">Sélectionner</option>
+                        @for (localite of localites(); track localite.id) {
+                            <option [value]="localite.id">{{ localite.nom }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="inline-block mb-2 text-slate-600 text-sm">Statut Cotisante</label>
+                    <select [(ngModel)]="searchStatutCotisante"
+                           class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        <option value="">Tous les statuts</option>
+                        <option value="à jour">À jour</option>
+                        <option value="non à jour">Non à jour</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" 
+                        (click)="onSearch()" 
+                        class="transition duration-200 shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border border-primary hover:bg-primary/90 w-40">
+                    <i data-lucide="search" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Rechercher
+                </button>
+                <button type="button" 
+                        (click)="onResetFilters()" 
+                        class="transition duration-200 shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 w-40">
+                    <i data-lucide="rotate-ccw" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        @if (errorMessage()) {
+        <div class="mb-5 rounded-md border border-danger/20 bg-danger/5 px-4 py-3">
+            <div class="flex items-center gap-3">
+                <i data-lucide="alert-circle" class="h-5 w-5 text-danger"></i>
+                <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+            </div>
+        </div>
+        }
+
+        <!-- Table -->
+        <div class="card-modern overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Code Adhérent
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Date d'adhésion
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Nom & Prénom
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Téléphone
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Localité
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center">
+                                Statut Cotisante
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center w-32">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (isLoading()) {
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <div
+                                        class="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin">
+                                    </div>
+                                    <p class="text-slate-500">Chargement des adhérents...</p>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else if (adherents().length === 0) {
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <i data-lucide="users" class="h-12 w-12 text-slate-300"></i>
+                                    <p class="text-slate-500">Aucun adhérent trouvé</p>
+                                    <button
+                                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border-primary hover:bg-primary/90"
+                                        (click)="openAddForm()">
+                                        <i data-lucide="plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                                        Ajouter un adhérent
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else {
+                        @for (adherent of adherents(); track adherent.id) {
+                        <tr class="[&_td]:last:border-b-0">
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="font-medium text-primary">{{ adherent.matricule }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="text-sm">{{ adherent.dateAdhesion || '—' }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="font-medium">{{ adherent.nom }} {{ adherent.prenom }}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">{{ adherent.sexe === 'M' ? 'Masculin' :
+                                    'Féminin' }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="phone" class="h-3.5 w-3.5 text-slate-400"></i>
+                                    <span class="text-sm">{{ adherent.telephone }}</span>
+                                </div>
+                                @if (adherent.email) {
+                                <div class="flex items-center gap-2 mt-1">
+                                    <i data-lucide="mail" class="h-3.5 w-3.5 text-slate-400"></i>
+                                    <span class="text-xs text-slate-500">{{ adherent.email }}</span>
+                                </div>
+                                }
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="text-sm">{{ adherent.localiteNom || '-' }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200 text-center">
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+                                    [ngClass]="getStatusCotisanteClass(adherent.statutCotisante)">
+                                    {{ adherent.statutCotisante || '—' }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button (click)="viewDetails(adherent)"
+                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-info/20 text-info hover:bg-info/10 transition-colors"
+                                        title="Voir les détails">
+                                        <i data-lucide="eye" class="h-4 w-4"></i>
+                                    </button>
+                                    <button (click)="generateCard(adherent)"
+                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-purple-500/20 text-purple-600 hover:bg-purple-500/10 transition-colors"
+                                        title="Générer la carte">
+                                        <i data-lucide="credit-card" class="h-4 w-4"></i>
+                                    </button>
+                                    <button (click)="edit(adherent)"
+                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-primary/20 text-primary hover:bg-primary/10 transition-colors"
+                                        title="Modifier">
+                                        <i data-lucide="pencil" class="h-4 w-4"></i>
+                                    </button>
+                                    <button (click)="toggleStatus(adherent)"
+                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-warning/20 text-warning hover:bg-warning/10 transition-colors"
+                                        [title]="adherent.statut === 'ACTIF' ? 'Désactiver' : 'Activer'">
+                                        <i [attr.data-lucide]="adherent.statut === 'ACTIF' ? 'toggle-right' : 'toggle-left'"
+                                            class="h-4 w-4"></i>
+                                    </button>
+                                    <button (click)="remove(adherent.id)"
+                                        class="flex h-8 w-8 items-center justify-center rounded-md border border-danger/20 text-danger hover:bg-danger/10 transition-colors"
+                                        title="Supprimer">
+                                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages() > 1) {
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 border-t border-slate-200">
+                <div class="text-sm text-slate-500">
+                    Affichage {{ (currentPage() * pageSize()) + 1 }} à {{ currentPage() * pageSize() + adherents().length }} sur {{ totalElements() }} entrées
+                </div>
+                <div class="flex items-center gap-2">
+                    <button (click)="previousPage()" [disabled]="currentPage() === 0"
+                        class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                        <i data-lucide="chevron-left" class="h-4 w-4 mr-1"></i>
+                        Précédent
+                    </button>
+                    <div class="text-sm text-slate-600">
+                        Page {{ currentPage() + 1 }} sur {{ totalPages() }}
+                    </div>
+                    <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1"
+                        class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                        Suivant
+                        <i data-lucide="chevron-right" class="h-4 w-4 ml-1"></i>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal de suppression -->
+<lib-modal [(isOpen)]="showDeleteModal">
+    <div class="p-6">
+        <div class="flex items-start gap-4 mb-5">
+            <div class="flex items-center justify-center h-12 w-12 rounded-full bg-danger/10">
+                <i data-lucide="trash-2" class="h-6 w-6 text-danger"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-lg font-medium text-slate-800 mb-1">Confirmer la suppression</h3>
+                <p class="text-sm text-slate-500">
+                    Êtes-vous sûr de vouloir supprimer cet adhérent ? Cette action est irréversible.
+                </p>
+            </div>
+        </div>
+
+        <div class="rounded-lg border border-warning/30 bg-warning/5 p-4 mb-5">
+            <div class="flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="h-5 w-5 text-warning flex-shrink-0 mt-0.5"></i>
+                <div class="text-sm text-slate-600">
+                    <p class="font-medium mb-1">Attention !</p>
+                    <p>Toutes les données associées à cet adhérent seront également supprimées.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+            <button type="button" (click)="cancelDelete()"
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 text-slate-600 border-slate-200 hover:bg-slate-100">
+                <i data-lucide="x" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Annuler
+            </button>
+            <button type="button" (click)="confirmDelete()"
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-danger focus:ring-opacity-20 bg-danger text-white border-danger hover:bg-danger/90">
+                <i data-lucide="trash-2" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Supprimer
+            </button>
+        </div>
+    </div>
+</lib-modal>
+
+<!-- Modal Détails -->
+<lib-modal [isOpen]="showDetailsModal()" (closeModal)="closeDetailsModal()">
+    <div class="p-6">
+        <h3 class="mb-4 text-xl font-bold text-slate-900">Détails de l'adhérent</h3>
+        
+        @if (selectedAdherent()) {
+        <div class="space-y-4">
+            <!-- Section: Photo -->
+            @if (selectedAdherent()!.photoUrl) {
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="image" class="h-4 w-4"></i>
+                    Photo d'identité
+                </h4>
+                <div class="flex justify-center">
+                    <img [src]="getPhotoUrl(selectedAdherent()!.photoUrl)" 
+                         [alt]="'Photo de ' + selectedAdherent()!.nom + ' ' + selectedAdherent()!.prenom"
+                         class="h-40 w-40 rounded-lg border-2 border-slate-300 object-cover shadow-md">
+                </div>
+            </div>
+            }
+            
+            <!-- Section: Informations personnelles -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="user" class="h-4 w-4"></i>
+                    Informations personnelles
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="text-slate-500">Date d'adhésion:</span>
+                                            <p class="font-medium text-slate-900">{{ selectedAdherent()!.dateAdhesion || '—' }}</p>
+                                        </div>
+                    <div>
+                        <span class="text-slate-500">Code Adhérent:</span>
+                        <p class="font-medium text-primary">{{ selectedAdherent()!.matricule }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Nom complet:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.nom }} {{ selectedAdherent()!.prenom }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Sexe:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.sexe === 'M' ? 'Masculin' : 'Féminin' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Date de naissance:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.dateNaissance || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Profession:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.profession || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Ville:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.ville || '—' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Coordonnées -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="map-pin" class="h-4 w-4"></i>
+                    Coordonnées
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Adresse:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.adresse || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Localité:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.localiteNom || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Téléphone:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.telephone || '—' }}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Email:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.email || '—' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Adhésion -->
+            <div class="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
+                    <i data-lucide="award" class="h-4 w-4"></i>
+                    Adhésion
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-slate-500">Montant adhésion:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.montantAdhesion }} FCFA</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Montant cotisation:</span>
+                        <p class="font-medium text-slate-900">{{ selectedAdherent()!.montantCotisation }} FCFA</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statut Cotisante -->
+            <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4">
+                <span class="text-sm font-medium text-slate-700">Statut Cotisante:</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium"
+                    [ngClass]="getStatusCotisanteClass(selectedAdherent()!.statutCotisante)">
+                    {{ selectedAdherent()!.statutCotisante || '—' }}
+                </span>
+            </div>
+        </div>
+        }
+
+        <div class="mt-6 flex justify-between gap-3">
+            <div class="flex gap-3">
+                <button type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border-2 border-primary bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5"
+                    (click)="navigateToAddBeneficiaire(selectedAdherent()!)">
+                    <i data-lucide="user-plus" class="h-4 w-4"></i>
+                    Ajouter une personne à charge
+                </button>
+                <button type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    (click)="navigateToListBeneficiaires(selectedAdherent()!)">
+                    <i data-lucide="users" class="h-4 w-4"></i>
+                    Voir les personnes à charge
+                </button>
+            </div>
+            <div class="flex gap-3">
+                <button type="button"
+                    class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+                    (click)="payerCotisation(selectedAdherent()!)">
+                    Payer cotisation
+                </button>
+                <button type="button" 
+                    class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    (click)="closeDetailsModal()">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+</lib-modal>

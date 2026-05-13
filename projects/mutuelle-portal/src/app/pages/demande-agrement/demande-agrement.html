@@ -1,0 +1,954 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-4xl mx-auto">
+    
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="bg-white rounded-2xl shadow-lg p-12 text-center">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-emerald-600 border-t-transparent"></div>
+        <p class="mt-4 text-slate-600">Chargement...</p>
+      </div>
+    }
+
+    <!-- Demande existante -->
+    @if (!loading() && raison() === 'demande_existante' && demandeExistante()) {
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-emerald-600 to-emerald-700 p-8 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-bold mb-2">Ma demande d'agrément</h1>
+              <p class="text-emerald-100">Code: {{ demandeExistante().code }}
+                @if (demandeExistante().numeroImmatriculation) {
+                  <span class="ml-4">• Immatriculation: {{ demandeExistante().numeroImmatriculation }}</span>
+                }
+              </p>
+            </div>
+            <div class="px-4 py-2 rounded-lg"
+                 [ngClass]="{
+                   'bg-yellow-500': demandeExistante().statut === 'EN_ATTENTE',
+                   'bg-blue-500': demandeExistante().statut === 'EN_COURS_EVALUATION',
+                   'bg-green-500': demandeExistante().statut === 'APPROUVEE',
+                   'bg-red-500': demandeExistante().statut === 'REJETEE',
+                   'bg-orange-500': demandeExistante().statut === 'EN_ATTENTE_CORRECTION'
+                 }">
+              <span class="font-bold">{{ demandeExistante().statut }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-8">
+          <!-- Informations de la demande -->
+          <div class="mb-8">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Informations de la demande</h2>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="bg-slate-50 p-4 rounded-lg">
+                <span class="text-slate-600 block mb-1">Date de soumission</span>
+                <span class="font-medium text-slate-900">{{ demandeExistante().createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-lg">
+                <span class="text-slate-600 block mb-1">Numéro de l'Arrêté</span>
+                <span class="font-medium text-slate-900">{{ demandeExistante().numeroArrete || '-' }}</span>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-lg">
+                <span class="text-slate-600 block mb-1">Numéro de l'Article</span>
+                <span class="font-medium text-slate-900">{{ demandeExistante().numeroArticle || '-' }}</span>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-lg">
+                <span class="text-slate-600 block mb-1">Date de Signature</span>
+                <span class="font-medium text-slate-900">{{ demandeExistante().dateSignature ? (demandeExistante().dateSignature | date:'dd/MM/yyyy') : '-' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commentaires validateur -->
+          @if (demandeExistante().commentairesValidateur) {
+            <div class="mb-8 p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+              <h3 class="font-semibold text-blue-900 mb-2">Commentaires du validateur</h3>
+              <p class="text-blue-800">{{ demandeExistante().commentairesValidateur }}</p>
+            </div>
+          }
+
+          <!-- Motif de rejet -->
+          @if (demandeExistante().motifRejet) {
+            <div class="mb-8 p-4 bg-red-50 border-l-4 border-red-500 rounded">
+              <h3 class="font-semibold text-red-900 mb-2">Motif de rejet</h3>
+              <p class="text-red-800">{{ demandeExistante().motifRejet }}</p>
+            </div>
+          }
+
+          <!-- Documents -->
+          <div class="mb-8">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Documents soumis</h2>
+            <div class="space-y-3">
+              @for (doc of demandeExistante().documents; track doc.id) {
+                <div class="flex items-center justify-between p-4 border rounded-lg"
+                     [ngClass]="{
+                       'border-green-300 bg-green-50': doc.estValide === true,
+                       'border-red-300 bg-red-50': doc.estValide === false,
+                       'border-slate-300 bg-slate-50': doc.estValide === null
+                     }">
+                  <div class="flex items-center gap-3 flex-1">
+                    <svg class="w-6 h-6" [ngClass]="{
+                           'text-green-600': doc.estValide === true,
+                           'text-red-600': doc.estValide === false,
+                           'text-slate-600': doc.estValide === null
+                         }" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/>
+                    </svg>
+                    <div class="flex-1">
+                      <p class="font-medium text-slate-900">{{ doc.nomFichier }}</p>
+                      <p class="text-xs text-slate-600">{{ doc.typeDocument }} • {{ doc.tailleFichier / 1024 / 1024 | number:'1.2-2' }} MB</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <!-- Bouton Prévisualiser -->
+                    <button
+                      type="button"
+                      (click)="previsualiserDocument(demandeExistante().id, doc.id, doc.nomFichier)"
+                      class="px-3 py-2 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1.5"
+                      title="Prévisualiser le document">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                      Voir
+                    </button>
+                    <!-- Bouton Télécharger -->
+                    <button
+                      type="button"
+                      (click)="telechargerDocument(demandeExistante().id, doc.id, doc.nomFichier)"
+                      class="px-3 py-2 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-1.5"
+                      title="Télécharger le document">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                      </svg>
+                      Télécharger
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Membres du Conseil d'Administration -->
+          @if (demandeExistante().membresBureau && membresBureauConseil().length > 0) {
+            <div class="mb-8">
+              <h2 class="text-xl font-bold text-slate-900 mb-4">Membres du Conseil d'Administration</h2>
+              <div class="space-y-3">
+                @for (membre of membresBureauConseil(); track membre.id) {
+                  <div class="flex items-center justify-between p-4 border border-slate-300 rounded-lg bg-slate-50 hover:border-emerald-300 transition-all">
+                    <div class="flex items-center gap-4 flex-1">
+                      <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                      </div>
+                      <div class="flex-1">
+                        <p class="font-semibold text-slate-900">{{ membre.prenom }} {{ membre.nom }}</p>
+                        <p class="text-sm text-slate-600">{{ membre.fonction }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ membre.telephone }}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <!-- Bouton Prévisualiser -->
+                      <button
+                        type="button"
+                        (click)="previsualiserCasier(membre.urlCassierJudiciaire, membre.nom)"
+                        class="px-3 py-2 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1.5"
+                        title="Prévisualiser le casier judiciaire">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        Voir
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Membres de l'Organe de Contrôle -->
+          @if (demandeExistante().membresBureau && membresBureauOrgane().length > 0) {
+            <div class="mb-8">
+              <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Membres de l'Organe de Contrôle
+              </h2>
+              <div class="space-y-3">
+                @for (membre of membresBureauOrgane(); track membre.id) {
+                  <div class="flex items-center justify-between p-4 border border-slate-300 rounded-lg bg-slate-50 hover:border-purple-300 transition-all">
+                    <div class="flex items-center gap-4 flex-1">
+                      <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                      </div>
+                      <div class="flex-1">
+                        <p class="font-semibold text-slate-900">{{ membre.prenom }} {{ membre.nom }}</p>
+                        <p class="text-sm text-slate-600">{{ membre.fonction }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ membre.telephone }}</p>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Actions -->
+          <div class="flex gap-4 justify-end">
+            @if (demandeExistante().statut === 'REJETEE') {
+              <button 
+                type="button"
+                (click)="creerNouvelleDemande()"
+                class="px-6 py-3 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Soumettre une nouvelle demande
+              </button>
+            }
+            <button 
+              type="button"
+              routerLink="/dashboard"
+              class="px-6 py-3 border-2 border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-all">
+              Retour au tableau de bord
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Mutuelle déjà agréée -->
+    @if (!loading() && raison() === 'est_agree') {
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-8 text-white">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-3xl font-bold">Mutuelle Agréée</h1>
+              <p class="text-blue-100 mt-1">Votre mutuelle a déjà reçu l'agrément</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-8">
+          <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg">
+            <h2 class="text-lg font-semibold text-blue-900 mb-3">✓ Agrément accordé</h2>
+            <p class="text-blue-800 mb-4">{{ errorMessage() }}</p>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-8 flex gap-4 justify-end">
+            <button 
+              type="button"
+              routerLink="/dashboard"
+              class="px-6 py-3 border-2 border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-all">
+              Retour au tableau de bord
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Aucune demande trouvée -->
+    @if (!loading() && raison() === 'aucune_demande') {
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-slate-600 to-slate-700 p-8 text-white">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 bg-slate-500 rounded-full flex items-center justify-center">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-3xl font-bold">Aucune Demande</h1>
+              <p class="text-slate-100 mt-1">Commencez par soumettre votre demande d'agrément</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-8">
+          <div class="bg-slate-50 border-l-4 border-slate-500 p-6 rounded-r-lg mb-8">
+            <h2 class="text-lg font-semibold text-slate-900 mb-3">Créer une demande d'agrément</h2>
+            <p class="text-slate-700 mb-4">Votre mutuelle n'a pas encore soumis de demande d'agrément. Cliquez ci-dessous pour commencer le processus.</p>
+            <p class="text-slate-600 text-sm">La demande d'agrément est nécessaire pour obtenir la reconnaissance officielle de la DGPS.</p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-4 justify-end">
+            <button 
+              type="button"
+              routerLink="/dashboard"
+              class="px-6 py-3 border-2 border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-all">
+              Retour au tableau de bord
+            </button>
+            <button 
+              type="button"
+              (click)="showForm.set(true); raison.set(null)"
+              class="px-6 py-3 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Soumettre une demande
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Formulaire de création -->
+    @if (!loading() && showForm()) {
+    <!-- Header -->
+    <div class="bg-white rounded-t-2xl shadow-lg p-8 border-b-4 border-emerald-600">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+          <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-slate-900">Demande d'Agrément</h1>
+          <p class="text-slate-600 mt-1">Soumettez votre dossier de demande d'agrément pour votre mutuelle sociale</p>
+        </div>
+      </div>
+
+      @if (mutuelleNom) {
+        <div class="mt-6 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
+          <h3 class="font-semibold text-emerald-900 mb-2">Informations de la mutuelle sociale</h3>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <span class="text-slate-600">Nom:</span>
+              <span class="ml-2 font-medium text-slate-900">{{ mutuelleNom }}</span>
+            </div>
+            @if (mutuelleCode) {
+              <div>
+                <span class="text-slate-600">Code:</span>
+                <span class="ml-2 font-medium text-slate-900">{{ mutuelleCode }}</span>
+              </div>
+            }
+            @if (mutuelleEmail) {
+              <div>
+                <span class="text-slate-600">Email:</span>
+                <span class="ml-2 font-medium text-slate-900">{{ mutuelleEmail }}</span>
+              </div>
+            }
+            @if (mutuelleTelephone) {
+              <div>
+                <span class="text-slate-600">Téléphone:</span>
+                <span class="ml-2 font-medium text-slate-900">{{ mutuelleTelephone }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Messages -->
+    @if (successMessage()) {
+      <div class="bg-green-50 border-l-4 border-green-500 p-4 my-4 rounded-r-lg shadow-sm">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div class="ml-3 flex-1">
+            <p class="text-sm font-medium text-green-800">{{ successMessage() }}</p>
+            @if (demandeCode()) {
+              <div class="mt-3 flex items-center gap-2">
+                <span class="text-xs text-green-700">Code de suivi:</span>
+                <code class="px-3 py-1 bg-white border border-green-300 rounded text-green-900 font-mono text-sm">{{ demandeCode() }}</code>
+                <button 
+                  type="button"
+                  (click)="copyCode()"
+                  class="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+                  Copier
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="bg-red-50 border-l-4 border-red-500 p-6 my-4 rounded-r-lg shadow-md">
+        <div class="flex items-start">
+          <div class="flex-shrink-0 mt-0.5">
+            <svg class="h-6 w-6 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div class="ml-4 flex-1">
+            <h3 class="text-lg font-semibold text-red-900 mb-2">Erreur lors de la création de la demande</h3>
+            @if (Object.keys(fieldErrors()).length > 0) {
+              <!-- Erreurs par champ -->
+              <div class="mb-2 space-y-2">
+                @for (field of Object.keys(fieldErrors()); track field) {
+                  <div class="bg-red-100 border-l-2 border-red-600 pl-3 py-2 rounded">
+                    <p class="text-sm text-red-900 font-medium">{{ field }}:</p>
+                    <p class="text-sm text-red-800">{{ fieldErrors()[field] }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <!-- Message d'erreur standard -->
+              <p class="text-red-800 font-medium mb-2 whitespace-pre-wrap">{{ errorMessage() }}</p>
+            }
+            <p class="text-sm text-red-700">Veuillez corriger les erreurs ci-dessus et réessayer, ou contactez le support si le problème persiste.</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    <form [formGroup]="demandeForm" (ngSubmit)="onSubmit($event)" class="bg-white rounded-b-2xl shadow-lg p-8">
+      
+      <!-- Section: Déclaration sur l'honneur -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-emerald-600/20 flex items-center gap-2">
+          <span class="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-sm font-bold">1</span>
+          Confirmation
+        </h2>
+        
+        <div class="flex items-start gap-3 p-4 bg-slate-50 border-2 border-slate-200 rounded-lg">
+          <input 
+            type="checkbox"
+            id="declarationHonneur"
+            formControlName="declarationHonneur"
+            class="w-5 h-5 border-2 border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-emerald-600 cursor-pointer mt-1 flex-shrink-0">
+          <label for="declarationHonneur" class="text-sm font-medium text-slate-900 cursor-pointer">
+            Je certifie que tous les documents et informations fournis sont exacts et conformes à la réalité. Je m’engage à respecter les conditions d'agrément et les règles en vigueur en matière de mutualité sociale.
+          </label>
+        </div>
+        
+        @if (fieldErrors()['declarationHonneur']) {
+          <p class="mt-2 text-sm text-red-600 font-medium">{{ fieldErrors()['declarationHonneur'] }}</p>
+        }
+      </div>
+
+      <!-- Section: Informations légales -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-emerald-600/20 flex items-center gap-2">
+          <span class="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-sm font-bold">2</span>
+          Informations légales
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Numéro de l'Arrêté -->
+          <div>
+            <label for="numeroArrete" class="block text-sm font-semibold text-slate-900 mb-2">
+              Numéro de l'Arrêté <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text"
+              id="numeroArrete"
+              formControlName="numeroArrete"
+              placeholder="Ex: ARR-2024-001"
+              class="w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition duration-200"
+              [class.border-red-500]="demandeForm.get('numeroArrete')?.invalid && demandeForm.get('numeroArrete')?.touched">
+            @if (demandeForm.get('numeroArrete')?.invalid && demandeForm.get('numeroArrete')?.touched) {
+              <p class="mt-2 text-sm text-red-600">Le numéro de l'arrêté est obligatoire</p>
+            }
+          </div>
+
+          <!-- Numéro de l'Article -->
+          <div>
+            <label for="numeroArticle" class="block text-sm font-semibold text-slate-900 mb-2">
+              Numéro de l'Article <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text"
+              id="numeroArticle"
+              formControlName="numeroArticle"
+              placeholder="Ex: ART-001"
+              class="w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition duration-200"
+              [class.border-red-500]="demandeForm.get('numeroArticle')?.invalid && demandeForm.get('numeroArticle')?.touched">
+            @if (demandeForm.get('numeroArticle')?.invalid && demandeForm.get('numeroArticle')?.touched) {
+              <p class="mt-2 text-sm text-red-600">Le numéro de l'article est obligatoire</p>
+            }
+          </div>
+
+          <!-- Date de Signature -->
+          <div>
+            <label for="dateSignature" class="block text-sm font-semibold text-slate-900 mb-2">
+              Date de Signature <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="date"
+              id="dateSignature"
+              formControlName="dateSignature"
+              class="w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition duration-200"
+              [class.border-red-500]="demandeForm.get('dateSignature')?.invalid && demandeForm.get('dateSignature')?.touched">
+            @if (demandeForm.get('dateSignature')?.invalid && demandeForm.get('dateSignature')?.touched) {
+              <p class="mt-2 text-sm text-red-600">La date de signature est obligatoire</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Documents requis -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-emerald-600/20 flex items-center gap-2">
+          <span class="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-sm font-bold">3</span>
+          Documents requis
+        </h2>
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            </svg>
+            <div class="text-sm text-blue-800">
+              <p class="font-medium mb-1">Instructions importantes :</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li>Tous les documents doivent être au format <strong>PDF uniquement</strong></li>
+                <li>Taille maximale par fichier : <strong>20 MO</strong></li>
+                <li>Assurez-vous que les documents sont lisibles et complets</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="space-y-4">
+          @for (doc of documentsRequis; track $index; let i = $index) {
+            <div class="border-2 border-slate-200 rounded-xl p-5 hover:border-emerald-300 transition-all duration-200"
+                 [class.border-emerald-400]="doc.file"
+                 [class.bg-emerald-50/30]="doc.file">
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-slate-200 text-slate-700 rounded-full flex items-center justify-center text-xs font-bold">
+                      {{ i + 1 }}
+                    </span>
+                    <label class="text-sm font-semibold text-slate-800">
+                      {{ doc.label }} <span class="text-red-500">*</span>
+                    </label>
+                  </div>
+                  
+                  @if (!doc.file) {
+                    <div class="flex items-center gap-3">
+                      <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-all duration-200 shadow-sm hover:shadow-md">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <span class="font-medium">Choisir un fichier</span>
+                        <input 
+                          type="file" 
+                          class="hidden"
+                          (change)="onFileSelect($event, i)"
+                          accept=".pdf">
+                      </label>
+                      <span class="text-sm text-slate-500">PDF uniquement • Max 20 MO</span>
+                    </div>
+                  } @else {
+                    <div class="flex items-center gap-3 p-4 bg-white border-2 border-emerald-300 rounded-lg shadow-sm">
+                      <svg class="w-6 h-6 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                      </svg>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-slate-900 line-clamp-2" [title]="doc.file.name">{{ doc.file.name }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ formatFileSize(doc.file.size) }}</p>
+                      </div>
+                      <button 
+                        type="button"
+                        (click)="removeFile(i)"
+                        class="flex-shrink-0 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Supprimer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                      </button>
+                    </div>
+                  }
+
+                  @if (doc.error) {
+                    <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                      </svg>
+                      {{ doc.error }}
+                    </p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (!allDocumentsUploaded()) {
+          <div class="mt-6 p-4 bg-orange-50 border-l-4 border-orange-400 rounded-r-lg">
+            <div class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              <p class="text-sm text-orange-800">
+                <strong>Attention :</strong> Veuillez télécharger tous les documents requis avant de soumettre votre demande
+              </p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Section 3: Membres du Conseil d'Administration -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-emerald-600/20 flex items-center gap-2">
+          <span class="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-sm font-bold">4</span>
+          Membres du Conseil d'Administration
+        </h2>
+        
+        <div class="space-y-4">
+          @for (member of conseilleMembers; track $index; let i = $index) {
+            <div class="border-2 border-slate-200 rounded-xl p-5 hover:border-emerald-300 transition-all duration-200 overflow-hidden">
+              <div class="flex items-start justify-between min-w-0">
+                <div class="flex-1 min-w-0 w-full">
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-semibold text-slate-700">Membre {{ i + 1 }}</span>
+                    <button 
+                      type="button"
+                      (click)="removeMember(i, true)"
+                      class="text-red-600 hover:text-red-800 hover:bg-red-50 p-1 rounded transition-colors"
+                      title="Supprimer ce membre">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Grille de saisie -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <!-- Nom -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Nom <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="text" 
+                        [(ngModel)]="member.nom"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-colors"
+                        placeholder="Nom du membre"
+                        required>
+                    </div>
+
+                    <!-- Prénom -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Prénom <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="text" 
+                        [(ngModel)]="member.prenom"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-colors"
+                        placeholder="Prénom du membre"
+                        required>
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Téléphone <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="tel" 
+                        [(ngModel)]="member.telephone"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-colors"
+                        placeholder="Téléphone"
+                        required>
+                    </div>
+
+                    <!-- Fonction -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Fonction <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="text" 
+                        [(ngModel)]="member.fonction"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-colors"
+                        placeholder="Ex: Président"
+                        required>
+                    </div>
+                  </div>
+
+                  <!-- Casier Judiciaire -->
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                      Casier Judiciaire <span class="text-red-500">*</span>
+                    </label>
+                    
+                    @if (!member.casierFile) {
+                      <div class="flex items-center gap-3">
+                        <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-all duration-200 shadow-sm hover:shadow-md">
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                          </svg>
+                          <span class="font-medium">Choisir un fichier</span>
+                          <input 
+                            type="file" 
+                            class="hidden"
+                            (change)="onMemberFileSelect($event, i, true)"
+                            accept=".pdf,.jpg,.jpeg,.png">
+                        </label>
+                        <span class="text-sm text-slate-500">PDF, JPG, PNG • Max 20 MB</span>
+                      </div>
+                    } @else {
+                      <div class="flex items-center gap-3 p-4 bg-white border-2 border-emerald-300 rounded-lg shadow-sm w-full min-w-0">
+                        <svg class="w-6 h-6 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <div class="flex-1 min-w-0">
+                          <p class="text-sm font-medium text-slate-900 truncate" [title]="member.casierFile.name">{{ member.casierFile.name }}</p>
+                          <p class="text-xs text-slate-500">{{ formatFileSize(member.casierFile.size) }}</p>
+                        </div>
+                        <button 
+                          type="button"
+                          (click)="removeMemberFile(i, true)"
+                          class="flex-shrink-0 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Supprimer">
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                          </svg>
+                        </button>
+                      </div>
+                    }
+
+                    @if (member.casierError) {
+                      <p class="mt-2 text-sm text-red-600">{{ member.casierError }}</p>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Bouton pour ajouter un membre -->
+        <button 
+          type="button"
+          (click)="addMember(true)"
+          class="mt-4 px-4 py-3 border-2 border-dashed border-emerald-300 text-emerald-700 font-medium rounded-lg hover:bg-emerald-50 hover:border-emerald-400 transition-all duration-200 flex items-center justify-center gap-2 w-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Ajouter un membre
+        </button>
+
+        <!-- Alerte si aucun membre -->
+        @if (!hasMembersAdded()) {
+          <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p class="text-sm text-red-700">
+              ⚠ Veuillez ajouter au moins un membre du conseil avant de soumettre votre demande
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- Section 4: Membres de l'Organe de Contrôle -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-purple-600/20 flex items-center gap-2">
+          <span class="w-8 h-8 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center text-sm font-bold">5</span>
+          Membres de l'Organe de Contrôle
+        </h2>
+        
+        <div class="space-y-4">
+          @for (member of organeMembers; track $index; let i = $index) {
+            <div class="border-2 border-slate-200 rounded-xl p-5 hover:border-purple-300 transition-all duration-200 overflow-hidden">
+              <div class="flex items-start justify-between min-w-0">
+                <div class="flex-1 min-w-0 w-full">
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-semibold text-slate-700">Membre {{ i + 1 }}</span>
+                    <button 
+                      type="button"
+                      (click)="removeMember(i, false)"
+                      class="text-red-600 hover:text-red-800 hover:bg-red-50 p-1 rounded transition-colors"
+                      title="Supprimer ce membre">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Grille de saisie -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <!-- Nom -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Nom <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="text" 
+                        [(ngModel)]="member.nom"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        placeholder="Nom du membre"
+                        required>
+                    </div>
+
+                    <!-- Prénom -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Prénom <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="text" 
+                        [(ngModel)]="member.prenom"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        placeholder="Prénom du membre"
+                        required>
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Téléphone <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="tel" 
+                        [(ngModel)]="member.telephone"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        placeholder="Téléphone"
+                        required>
+                    </div>
+
+                    <!-- Fonction -->
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Fonction <span class="text-red-500">*</span>
+                      </label>
+                      <input 
+                        type="text" 
+                        [(ngModel)]="member.fonction"
+                        [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                        class="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        placeholder="Ex: Président"
+                        required>
+                    </div>
+                  </div>
+
+                  @if (member.casierError) {
+                    <p class="mt-2 text-sm text-red-600">{{ member.casierError }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Bouton pour ajouter un membre à l'organe -->
+        <button 
+          type="button"
+          (click)="addMember(false)"
+          class="mt-4 px-4 py-3 border-2 border-dashed border-purple-300 text-purple-700 font-medium rounded-lg hover:bg-purple-50 hover:border-purple-400 transition-all duration-200 flex items-center justify-center gap-2 w-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Ajouter un membre à l'organe
+        </button>
+
+        <!-- Alerte si aucun membre de l'organe -->
+        @if (!hasOrganeMembers()) {
+          <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p class="text-sm text-red-700">
+              ⚠ Veuillez ajouter au moins un membre de l'organe de contrôle avant de soumettre votre demande
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-end pt-6 border-t-2 border-slate-200">
+        <button 
+          type="button"
+          routerLink="/dashboard"
+          class="px-6 py-3 border-2 border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 hover:border-slate-400 transition-all duration-200">
+          Annuler
+        </button>
+        <button 
+          type="submit"
+          [disabled]="!demandeForm.valid || !allDocumentsUploaded() || !hasMembersAdded() || !hasOrganeMembers() || isSubmitting"
+          class="px-8 py-3 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md hover:shadow-lg">
+          @if (isSubmitting) {
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></span>
+              Envoi en cours...
+            </span>
+          } @else {
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Soumettre la demande
+            </span>
+          }
+        </button>
+      </div>
+    </form>
+    }
+
+    <!-- Modal de prévisualisation -->
+    @if (showPreviewModal()) {
+      <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" (click)="fermerPreview()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col" (click)="$event.stopPropagation()">
+          <!-- Header du modal -->
+          <div class="flex items-center justify-between p-6 border-b">
+            <div class="flex items-center gap-3">
+              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <h3 class="text-xl font-bold text-slate-900">Prévisualisation</h3>
+              <span class="text-sm text-slate-600">• {{ previewFileName() }}</span>
+            </div>
+            <button 
+              type="button"
+              (click)="fermerPreview()"
+              class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+              <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Contenu du modal (iframe) -->
+          <div class="flex-1 p-6 overflow-hidden">
+            <iframe 
+              [src]="previewUrl() | sanitize: 'resourceUrl'"
+              class="w-full h-full border border-slate-200 rounded-lg"
+              title="Prévisualisation du document">
+            </iframe>
+          </div>
+          
+          <!-- Footer du modal -->
+          <div class="p-6 border-t flex justify-end gap-3">
+            <button 
+              type="button"
+              (click)="fermerPreview()"
+              class="px-6 py-2 border-2 border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-all">
+              Fermer
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

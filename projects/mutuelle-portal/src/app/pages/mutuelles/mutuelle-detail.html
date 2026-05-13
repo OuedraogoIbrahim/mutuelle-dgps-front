@@ -1,0 +1,143 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex items-center gap-4 mb-8">
+    <button (click)="goBack()" class="text-gray-600 hover:text-gray-900 p-2 rounded hover:bg-gray-100">
+      <i data-lucide="arrow-left" class="w-6 h-6"></i>
+    </button>
+    <div class="flex-1">
+      <h1 class="text-3xl font-bold text-gray-900" *ngIf="mutuelle">{{ mutuelle.nom }}</h1>
+      <p class="text-gray-600 mt-1" *ngIf="mutuelle">{{ mutuelle.code }} • {{ mutuelle.typeMutuelle }}</p>
+    </div>
+    <button 
+      (click)="editMutuelle()"
+      class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+    >
+      <i data-lucide="edit" class="w-5 h-5"></i>
+      Modifier
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="bg-white rounded-lg shadow mb-6">
+    <div class="flex border-b border-gray-200">
+      <button 
+        (click)="setActiveTab('infos')"
+        [class.border-b-2]="activeTab === 'infos'"
+        [class.border-blue-600]="activeTab === 'infos'"
+        [class.text-blue-600]="activeTab === 'infos'"
+        class="px-6 py-4 font-medium text-gray-700 hover:text-gray-900 transition"
+      >
+        Informations
+      </button>
+      <button 
+        (click)="setActiveTab('conventions')"
+        [class.border-b-2]="activeTab === 'conventions'"
+        [class.border-blue-600]="activeTab === 'conventions'"
+        [class.text-blue-600]="activeTab === 'conventions'"
+        class="px-6 py-4 font-medium text-gray-700 hover:text-gray-900 transition"
+      >
+        Conventions
+      </button>
+      <button 
+        (click)="setActiveTab('prestations')"
+        [class.border-b-2]="activeTab === 'prestations'"
+        [class.border-blue-600]="activeTab === 'prestations'"
+        [class.text-blue-600]="activeTab === 'prestations'"
+        class="px-6 py-4 font-medium text-gray-700 hover:text-gray-900 transition"
+      >
+        Prestations
+      </button>
+    </div>
+
+    <!-- Informations Tab -->
+    <div *ngIf="activeTab === 'infos'" class="p-6">
+      <div *ngIf="mutuelle" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Left Column -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Informations Générales</h3>
+          <div class="space-y-4">
+            <div>
+              <p class="text-sm text-gray-600">Code</p>
+              <p class="text-lg font-medium text-gray-900">{{ mutuelle.code }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Nom</p>
+              <p class="text-lg font-medium text-gray-900">{{ mutuelle.nom }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Sigle</p>
+              <p class="text-lg font-medium text-gray-900">{{ mutuelle.sigle || '-' }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Type</p>
+              <p class="inline-block px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium">
+                {{ mutuelle.typeMutuelle }}
+              </p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Statut</p>
+              <span [ngClass]="getStatutBadgeClass(mutuelle.statut)" class="inline-block px-3 py-1 rounded-full text-sm font-medium">
+                {{ getStatutLabel(mutuelle.statut) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Informations de Contact</h3>
+          <div class="space-y-4">
+            <div *ngIf="mutuelle.telephone">
+              <p class="text-sm text-gray-600">Téléphone</p>
+              <a [href]="'tel:' + mutuelle.telephone" class="text-lg font-medium text-blue-600 hover:text-blue-800">
+                {{ mutuelle.telephone }}
+              </a>
+            </div>
+            <div *ngIf="mutuelle.email">
+              <p class="text-sm text-gray-600">Email</p>
+              <a [href]="'mailto:' + mutuelle.email" class="text-lg font-medium text-blue-600 hover:text-blue-800">
+                {{ mutuelle.email }}
+              </a>
+            </div>
+            <div *ngIf="mutuelle.siteWeb">
+              <p class="text-sm text-gray-600">Site Web</p>
+              <a [href]="mutuelle.siteWeb" target="_blank" class="text-lg font-medium text-blue-600 hover:text-blue-800">
+                {{ mutuelle.siteWeb }}
+              </a>
+            </div>
+            <div *ngIf="mutuelle.adresse">
+              <p class="text-sm text-gray-600">Adresse</p>
+              <p class="text-lg font-medium text-gray-900">{{ mutuelle.adresse }}</p>
+            </div>
+            <div *ngIf="mutuelle.siege">
+              <p class="text-sm text-gray-600">Siège</p>
+              <p class="text-lg font-medium text-gray-900">{{ mutuelle.siege }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div *ngIf="mutuelle && mutuelle.description" class="mt-8 pt-8 border-t border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Description</h3>
+        <p class="text-gray-700">{{ mutuelle.description }}</p>
+      </div>
+    </div>
+
+    <!-- Conventions Tab -->
+    <div *ngIf="activeTab === 'conventions'" class="p-6">
+      <div class="text-center py-8">
+        <i data-lucide="file-signature" class="w-12 h-12 text-gray-400 mx-auto mb-4"></i>
+        <p class="text-gray-500">Les conventions seront affichées ici</p>
+      </div>
+    </div>
+
+    <!-- Prestations Tab -->
+    <div *ngIf="activeTab === 'prestations'" class="p-6">
+      <div class="text-center py-8">
+        <i data-lucide="package" class="w-12 h-12 text-gray-400 mx-auto mb-4"></i>
+        <p class="text-gray-500">Les prestations seront affichées ici</p>
+      </div>
+    </div>
+  </div>
+</div>

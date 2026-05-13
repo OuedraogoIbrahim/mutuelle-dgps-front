@@ -1,0 +1,419 @@
+<div class="grid grid-cols-12 gap-x-6 gap-y-10">
+    <div class="col-span-12">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center gap-y-3 mb-5">
+            <div>
+                <div class="text-lg font-medium text-primary">Gestion des Parrains</div>
+                <div class="text-slate-500 mt-0.5">
+                    Liste complète des parrains - {{ totalElements() }} parrains au total
+                </div>
+            </div>
+            <div class="flex gap-3 md:ml-auto">
+                <button
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border-primary hover:bg-primary/90"
+                    (click)="openAddForm()">
+                    <i data-lucide="user-plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Nouveau Parrain
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        @if (errorMessage()) {
+        <div class="mb-5 rounded-md border border-danger/20 bg-danger/5 px-4 py-3">
+            <div class="flex items-center gap-3">
+                <i data-lucide="alert-circle" class="h-5 w-5 text-danger"></i>
+                <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+            </div>
+        </div>
+        }
+
+        <!-- Table -->
+        <div class="card-modern overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Matricule
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Nom
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Téléphone
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center">
+                                Personnes parrainées
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Adresse
+                            </th>
+                            <th
+                                class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center w-32">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (isLoading()) {
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <div
+                                        class="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin">
+                                    </div>
+                                    <p class="text-slate-500">Chargement des parrains...</p>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else if (parrains().length === 0) {
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <i data-lucide="users" class="h-12 w-12 text-slate-300"></i>
+                                    <p class="text-slate-500">Aucun parrain trouvé</p>
+                                    <button
+                                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border-primary hover:bg-primary/90"
+                                        (click)="openAddForm()">
+                                        <i data-lucide="plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                                        Ajouter un parrain
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else {
+                        @for (parrain of parrains(); track parrain.id) {
+                        <tr class="[&_td]:last:border-b-0">
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="font-medium text-primary">{{ parrain.matricule }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="font-medium">{{ parrain.nom }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="text-sm">{{ parrain.telephone }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="flex items-center justify-center gap-2">
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-medium"
+                                          [class.bg-primary/10]="parrain.filleuls && parrain.filleuls.length > 0"
+                                          [class.text-primary]="parrain.filleuls && parrain.filleuls.length > 0"
+                                          [class.bg-slate-100]="!parrain.filleuls || parrain.filleuls.length === 0"
+                                          [class.text-slate-500]="!parrain.filleuls || parrain.filleuls.length === 0">
+                                        {{ parrain.filleuls?.length || 0 }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="text-sm">{{ parrain.adresse }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button
+                                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center p-2 rounded-md font-medium cursor-pointer border-slate-200 text-slate-500 hover:bg-slate-50"
+                                        (click)="viewDetails(parrain)"
+                                        title="Voir détails">
+                                        <i data-lucide="eye" class="stroke-[1.3] w-4 h-4"></i>
+                                    </button>
+                                    <button
+                                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center p-2 rounded-md font-medium cursor-pointer border-primary/20 text-primary hover:bg-primary/5"
+                                        (click)="openAddFilleulModal(parrain)"
+                                        title="Ajouter un filleul">
+                                        <i data-lucide="user-plus" class="stroke-[1.3] w-4 h-4"></i>
+                                    </button>
+                                    <button
+                                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center p-2 rounded-md font-medium cursor-pointer border-slate-200 text-slate-500 hover:bg-slate-50"
+                                        (click)="edit(parrain)"
+                                        title="Modifier">
+                                        <i data-lucide="pencil" class="stroke-[1.3] w-4 h-4"></i>
+                                    </button>
+                                    <button
+                                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center p-2 rounded-md font-medium cursor-pointer border-danger/20 text-danger hover:bg-danger/5"
+                                        (click)="confirmDelete(parrain.id)"
+                                        title="Supprimer">
+                                        <i data-lucide="trash-2" class="stroke-[1.3] w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages() > 1) {
+            <div class="flex flex-col md:flex-row items-center gap-4 p-5 border-t border-slate-200">
+                <div class="text-sm text-slate-500">
+                    Affichage de {{ (currentPage() * pageSize()) + 1 }} à {{ Math.min((currentPage() + 1) * pageSize(),
+                    totalElements()) }} sur {{ totalElements() }} parrains
+                </div>
+                <div class="flex gap-2 md:ml-auto">
+                    <button
+                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center p-2 rounded-md font-medium cursor-pointer border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        (click)="previousPage()"
+                        [disabled]="currentPage() === 0">
+                        <i data-lucide="chevron-left" class="stroke-[1.3] w-4 h-4"></i>
+                    </button>
+                    <div class="flex gap-1">
+                        @for (page of [].constructor(totalPages()); track $index) {
+                        <button
+                            class="transition duration-200 border shadow-sm inline-flex items-center justify-center px-3 py-2 rounded-md font-medium cursor-pointer"
+                            [class.bg-primary]="currentPage() === $index"
+                            [class.text-white]="currentPage() === $index"
+                            [class.border-primary]="currentPage() === $index"
+                            [class.border-slate-200]="currentPage() !== $index"
+                            [class.text-slate-500]="currentPage() !== $index"
+                            [class.hover:bg-slate-50]="currentPage() !== $index"
+                            (click)="changePage($index)">
+                            {{ $index + 1 }}
+                        </button>
+                        }
+                    </div>
+                    <button
+                        class="transition duration-200 border shadow-sm inline-flex items-center justify-center p-2 rounded-md font-medium cursor-pointer border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        (click)="nextPage()"
+                        [disabled]="currentPage() === totalPages() - 1">
+                        <i data-lucide="chevron-right" class="stroke-[1.3] w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal de suppression -->
+<lib-modal [(isOpen)]="showDeleteModal">
+    <div class="p-5">
+        <h3 class="text-lg font-medium text-slate-900 mb-4">Confirmer la suppression</h3>
+        <p class="text-slate-600 mb-5">
+            Êtes-vous sûr de vouloir supprimer ce parrain ? Cette action est irréversible.
+        </p>
+        <div class="flex gap-3 justify-end">
+            <button 
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer border-slate-200 text-slate-600 hover:bg-slate-50"
+                (click)="cancelDelete()">
+                Annuler
+            </button>
+            <button 
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer bg-danger text-white border-danger hover:bg-danger/90"
+                (click)="deleteParrain()">
+                Supprimer
+            </button>
+        </div>
+    </div>
+</lib-modal>
+
+<!-- Modal de détails -->
+<lib-modal [isOpen]="showDetailsModal()" (closeModal)="closeDetailsModal()">
+    <div class="p-5">
+        <h3 class="text-lg font-medium text-slate-900 mb-4">Détails du Parrain</h3>
+        @if (selectedParrain()) {
+        <div class="space-y-4">
+            <div>
+                <label class="text-sm font-medium text-slate-600">Matricule</label>
+                <p class="text-slate-900 font-medium">{{ selectedParrain()!.matricule }}</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-slate-600">Nom</label>
+                <p class="text-slate-900">{{ selectedParrain()!.nom }}</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-slate-600">Téléphone</label>
+                <p class="text-slate-900">{{ selectedParrain()!.telephone }}</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-slate-600">Adresse</label>
+                <p class="text-slate-900">{{ selectedParrain()!.adresse }}</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-slate-600">Mutuelle Sociale</label>
+                <p class="text-slate-900">{{ selectedParrain()!.mutuelleNom || '-' }}</p>
+            </div>
+            
+            <!-- Liste des filleuls -->
+            <div class="mt-6 pt-4 border-t border-slate-200">
+                <label class="text-sm font-medium text-slate-600 mb-3 block">
+                    Filleuls ({{ selectedParrain()!.filleuls?.length || 0 }})
+                </label>
+                
+                @if (selectedParrain()!.filleuls && selectedParrain()!.filleuls!.length > 0) {
+                    <div class="space-y-2">
+                        @for (filleul of selectedParrain()!.filleuls; track filleul.id) {
+                            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-md border border-slate-200">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-medium text-slate-900">
+                                            {{ filleul.nom }} {{ filleul.prenom }}
+                                        </span>
+                                        <span class="px-2 py-0.5 text-xs rounded-full"
+                                              [class.bg-blue-100]="filleul.type === 'ADHERENT'"
+                                              [class.text-blue-700]="filleul.type === 'ADHERENT'"
+                                              [class.bg-purple-100]="filleul.type === 'PERSONNE_A_CHARGE'"
+                                              [class.text-purple-700]="filleul.type === 'PERSONNE_A_CHARGE'">
+                                            {{ filleul.type === 'ADHERENT' ? 'Adhérent' : 'Personne à charge' }}
+                                        </span>
+                                    </div>
+                                    <div class="text-sm text-slate-500 mt-1">
+                                        @if (filleul.matricule) {
+                                            <span>{{ filleul.matricule }}</span>
+                                        }
+                                        @if (filleul.adherentPrincipalMatricule) {
+                                            <span>Adhérent principal: {{ filleul.adherentPrincipalNom || filleul.adherentPrincipalMatricule }}</span>
+                                        }
+                                        <span class="ml-2">• {{ filleul.telephone }}</span>
+                                    </div>
+                                </div>
+                                <i data-lucide="user-check" class="w-5 h-5 text-primary"></i>
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div class="text-center py-6 text-slate-500 bg-slate-50 rounded-md">
+                        <i data-lucide="users" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                        <p class="text-sm">Aucun filleul pour ce parrain</p>
+                    </div>
+                }
+            </div>
+            
+            <div>
+                <label class="text-sm font-medium text-slate-600">Date de création</label>
+                <p class="text-slate-900">{{ selectedParrain()!.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+        </div>
+        }
+        <div class="flex gap-3 justify-end mt-6">
+            <button 
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer border-slate-200 text-slate-600 hover:bg-slate-50"
+                (click)="closeDetailsModal()">
+                Fermer
+            </button>
+            <button 
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer bg-primary text-white border-primary hover:bg-primary/90"
+                (click)="closeDetailsModal(); edit(selectedParrain()!)">
+                <i data-lucide="pencil" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Modifier
+            </button>
+        </div>
+    </div>
+</lib-modal>
+
+<!-- Modal d'ajout de filleul -->
+<lib-modal [isOpen]="showAddFilleulModal()" (closeModal)="closeAddFilleulModal()">
+    <div class="p-5">
+        <h3 class="text-lg font-medium text-slate-900 mb-4">
+            Ajouter un Filleul
+            @if (parrainForFilleul()) {
+                <span class="text-sm font-normal text-slate-500">pour {{ parrainForFilleul()!.nom }}</span>
+            }
+        </h3>
+
+        <!-- Champ de recherche -->
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+                Rechercher un filleul
+            </label>
+            <input
+                type="text"
+                [(ngModel)]="searchTerm"
+                placeholder="Rechercher par nom, prénom, matricule ou téléphone..."
+                class="w-full rounded-md border-slate-300 shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 px-3 py-2"
+            />
+        </div>
+
+        <!-- Liste des candidats -->
+        <div class="mb-5">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+                Sélectionner un filleul (max 10 affichés, utilisez la recherche pour filtrer)
+            </label>
+            
+            @if (isLoadingFilleuls()) {
+                <div class="flex items-center justify-center py-8">
+                    <div class="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin"></div>
+                </div>
+            } @else if (filteredCandidates.length === 0) {
+                <div class="text-center py-8 text-slate-500">
+                    @if (searchTerm()) {
+                        <p>Aucun résultat pour "{{ searchTerm() }}"</p>
+                    } @else {
+                        <p>Aucun adhérent ou personne à charge trouvé</p>
+                    }
+                </div>
+            } @else {
+                <div class="max-h-96 overflow-y-auto border border-slate-200 rounded-md">
+                    @for (candidate of filteredCandidates; track candidate.id) {
+                        <label 
+                            class="flex items-center gap-3 p-3 border-b border-slate-100 last:border-b-0"
+                            [class.bg-primary/5]="selectedFilleulId() === candidate.id && !candidate.hasParrain"
+                            [class.hover:bg-slate-50]="!candidate.hasParrain"
+                            [class.cursor-pointer]="!candidate.hasParrain"
+                            [class.bg-slate-50]="candidate.hasParrain"
+                            [class.opacity-50]="candidate.hasParrain"
+                            [class.cursor-not-allowed]="candidate.hasParrain">
+                            <input
+                                type="radio"
+                                name="filleul"
+                                [value]="candidate.id"
+                                [(ngModel)]="selectedFilleulId"
+                                [disabled]="candidate.hasParrain"
+                                class="text-primary focus:ring-primary disabled:cursor-not-allowed"
+                            />
+                            <div class="flex-1">
+                                <div class="font-medium text-slate-900">
+                                    {{ candidate.nom }} {{ candidate.prenom || '' }}
+                                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full"
+                                          [class.bg-blue-100]="candidate.type === 'ADHERENT'"
+                                          [class.text-blue-700]="candidate.type === 'ADHERENT'"
+                                          [class.bg-purple-100]="candidate.type === 'PERSONNE_A_CHARGE'"
+                                          [class.text-purple-700]="candidate.type === 'PERSONNE_A_CHARGE'">
+                                        {{ candidate.type === 'ADHERENT' ? 'Adhérent' : 'Personne à charge' }}
+                                    </span>
+                                    @if (candidate.hasParrain) {
+                                        <span class="ml-2 px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-700">
+                                            <i data-lucide="user-check" class="inline-block w-3 h-3 mr-1"></i>
+                                            A déjà un parrain{{ candidate.parrainNom ? ': ' + candidate.parrainNom : '' }}
+                                        </span>
+                                    }
+                                </div>
+                                <div class="text-sm text-slate-500">
+                                    {{ candidate.matricule }} • {{ candidate.telephone }}
+                                </div>
+                            </div>
+                        </label>
+                    }
+                </div>
+                @if (filleulCandidates().length > 10) {
+                    <p class="text-xs text-slate-500 mt-2">
+                        Affichage de {{ filteredCandidates.length }} résultats sur {{ filleulCandidates().length }} au total.
+                        Utilisez la recherche pour affiner.
+                    </p>
+                }
+            }
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3 justify-end">
+            <button 
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer border-slate-200 text-slate-600 hover:bg-slate-50"
+                (click)="closeAddFilleulModal()"
+                [disabled]="isLoadingFilleuls()">
+                Annuler
+            </button>
+            <button 
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer bg-primary text-white border-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                (click)="addFilleul()"
+                [disabled]="!selectedFilleulId() || isLoadingFilleuls()">
+                <i data-lucide="user-plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Ajouter le Filleul
+            </button>
+        </div>
+    </div>
+</lib-modal>

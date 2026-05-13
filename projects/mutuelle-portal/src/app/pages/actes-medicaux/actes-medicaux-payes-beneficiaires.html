@@ -1,0 +1,300 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-slate-800">Actes Médicaux Payés par les Bénéficiaires</h1>
+            <p class="text-sm text-slate-500">
+                Gérer les actes payés entièrement par les bénéficiaires
+            </p>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3">
+        <div class="flex items-start gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-red-600 mt-0.5"></i>
+            <div class="flex-1">
+                <div class="text-sm font-medium text-red-600 mb-1">{{ errorMessage() }}</div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <span class="ml-3 text-slate-600">Chargement des actes médicaux...</span>
+    </div>
+    }
+
+    <!-- Filtres -->
+    <div class="box box--stacked p-5">
+        <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <i data-lucide="filter" class="h-4 w-4 text-primary"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-700">Filtres</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Filtre Centre de Santé -->
+            <div class="relative">
+                <label class="block text-xs font-medium text-slate-600 mb-2">Centre de Santé</label>
+                @if (getSelectedCentre(); as selectedCentre) {
+                    <div class="relative flex items-center gap-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <div class="flex-1 truncate">
+                            {{ selectedCentre.nom }}
+                        </div>
+                        <button type="button" (click)="clearCentre()" 
+                            class="text-slate-400 hover:text-slate-600 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                } @else {
+                    <button type="button" (click)="toggleCentreDropdown()"
+                        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-left text-slate-500 hover:bg-slate-50 focus:border-primary focus:ring-2 focus:ring-primary/20 flex items-center justify-between">
+                        <span>Tous les centres</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                }
+                
+                @if (showCentreDropdown()) {
+                    <div class="absolute z-50 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg">
+                        <div class="p-2">
+                            <input type="text" id="search-centre-payes"
+                                [ngModel]="searchCentre()"
+                                (ngModelChange)="searchCentre.set($event)"
+                                placeholder="Rechercher un centre..."
+                                class="w-full rounded border border-slate-200 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                        </div>
+                        <div class="max-h-60 overflow-y-auto">
+                            @for (centre of filteredCentres; track centre.id) {
+                                <button type="button" (click)="selectCentre(centre)"
+                                    class="w-full px-3 py-2 text-left text-sm hover:bg-slate-50 flex items-center gap-2">
+                                    <i data-lucide="building-2" class="w-4 h-4 text-slate-400"></i>
+                                    <span>{{ centre.nom }}</span>
+                                </button>
+                            }
+                            @if (filteredCentres.length === 0) {
+                                <div class="px-3 py-2 text-sm text-slate-500">Aucun centre trouvé</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Filtre Date Début -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Date début</label>
+                <input type="date" [ngModel]="dateDebut()"
+                    (ngModelChange)="dateDebut.set($event)"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+
+            <!-- Filtre Date Fin -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Date fin</label>
+                <input type="date" [ngModel]="dateFin()"
+                    (ngModelChange)="dateFin.set($event)"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-end gap-3">
+            <button (click)="resetFilters()"
+                class="text-sm text-slate-600 hover:text-slate-900 flex items-center gap-1 px-3 py-2 rounded-md border border-slate-300 hover:bg-slate-50 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                Réinitialiser
+            </button>
+            <button (click)="applyFilters()"
+                class="text-sm bg-primary text-white hover:bg-primary/90 flex items-center gap-2 px-4 py-2 rounded-md transition-colors">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                Rechercher
+            </button>
+        </div>
+    </div>
+
+    <!-- Card Total Perçu -->
+    <!-- <div class="rounded-lg border border-green-200 bg-gradient-to-br from-green-50 to-emerald-50 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-slate-600 mb-1">Total Perçu</p>
+                <p class="text-3xl font-bold text-slate-900">{{ montantTotalPercu() | number:'1.0-0' }} XOF</p>
+            </div>
+            <div class="rounded-lg bg-green-100 p-3">
+                <i data-lucide="trending-up" class="h-8 w-8 text-green-600"></i>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- Table -->
+    @if (!isLoading()) {
+    <div class="box box--stacked">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-separate border-spacing-0">
+                <thead>
+                    <tr class="bg-slate-50">
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Date
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Bénéficiaire
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Centre de Santé
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-right">
+                            Montant Total
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-right">
+                            Part Bénéficiaire
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Remboursé
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-center">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    @if (actesMedicaux().length === 0) {
+                    <tr>
+                        <td colspan="7" class="px-5 py-8 text-center text-slate-500">
+                            <div class="flex flex-col items-center gap-3">
+                                <i data-lucide="file-text" class="h-12 w-12 text-slate-300"></i>
+                                <p>Aucun acte médical payé par bénéficiaire enregistré</p>
+                            </div>
+                        </td>
+                    </tr>
+                    } @else {
+                    @for (acte of actesMedicaux(); track acte.id) {
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                        <td class="px-5 py-4 text-sm">
+                            <div class="font-medium text-slate-900">{{ acte.dateActe | date:'dd/MM/yyyy' }}</div>
+                        </td>
+                        <td class="px-5 py-4 text-sm">
+                            <div class="font-medium text-slate-900">{{ acte.beneficiaire.nom }} {{ acte.beneficiaire.prenom }}</div>
+                            <div class="text-xs text-slate-500">{{ acte.beneficiaire.numeroAdherent || acte.beneficiaire.numeroCarteAdherent }}</div>
+                        </td>
+                        <td class="px-5 py-4 text-sm">
+                            <div class="font-medium text-slate-900">{{ acte.centreSante.nom }}</div>
+                            <div class="text-xs text-slate-500">{{ acte.centreSante.ville || acte.centreSante.code }}</div>
+                        </td>
+                        <td class="px-5 py-4 text-sm text-right">
+                            <div class="font-semibold text-slate-900">{{ formatCurrency(acte.montantTotal) }}</div>
+                        </td>
+                        <td class="px-5 py-4 text-sm text-right">
+                            <div class="font-semibold text-orange-600">{{ formatCurrency(acte.partBeneficiaire) }}</div>
+                        </td>
+                        <td class="px-5 py-4 text-sm">
+                            @if (acte.estRembourceMutuelle) {
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+                                <i data-lucide="check-circle" class="w-3 h-3"></i>
+                                Oui
+                            </span>
+                            } @else {
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+                                <i data-lucide="circle" class="w-3 h-3"></i>
+                                Non
+                            </span>
+                            }
+                        </td>
+                        <td class="px-5 py-4 text-sm text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button (click)="openDetailsModal(acte)"
+                                    class="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors px-3 py-1 rounded-md hover:bg-primary/10">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    Détails
+                                </button>
+                                @if (!acte.estRembourceMutuelle) {
+                                <button (click)="openRembourserModal(acte)"
+                                    class="inline-flex items-center gap-2 text-green-600 hover:text-green-700 transition-colors px-3 py-1 rounded-md hover:bg-green-50">
+                                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                    Rembourser
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between">
+        <div class="text-sm text-slate-600">
+            Affichage de <span class="font-semibold">{{ currentPage() * pageSize() + 1 }}</span> 
+            à <span class="font-semibold">{{ Math.min((currentPage() + 1) * pageSize(), totalElements()) }}</span> 
+            sur <span class="font-semibold">{{ totalElements() }}</span> résultats
+        </div>
+        <div class="flex items-center gap-2">
+            <button (click)="previousPage()" [disabled]="currentPage() === 0"
+                class="px-3 py-2 rounded-md border border-slate-300 text-sm hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            
+            @for (page of [].constructor(totalPages()); track $index) {
+                @if ($index < 5 || Math.abs($index - currentPage()) < 2 || $index >= totalPages() - 2) {
+                <button (click)="goToPage($index)" 
+                    [class.bg-primary]="$index === currentPage()"
+                    [class.text-white]="$index === currentPage()"
+                    [class.text-slate-600]="$index !== currentPage()"
+                    class="px-3 py-2 rounded-md border transition-colors"
+                    [ngClass]="$index === currentPage() ? 'border-primary' : 'border-slate-300 hover:bg-slate-50'">
+                    {{ $index + 1 }}
+                </button>
+                } @else if ($index === 5) {
+                <span class="px-3 py-2 text-slate-400">...</span>
+                }
+            }
+            
+            <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1"
+                class="px-3 py-2 rounded-md border border-slate-300 text-sm hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+    }
+
+    <!-- Modal Confirmation Remboursement -->
+    @if (showRembourserModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <h2 class="text-lg font-semibold text-slate-900">Confirmer le remboursement</h2>
+            </div>
+            <div class="px-6 py-4">
+                @if (selectedActeForRemboursement(); as acte) {
+                <p class="text-slate-600 mb-4">
+                    Êtes-vous sûr de vouloir marquer l'acte de <strong>{{ acte.beneficiaire.nom }} {{ acte.beneficiaire.prenom }}</strong> daté du <strong>{{ acte.dateActe | date:'dd/MM/yyyy' }}</strong> comme remboursé par la mutuelle pour un montant de <strong>{{ acte.montantTotal | number:'1.0-0' }} XOF</strong> ?
+                </p>
+                }
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                <button (click)="cancelRembourser()"
+                    [disabled]="isRemboursingInProgress()"
+                    class="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    Annuler
+                </button>
+                <button (click)="confirmRembourser()"
+                    [disabled]="isRemboursingInProgress()"
+                    class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2">
+                    @if (isRemboursingInProgress()) {
+                    <div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    <span>En cours...</span>
+                    } @else {
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Confirmer le remboursement</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

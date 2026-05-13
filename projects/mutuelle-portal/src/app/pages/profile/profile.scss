@@ -1,0 +1,239 @@
+/* Profile Page Styles */
+
+:host {
+  --transition-duration: 200ms;
+  --spacing-unit: 0.25rem;
+}
+
+/* Page Layout */
+.space-y-6 > * + * {
+  margin-top: 1.5rem;
+}
+
+/* Loading Spinner */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Form Inputs */
+input {
+  transition: all var(--transition-duration) ease-out;
+
+  &:focus {
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+  }
+
+  &.border-red-500 {
+    background-color: rgba(239, 68, 68, 0.05);
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  }
+
+  &:disabled {
+    background-color: #f3f4f6;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+/* Buttons */
+button {
+  transition: all var(--transition-duration) ease-out;
+
+  &:not(:disabled) {
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  // Green button (primary)
+  &.bg-green-600 {
+    &:not(:disabled):hover {
+      background-color: rgb(22, 163, 74);
+    }
+  }
+
+  // Gray button (secondary)
+  &.border-gray-300 {
+    &:not(:disabled):hover {
+      background-color: #f9fafb;
+    }
+  }
+}
+
+/* Tab Navigation */
+nav button {
+  border-left: 4px solid transparent;
+  transition: all var(--transition-duration) ease-out;
+
+  &.border-green-600 {
+    background-color: rgba(5, 150, 105, 0.05);
+  }
+
+  &:not(.border-green-600) {
+    color: #374151;
+
+    &:hover {
+      color: rgb(5, 150, 105);
+      background-color: rgba(5, 150, 105, 0.02);
+    }
+  }
+}
+
+/* Form Groups */
+.space-y-6 > * {
+  animation: slideUp var(--transition-duration) ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Error Messages */
+p.text-xs.text-red-500 {
+  animation: slideDown var(--transition-duration) ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Grid Layout */
+.grid {
+  gap: 1.5rem;
+}
+
+/* Card Styling */
+.bg-white.rounded-lg.shadow-sm {
+  transition: all var(--transition-duration) ease-out;
+
+  &:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Sticky Sidebar */
+.sticky {
+  top: 1.5rem;
+}
+
+/* Profile Avatar */
+.w-16.h-16.rounded-full {
+  animation: popIn 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .lg\:col-span-1,
+  .lg\:col-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .sticky {
+    position: static;
+    top: auto;
+  }
+
+  nav {
+    flex-direction: row !important;
+    overflow-x: auto;
+  }
+
+  nav button {
+    border-left: none;
+    border-bottom: 4px solid transparent;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  nav button.border-green-600 {
+    border-left: none;
+    border-bottom: 4px solid rgb(5, 150, 105);
+  }
+}
+
+@media (max-width: 640px) {
+  .grid.md\:grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .text-3xl {
+    font-size: 1.875rem;
+  }
+
+  button {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Utility Classes */
+.border-transparent {
+  border-color: transparent;
+}
+
+.transition {
+  transition: all var(--transition-duration) ease-out;
+}
+
+/* Focus Visible Ring */
+:focus-visible {
+  outline: 2px solid rgb(5, 150, 105);
+  outline-offset: 2px;
+}
+
+/* Selection Color */
+::selection {
+  background-color: rgba(5, 150, 105, 0.3);
+  color: inherit;
+}

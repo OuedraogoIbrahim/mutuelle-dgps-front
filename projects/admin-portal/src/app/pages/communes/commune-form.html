@@ -1,0 +1,87 @@
+<div class="container mx-auto p-6 max-w-3xl">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">{{ isEditMode ? 'Modifier' : 'Nouvelle' }} Commune</h1>
+        <p class="text-gray-500 mt-1">{{ isEditMode ? 'Modifiez les informations de la commune' : 'Créez une nouvelle commune' }}</p>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="error" class="mb-4 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg">
+        {{ error }}
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <form [formGroup]="communeForm" (ngSubmit)="onSubmit()">
+            <!-- Row 1: Nom + Code -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Nom -->
+                <div>
+                    <label for="nom" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nom de la commune <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="nom" formControlName="nom" placeholder="Ex: Ouagadougou"
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        [class.border-red-500]="isFieldInvalid('nom')"
+                        [class.border-gray-300]="!isFieldInvalid('nom')">
+                    <p *ngIf="isFieldInvalid('nom')" class="mt-1 text-sm text-red-600">
+                        {{ getErrorMessage('nom') }}
+                    </p>
+                </div>
+
+                <!-- Code -->
+                <div>
+                    <label for="code" class="block text-sm font-medium text-gray-700 mb-2">
+                        Code <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="code" formControlName="code" placeholder="Ex: COM-001"
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        [class.border-red-500]="isFieldInvalid('code')"
+                        [class.border-gray-300]="!isFieldInvalid('code')">
+                    <p *ngIf="isFieldInvalid('code')" class="mt-1 text-sm text-red-600">
+                        {{ getErrorMessage('code') }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Province -->
+            <div class="mb-6">
+                <label for="province_id" class="block text-sm font-medium text-gray-700 mb-2">
+                    Province <span class="text-red-500">*</span>
+                </label>
+                <select id="province_id" formControlName="province_id"
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    [class.border-red-500]="isFieldInvalid('province_id')"
+                    [class.border-gray-300]="!isFieldInvalid('province_id')"
+                    [disabled]="loadingProvinces">
+                    <option value="" disabled>-- Sélectionner une province --</option>
+                    <option *ngFor="let province of provinces" [value]="province.id">
+                        {{ province.nom }}
+                    </option>
+                </select>
+                <p *ngIf="isFieldInvalid('province_id')" class="mt-1 text-sm text-red-600">
+                    La province est obligatoire
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end gap-3 pt-4 border-t">
+                <button type="button" (click)="cancel()" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                    [disabled]="loading">
+                    Annuler
+                </button>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    [disabled]="loading || communeForm.invalid || loadingProvinces">
+                    <span *ngIf="!loading">{{ isEditMode ? 'Enregistrer' : 'Créer' }}</span>
+                    <span *ngIf="loading">
+                        <svg class="inline w-4 h-4 mr-2 animate-spin" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        {{ isEditMode ? 'Enregistrement...' : 'Création...' }}
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

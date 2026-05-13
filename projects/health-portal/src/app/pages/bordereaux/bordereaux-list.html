@@ -1,0 +1,217 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-slate-800">Factures</h1>
+            <p class="text-sm text-slate-500">
+                Gérer les factures envoyés aux mutuelles sociales
+            </p>
+        </div>
+        <button (click)="createBordereau()"
+            class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary/20 bg-primary text-white hover:bg-primary/90">
+            <i data-lucide="plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+            Nouvelle Facture
+        </button>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+            <div class="flex-1 text-sm text-red-600">{{ errorMessage() }}</div>
+        </div>
+    </div>
+    }
+
+    <!-- Filtres -->
+    <div class="box box--stacked p-5">
+        <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <i data-lucide="filter" class="h-4 w-4 text-primary"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-700">Filtres</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Filtre Mutuelle Sociale -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Mutuelle Sociale</label>
+                <select [(ngModel)]="selectedMutuelleId"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <option value="">Toutes les mutuelles sociales</option>
+                    @for (mutuelle of mutuelles(); track mutuelle.id) {
+                    <option [value]="mutuelle.id">{{ mutuelle.nom }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Filtre Statut -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Statut</label>
+                <select [(ngModel)]="selectedStatut"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <option value="">Tous les statuts</option>
+                    @for (statut of statuts; track statut) {
+                    <option [value]="statut">{{ getStatutLabel(statut) }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Filtre Date Début -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Date début</label>
+                <input type="date" [(ngModel)]="dateDebut"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+
+            <!-- Filtre Date Fin -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Date fin</label>
+                <input type="date" [(ngModel)]="dateFin"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-end gap-3">
+            <button (click)="resetFilters()"
+                class="text-sm text-slate-600 hover:text-slate-900 flex items-center gap-1 px-3 py-2 rounded-md border border-slate-300 hover:bg-slate-50 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                Réinitialiser
+            </button>
+            <button (click)="applyFilters()"
+                class="text-sm bg-primary text-white hover:bg-primary/90 flex items-center gap-2 px-4 py-2 rounded-md transition-colors">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                Rechercher
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <span class="ml-3 text-slate-600">Chargement des bordereaux...</span>
+    </div>
+    }
+
+    <!-- Table -->
+    @if (!isLoading()) {
+    <div class="box box--stacked">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-separate border-spacing-0">
+                <thead>
+                    <tr class="bg-slate-50">
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Référence
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Mutuelle
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Période
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Soins
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-right">
+                            Montant
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-center">
+                            Délai moyen de paiement
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Statut
+                        </th>
+                        <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (bordereaux().length === 0) {
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
+                            <div class="flex flex-col items-center gap-3">
+                                <i data-lucide="file-text" class="h-12 w-12 text-slate-300"></i>
+                                <p>Aucun bordereau trouvé</p>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @for (bordereau of bordereaux(); track bordereau.id) {
+                    <tr class="hover:bg-slate-50 transition-colors cursor-pointer" (click)="viewBordereau(bordereau.id)">
+                        <td class="px-5 py-4 text-sm font-medium text-slate-900 border-b border-slate-100">
+                            {{ bordereau.reference }}
+                        </td>
+                        <td class="px-5 py-4 text-sm text-slate-900 border-b border-slate-100">
+                            {{ bordereau.mutuelle.nom }}
+                        </td>
+                        <td class="px-5 py-4 text-sm text-slate-600 border-b border-slate-100">
+                            {{ bordereau.dateDebut | date:'dd/MM/yyyy' }} - {{ bordereau.dateFin | date:'dd/MM/yyyy' }}
+                        </td>
+                        <td class="px-5 py-4 text-sm text-slate-900 border-b border-slate-100">
+                            {{ bordereau.nombreActes }}
+                        </td>
+                        <td class="px-5 py-4 text-sm font-medium text-slate-900 border-b border-slate-100 text-right">
+                            {{ bordereau.montantTotal | number:'1.0-0' }} XOF
+                        </td>
+                        <td class="px-5 py-4 text-sm text-slate-900 border-b border-slate-100 text-center">
+                            {{ bordereau.delaiMoyenPaiement || '-' }} {{ bordereau.delaiMoyenPaiement ? 'j' : '' }}
+                        </td>
+                        <td class="px-5 py-4 border-b border-slate-100">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                                [ngClass]="{
+                                    'bg-slate-100 text-slate-800': bordereau.statut === 'BROUILLON',
+                                    'bg-amber-100 text-amber-800': bordereau.statut === 'ENVOYE',
+                                    'bg-green-100 text-green-800': bordereau.statut === 'VALIDE',
+                                    'bg-red-100 text-red-800': bordereau.statut === 'REJETE'
+                                }">
+                                {{ getStatutLabel(bordereau.statut) }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4 border-b border-slate-100" (click)="$event.stopPropagation()">
+                            <button (click)="viewBordereau(bordereau.id)"
+                                class="text-primary hover:text-primary/80 text-sm flex items-center gap-1">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                Voir
+                            </button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+        <div class="flex items-center justify-between border-t border-slate-200 px-5 py-4">
+            <div class="text-sm text-slate-600">
+                {{ totalElements() }} bordereau(x) au total
+            </div>
+            <div class="flex items-center gap-2">
+                <button (click)="onPageChange(currentPage() - 1)"
+                    [disabled]="currentPage() === 0"
+                    class="px-3 py-1.5 text-sm border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                
+                @for (page of [].constructor(Math.min(totalPages(), 5)); track $index) {
+                <button (click)="onPageChange($index)"
+                    [ngClass]="currentPage() === $index ? 'bg-primary text-white' : 'bg-white text-slate-700 hover:bg-slate-50'"
+                    class="px-3 py-1.5 text-sm border border-slate-300 rounded-md min-w-[36px]">
+                    {{ $index + 1 }}
+                </button>
+                }
+                
+                <button (click)="onPageChange(currentPage() + 1)"
+                    [disabled]="currentPage() === totalPages() - 1"
+                    class="px-3 py-1.5 text-sm border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>

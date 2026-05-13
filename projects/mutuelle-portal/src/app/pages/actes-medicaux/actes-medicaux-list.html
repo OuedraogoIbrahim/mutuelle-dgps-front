@@ -1,0 +1,304 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Tabs -->
+    <div class="box box--stacked p-5 overflow-hidden">
+        <div class="flex gap-4 items-start">
+            <button (click)="switchTab('normaux')"
+                [class.bg-white]="currentTab() === 'normaux'"
+                [class.border-b-4]="currentTab() === 'normaux'"
+                [class.border-primary]="currentTab() === 'normaux'"
+                [class.text-primary]="currentTab() === 'normaux'"
+                [class.shadow-lg]="currentTab() === 'normaux'"
+                [class.text-slate-500]="currentTab() !== 'normaux'"
+                [class.hover:text-slate-700]="currentTab() !== 'normaux'"
+                class="px-8 py-7 text-base font-semibold transition-all duration-200 border-b-4 border-transparent hover:bg-slate-200 hover:text-slate-800 rounded-t-lg group whitespace-nowrap">
+                <i data-lucide="file-text" class="inline w-5 h-5 mr-3 group-hover:scale-110 transition-transform"></i>
+                <span>Actes Médicaux</span>
+            </button>
+            <button (click)="switchTab('payes')"
+                [class.bg-white]="currentTab() === 'payes'"
+                [class.border-b-4]="currentTab() === 'payes'"
+                [class.border-primary]="currentTab() === 'payes'"
+                [class.text-primary]="currentTab() === 'payes'"
+                [class.shadow-lg]="currentTab() === 'payes'"
+                [class.text-slate-500]="currentTab() !== 'payes'"
+                [class.hover:text-slate-700]="currentTab() !== 'payes'"
+                class="px-8 py-7 text-base font-semibold transition-all duration-200 border-b-4 border-transparent hover:bg-slate-200 hover:text-slate-800 rounded-t-lg group whitespace-nowrap">
+                <i data-lucide="user-check" class="inline w-5 h-5 mr-3 group-hover:scale-110 transition-transform"></i>
+                <span>Payés par Bénéficiaires</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Onglet Actes Médicaux Normaux -->
+    @if (currentTab() === 'normaux') {
+
+        <!-- Header -->
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+                <h1 class="text-lg font-semibold text-slate-800">Actes Médicaux</h1>
+                <p class="text-sm text-slate-500">
+                    Gérer les feuilles de soins des bénéficiaires
+                </p>
+            </div>
+            <a routerLink="/actes-medicaux/create"
+                class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary/20 bg-primary text-white hover:bg-primary/90">
+                <i data-lucide="plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Nouvel Acte Médical
+            </a>
+        </div>
+
+        <!-- Error Message -->
+        @if (errorMessage()) {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3">
+            <div class="flex items-start gap-3">
+                <i data-lucide="alert-circle" class="h-5 w-5 text-red-600 mt-0.5"></i>
+                <div class="flex-1">
+                    <div class="text-sm font-medium text-red-600 mb-1">{{ errorMessage() }}</div>
+                    @if (errorMessage()?.includes('serveur backend')) {
+                    <div class="text-xs text-red-500 mt-2">
+                        <p class="font-medium mb-1">Solutions possibles :</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Vérifiez que le serveur backend est démarré</li>
+                            <li>Vérifiez la configuration du proxy dans le fichier de configuration</li>
+                            <li>Consultez la console pour plus de détails techniques</li>
+                        </ul>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- Loading -->
+        @if (isLoading()) {
+        <div class="flex items-center justify-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <span class="ml-3 text-slate-600">Chargement des actes médicaux...</span>
+        </div>
+        }
+
+        <!-- Filtres -->
+        <div class="box box--stacked p-5">
+            <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                    <i data-lucide="filter" class="h-4 w-4 text-primary"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-700">Filtres</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Filtre Centre de Santé -->
+                <div class="relative">
+                    <label class="block text-xs font-medium text-slate-600 mb-2">Centre de Santé</label>
+                    @if (getSelectedCentre(); as selectedCentre) {
+                        <div class="relative flex items-center gap-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+                            <div class="flex-1 truncate">
+                                {{ selectedCentre.nom }}
+                            </div>
+                            <button type="button" (click)="clearCentre()"
+                                class="text-slate-400 hover:text-slate-600 transition-colors">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    } @else {
+                        <button type="button" (click)="toggleCentreDropdown()"
+                            class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-left text-slate-500 hover:bg-slate-50 focus:border-primary focus:ring-2 focus:ring-primary/20 flex items-center justify-between">
+                            <span>Tous les centres</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </button>
+                    }
+
+                    @if (showCentreDropdown()) {
+                        <div class="absolute z-50 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg">
+                            <div class="p-2">
+                                <input type="text" id="search-centre-actes"
+                                    [(ngModel)]="searchCentre"
+                                    (input)="searchCentre.set($any($event.target).value)"
+                                    placeholder="Rechercher un centre..."
+                                    class="w-full rounded border border-slate-200 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            </div>
+                            <div class="max-h-60 overflow-y-auto">
+                                @for (centre of filteredCentres; track centre.id) {
+                                    <button type="button" (click)="selectCentre(centre)"
+                                        class="w-full px-3 py-2 text-left text-sm hover:bg-slate-50 flex items-center gap-2">
+                                        <i data-lucide="building-2" class="w-4 h-4 text-slate-400"></i>
+                                        <span>{{ centre.nom }}</span>
+                                    </button>
+                                }
+                                @if (filteredCentres.length === 0) {
+                                    <div class="px-3 py-2 text-sm text-slate-500">Aucun centre trouvé</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Filtre Statut -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-2">Statut</label>
+                    <select [(ngModel)]="selectedStatut"
+                        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                        <option value="">Tous les statuts</option>
+                        @for (statut of statuts; track statut) {
+                        <option [value]="statut">{{ getStatutLabel(statut) }}</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Filtre Date Début -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-2">Date début</label>
+                    <input type="date" [(ngModel)]="dateDebut"
+                        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                </div>
+
+                <!-- Filtre Date Fin -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-2">Date fin</label>
+                    <input type="date" [(ngModel)]="dateFin"
+                        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                </div>
+            </div>
+
+            <div class="mt-4 flex justify-end gap-3">
+                <button (click)="resetFilters()"
+                    class="text-sm text-slate-600 hover:text-slate-900 flex items-center gap-1 px-3 py-2 rounded-md border border-slate-300 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    Réinitialiser
+                </button>
+                <button (click)="applyFilters()"
+                    class="text-sm bg-primary text-white hover:bg-primary/90 flex items-center gap-2 px-4 py-2 rounded-md transition-colors">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    Rechercher
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        @if (!isLoading()) {
+        <div class="box box--stacked">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-separate border-spacing-0">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                Date
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                Bénéficiaire
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                Centre de Santé
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-right">
+                                Montant Total
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-right">
+                                Part Mutuelle Sociale
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-right">
+                                Part Bénéficiaire
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                Statut
+                            </th>
+                            <th class="px-5 py-3 text-xs font-medium text-slate-600 uppercase tracking-wider border-b border-slate-200 text-center">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        @if (actesMedicaux().length === 0) {
+                        <tr>
+                            <td colspan="8" class="px-5 py-8 text-center text-slate-500">
+                                <div class="flex flex-col items-center gap-3">
+                                    <i data-lucide="file-text" class="h-12 w-12 text-slate-300"></i>
+                                    <p>Aucun acte médical enregistré</p>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else {
+                        @for (acte of actesMedicaux(); track acte.id) {
+                        <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                            <td class="px-5 py-4 text-sm">
+                                <div class="font-medium text-slate-900">{{ acte.dateActe | date:'dd/MM/yyyy' }}</div>
+                            </td>
+                            <td class="px-5 py-4 text-sm">
+                                <div class="font-medium text-slate-900">{{ acte.beneficiaire.nom }} {{ acte.beneficiaire.prenom }}</div>
+                                <div class="text-xs text-slate-500">{{ acte.beneficiaire.numeroAdherent || acte.beneficiaire.numeroCarteAdherent }}</div>
+                            </td>
+                            <td class="px-5 py-4 text-sm">
+                                <div class="font-medium text-slate-900">{{ acte.centreSante.nom }}</div>
+                                <div class="text-xs text-slate-500">{{ acte.centreSante.ville || acte.centreSante.code }}</div>
+                            </td>
+                            <td class="px-5 py-4 text-sm text-right">
+                                <div class="font-semibold text-slate-900">{{ acte.montantTotal | number:'1.0-0' }} XOF</div>
+                            </td>
+                            <td class="px-5 py-4 text-sm text-right">
+                                <div class="font-medium text-green-600">{{ acte.partMutuelle | number:'1.0-0' }} XOF</div>
+                            </td>
+                            <td class="px-5 py-4 text-sm text-right">
+                                <div class="font-medium text-amber-600">{{ acte.partBeneficiaire | number:'1.0-0' }} XOF</div>
+                            </td>
+                            <td class="px-5 py-4 text-sm">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                                    [ngClass]="{
+                                        'bg-amber-100 text-amber-800': getStatutColor(acte.statut) === 'warning',
+                                        'bg-green-100 text-green-800': getStatutColor(acte.statut) === 'success',
+                                        'bg-red-100 text-red-800': getStatutColor(acte.statut) === 'danger',
+                                        'bg-blue-100 text-blue-800': getStatutColor(acte.statut) === 'primary'
+                                    }">
+                                    {{ getStatutLabel(acte.statut) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 text-sm text-center">
+                                <a [routerLink]="['/actes-medicaux', acte.id]"
+                                    class="inline-flex items-center justify-center p-2 text-slate-600 hover:text-primary hover:bg-slate-100 rounded-lg transition-colors"
+                                    title="Voir les détails">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages() > 1) {
+            <div class="flex items-center justify-between border-t border-slate-200 bg-white px-5 py-3">
+                <div class="text-sm text-slate-600">
+                    Affichage de {{ (currentPage() * pageSize()) + 1 }} à
+                    {{ Math.min((currentPage() + 1) * pageSize(), totalElements()) }}
+                    sur {{ totalElements() }} résultats
+                </div>
+                <div class="flex items-center gap-2">
+                    <button (click)="onPageChange(currentPage() - 1)"
+                        [disabled]="currentPage() === 0"
+                        class="px-3 py-1 text-sm border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Précédent
+                    </button>
+                    <span class="px-3 py-1 text-sm text-slate-600">
+                        Page {{ currentPage() + 1 }} sur {{ totalPages() }}
+                    </span>
+                    <button (click)="onPageChange(currentPage() + 1)"
+                        [disabled]="currentPage() >= totalPages() - 1"
+                        class="px-3 py-1 text-sm border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Suivant
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+    }
+    <!-- Fin onglet normaux -->
+
+    <!-- Onglet Payés par Bénéficiaires -->
+    @if (currentTab() === 'payes') {
+        <app-actes-medicaux-payes-beneficiaires></app-actes-medicaux-payes-beneficiaires>
+    }
+
+</div>

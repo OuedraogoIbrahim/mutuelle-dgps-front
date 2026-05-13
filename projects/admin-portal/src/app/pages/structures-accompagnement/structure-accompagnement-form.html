@@ -1,0 +1,160 @@
+<div class="p-6 max-w-4xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">
+            {{ isEditMode ? 'Modifier la structure' : 'Nouvelle structure d\'appui' }}
+        </h1>
+        <p class="text-slate-500 mt-1">
+            {{ isEditMode ? 'Modifiez les informations de la structure' : 'Créez une nouvelle structure d\'appui' }}
+        </p>
+    </div>
+
+    <div class="bg-white rounded-lg border border-slate-200 p-6">
+        <form (ngSubmit)="onSubmit()" #structureForm="ngForm">
+            <div class="space-y-6">
+                <!-- Raison Sociale -->
+                <div>
+                    <label for="raisonSociale" class="block text-sm font-medium text-slate-700 mb-2">
+                        Raison Sociale <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="raisonSociale"
+                        name="raisonSociale"
+                        [(ngModel)]="formData.raisonSociale"
+                        required
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                        placeholder="Ex: Association pour le Développement des Mutuelles Sociales">
+                </div>
+
+                <!-- Sigle -->
+                <div>
+                    <label for="sigle" class="block text-sm font-medium text-slate-700 mb-2">
+                        Sigle <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="sigle"
+                        name="sigle"
+                        [(ngModel)]="formData.sigle"
+                        required
+                        [disabled]="isEditMode"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:bg-slate-100"
+                        placeholder="Ex: APDEV">
+                    @if (isEditMode) {
+                    <p class="mt-1 text-xs text-slate-500">Le sigle ne peut pas être modifié</p>
+                    }
+                </div>
+
+                <!-- Téléphone -->
+                <div>
+                    <label for="telephone" class="block text-sm font-medium text-slate-700 mb-2">
+                        Téléphone <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="tel"
+                        id="telephone"
+                        name="telephone"
+                        [(ngModel)]="formData.telephone"
+                        required
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                        placeholder="Ex: +226 25 30 40 50">
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="mail" class="block text-sm font-medium text-slate-700 mb-2">
+                        Email <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="email"
+                        id="mail"
+                        name="mail"
+                        [(ngModel)]="formData.mail"
+                        required
+                        email
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                        placeholder="Ex: contact@structure.bf">
+                </div>
+
+                <!-- Adresse -->
+                <div>
+                    <label for="adresse" class="block text-sm font-medium text-slate-700 mb-2">
+                        Adresse <span class="text-red-500">*</span>
+                    </label>
+                    <textarea
+                        id="adresse"
+                        name="adresse"
+                        [(ngModel)]="formData.adresse"
+                        required
+                        rows="3"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                        placeholder="Ex: Secteur 12, Avenue de l'Indépendance, Ouagadougou"></textarea>
+                </div>
+
+                <!-- Informations du Responsable -->
+                <div class="border-t pt-6 mt-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Informations du Responsable</h3>
+                    
+                    <!-- Nom Responsable -->
+                    <div class="mb-4">
+                        <label for="nomResponsable" class="block text-sm font-medium text-slate-700 mb-2">
+                            Nom du Responsable
+                        </label>
+                        <input
+                            type="text"
+                            id="nomResponsable"
+                            name="nomResponsable"
+                            [(ngModel)]="formData.nomResponsable"
+                            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                            placeholder="Ex: Ouedraogo">
+                    </div>
+
+                    <!-- Prenom Responsable -->
+                    <div class="mb-4">
+                        <label for="prenomResponsable" class="block text-sm font-medium text-slate-700 mb-2">
+                            Prénom du Responsable
+                        </label>
+                        <input
+                            type="text"
+                            id="prenomResponsable"
+                            name="prenomResponsable"
+                            [(ngModel)]="formData.prenomResponsable"
+                            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                            placeholder="Ex: Alphonse">
+                    </div>
+
+                    <!-- Telephone Responsable -->
+                    <div>
+                        <label for="telephoneResponsable" class="block text-sm font-medium text-slate-700 mb-2">
+                            Téléphone du Responsable
+                        </label>
+                        <input
+                            type="tel"
+                            id="telephoneResponsable"
+                            name="telephoneResponsable"
+                            [(ngModel)]="formData.telephoneResponsable"
+                            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
+                            placeholder="Ex: +226 70 12 34 56">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-8 flex items-center justify-end gap-3">
+                <a [routerLink]="isEditMode && structureId ? ['/structures-accompagnement', structureId] : ['/structures-accompagnement']"
+                    class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50">
+                    Annuler
+                </a>
+                <button
+                    type="submit"
+                    [disabled]="!structureForm.valid || loading"
+                    class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                    @if (loading) {
+                    <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    }
+                    <span>{{ isEditMode ? 'Mettre à jour' : 'Créer la structure' }}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

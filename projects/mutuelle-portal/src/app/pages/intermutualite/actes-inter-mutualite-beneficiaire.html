@@ -1,0 +1,329 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-slate-800">Actes Médicaux (Où nous sommes Bénéficiaires)</h1>
+            <p class="text-sm text-slate-500">
+                Actes réalisés dans les centres partenaires via nos adhérents
+            </p>
+        </div>
+        <div [routerLink]="'/intermutualite'"
+            class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+            <i data-lucide="arrow-left" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+            Retour à l'intermutualité
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="box box--stacked p-5">
+        <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100">
+                <i data-lucide="filter" class="h-5 w-5 text-green-600"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-semibold text-slate-700">Filtres</h3>
+                <p class="text-sm text-slate-500">Affinez votre recherche</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <!-- Statut Filter -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Statut</label>
+                <select [value]="statusFilter()" 
+                    (change)="statusFilter.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-200">
+                    <option value="">Tous les statuts</option>
+                    <option value="EN_ATTENTE">En attente</option>
+                    <option value="ENREGISTRE">Enregistré</option>
+                    <option value="VALIDE">Validé</option>
+                    <option value="REMBOURSE">Remboursé</option>
+                    <option value="REJETE">Rejeté</option>
+                </select>
+            </div>
+
+            <!-- Date Debut Filter -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Date début</label>
+                <input type="date" [value]="dateDebutFilter()"
+                    (change)="dateDebutFilter.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-200">
+            </div>
+
+            <!-- Date Fin Filter -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Date fin</label>
+                <input type="date" [value]="dateFinFilter()"
+                    (change)="dateFinFilter.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-200">
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex flex-col gap-2 justify-end">
+                <button (click)="applyFilters()"
+                    class="transition duration-200 inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-green-200 bg-green-600 text-white hover:bg-green-700">
+                    <i data-lucide="search" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Chercher
+                </button>
+                <button (click)="resetFilters()"
+                    class="transition duration-200 inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+                    <i data-lucide="rotate-ccw" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="box box--stacked overflow-hidden">
+        @if (isLoading()) {
+        <div class="flex items-center justify-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+        </div>
+        } @else if (actes().length === 0) {
+        <div class="py-12 text-center">
+            <i data-lucide="inbox" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-sm text-slate-500">Aucun acte trouvé</p>
+        </div>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Centre</th>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Prestataire</th>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Montant Bénéficiaire</th>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Montant Mutuelle</th>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Montant Total</th>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Statut</th>
+                        <th class="px-6 py-3 text-left font-semibold text-slate-700">Date acte</th>
+                        <th class="px-6 py-3 text-center font-semibold text-slate-700">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @for (acte of actes(); track acte.id) {
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-6 py-4 text-slate-600">
+                            <div class="font-medium">{{ acte.centreSante.nom }}</div>
+                            <div class="text-xs text-slate-500">{{ acte.centreSante.code }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600">{{ acte.mutuelle.nom }}</td>
+                        <td class="px-6 py-4 font-semibold text-slate-900">{{ acte.partBeneficiaire | number:'1.0-0' }} FCFA</td>
+                        <td class="px-6 py-4 font-semibold text-slate-900">{{ acte.partMutuelle | number:'1.0-0' }} FCFA</td>
+                        <td class="px-6 py-4 font-semibold text-slate-900">{{ acte.montantTotal | number:'1.0-0' }} FCFA</td>
+                        <td class="px-6 py-4">
+                            <span [ngClass]="statusColors[acte.statut]"
+                                class="inline-block px-3 py-1 rounded-full text-xs font-medium">
+                                {{ statusLabels[acte.statut] }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600">{{ acte.dateActe | date:'dd/MM/yyyy' }}</td>
+                        <td class="px-6 py-4 text-center">
+                            <button (click)="showDetail(acte)" type="button"
+                                class="inline-flex items-center justifyCenter px-3 py-1.5 rounded-md text-xs font-medium text-green-600 hover:bg-green-50 transition">
+                                <i data-lucide="eye" class="w-4 h-4 mr-1"></i>
+                                Voir
+                            </button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50">
+            <div class="text-sm text-slate-600">
+                Affichage {{ currentPage() * pageSize() + 1 }} à {{ Math.min((currentPage() + 1) * pageSize(), totalElements()) }} sur {{ totalElements() }} actes
+            </div>
+            <div class="flex items-center gap-2">
+                <button (click)="previousPage()" [disabled]="currentPage() === 0"
+                    class="inline-flex items-center px-3 py-2 rounded-md text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+
+                @for (page of [0, 1, 2, 3, 4]; track page) {
+                @if (page < totalPages()) {
+                <button (click)="goToPage(page)" 
+                    [ngClass]="currentPage() === page ? 'bg-green-600 text-white border-green-600' : 'border-slate-200 text-slate-600 hover:bg-slate-100'"
+                    class="inline-flex items-center justify-center w-10 h-10 rounded-md text-sm font-medium border transition">
+                    {{ page + 1 }}
+                </button>
+                }
+                }
+
+                <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1"
+                    class="inline-flex items-center px-3 py-2 rounded-md text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- Detail Modal -->
+    @if (showDetailModal() && selectedActe()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-6 border-b border-slate-200 sticky top-0 bg-white">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Détail de l'acte médical</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ selectedActe()!.id.substring(0, 8) }}</p>
+                </div>
+                <button (click)="closeDetailModal()" type="button"
+                    class="text-slate-400 hover:text-slate-600 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-6">
+                <!-- Info Principales -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="box box--stacked p-4">
+                        <h4 class="text-sm font-semibold text-slate-700 mb-4">Informations générales</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-xs text-slate-500">ID</p>
+                                <p class="text-sm font-medium text-slate-900">{{ selectedActe()!.id.substring(0, 12) }}...</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Date acte</p>
+                                <p class="text-sm font-medium text-slate-900">{{ selectedActe()!.dateActe | date:'dd/MM/yyyy' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Date mise à jour</p>
+                                <p class="text-sm font-medium text-slate-900">{{ selectedActe()!.updatedAt | date:'dd/MM/yyyy' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Statut</p>
+                                <span [ngClass]="statusColors[selectedActe()!.statut]"
+                                    class="inline-block px-3 py-1 rounded-full text-xs font-medium mt-1">
+                                    {{ statusLabels[selectedActe()!.statut] }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="box box--stacked p-4">
+                        <h4 class="text-sm font-semibold text-slate-700 mb-4">Montants</h4>
+                        <div class="space-y-3">
+                            <div class="bg-green-50 p-3 rounded-md">
+                                <p class="text-xs text-slate-600">Montant total</p>
+                                <p class="text-lg font-bold text-green-600">{{ selectedActe()!.montantTotal | number:'1.0-0' }} FCFA</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-md">
+                                <p class="text-xs text-slate-600">Part mutuelle</p>
+                                <p class="text-lg font-bold text-green-600">{{ selectedActe()!.partMutuelle | number:'1.0-0' }} FCFA</p>
+                            </div>
+                            <div class="bg-yellow-50 p-3 rounded-md">
+                                <p class="text-xs text-slate-600">Part bénéficiaire</p>
+                                <p class="text-lg font-bold text-yellow-600">{{ selectedActe()!.partBeneficiaire | number:'1.0-0' }} FCFA</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-600">Taux couverture</p>
+                                <p class="text-sm font-semibold text-slate-900">{{ selectedActe()!.convention.tauxCouverture }}%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Centre et Mutuelles -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="box box--stacked p-4">
+                        <h4 class="text-sm font-semibold text-slate-700 mb-3">Centre de santé</h4>
+                        <div>
+                            <p class="font-medium text-slate-900">{{ selectedActe()!.centreSante.nom }}</p>
+                            <p class="text-xs text-slate-500">Code: {{ selectedActe()!.centreSante.code }}</p>
+                        </div>
+                    </div>
+
+                    <div class="box box--stacked p-4">
+                        <h4 class="text-sm font-semibold text-slate-700 mb-3">Mutuelle partenaire (Prestataire)</h4>
+                        <div>
+                            <p class="font-medium text-slate-900">{{ selectedActe()!.mutuelle.nom }}</p>
+                            <p class="text-xs text-slate-500">Code: {{ selectedActe()!.mutuelle.code }}</p>
+                        </div>
+                    </div>
+
+                    <div class="box box--stacked p-4 bg-green-50 border border-green-200">
+                        <h4 class="text-sm font-semibold text-slate-700 mb-3">Mutuelle bénéficiaire (Nous)</h4>
+                        <div>
+                            <!-- <p class="text-xs text-slate-500">*Mutuelle du user (non fournie par API)</p> -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bénéficiaire -->
+                <div class="box box--stacked p-4">
+                    <h4 class="text-sm font-semibold text-slate-700 mb-3">Bénéficiaire</h4>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600">
+                            <i data-lucide="user" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-slate-900">{{ selectedActe()!.beneficiaire.prenom }} {{ selectedActe()!.beneficiaire.nom }}</p>
+                            <p class="text-xs text-slate-500">N° {{ selectedActe()!.beneficiaire.numeroCarteAdherent }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lignes d'acte -->
+                <div class="box box--stacked p-4">
+                    <h4 class="text-sm font-semibold text-slate-700 mb-4">Lignes d'acte ({{ calculateTotalLignes() }})</h4>
+                    @if (selectedActe()!.lignes && selectedActe()!.lignes.length > 0) {
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-semibold text-slate-700">Type soins</th>
+                                    <th class="px-4 py-2 text-left font-semibold text-slate-700">Service</th>
+                                    <th class="px-4 py-2 text-right font-semibold text-slate-700">Montant</th>
+                                    <th class="px-4 py-2 text-left font-semibold text-slate-700">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                @for (ligne of selectedActe()!.lignes; track ligne.id) {
+                                <tr>
+                                    <td class="px-4 py-2 text-slate-600">{{ ligne.typeSoins }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ ligne.serviceSoins }}</td>
+                                    <td class="px-4 py-2 text-right font-semibold text-slate-900">{{ ligne.montant | number:'1.0-0' }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ selectedActe()!.dateActe | date:'dd/MM/yyyy' }}</td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    } @else {
+                    <p class="text-sm text-slate-500">Aucune ligne d'acte</p>
+                    }
+                </div>
+
+                <!-- Convention -->
+                <div class="box box--stacked p-4 bg-slate-50 border border-slate-200">
+                    <h4 class="text-sm font-semibold text-slate-700 mb-3">Convention</h4>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs text-slate-600">Référence</p>
+                            <p class="text-sm font-medium text-slate-900">{{ selectedActe()!.convention.reference }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-600">Taux de couverture</p>
+                            <p class="text-sm font-medium text-slate-900">{{ selectedActe()!.convention.tauxCouverture }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50">
+                <button (click)="closeDetailModal()" type="button"
+                    class="transition duration-200 inline-flex items-center justify-center py-2 px-4 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

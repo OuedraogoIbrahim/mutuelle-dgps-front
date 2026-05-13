@@ -1,0 +1,179 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">Configuration de l'Application</h1>
+        <p class="text-slate-600 mt-1">Gérez les paramètres généraux de l'application</p>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error() }}
+    </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Form -->
+    @if (!loading()) {
+    <form [formGroup]="configForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        
+        <!-- Informations Générales -->
+        <div class="box box--stacked p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="info" class="w-5 h-5"></i>
+                Informations Générales
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nom Application -->
+                <div class="md:col-span-2">
+                    <label for="nomApplication" class="block text-sm font-medium text-slate-700 mb-2">
+                        Nom de l'application
+                    </label>
+                    <input type="text" id="nomApplication" formControlName="nomApplication"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="DGPS - Mutuelles Sociales" />
+                </div>
+
+                <!-- Adresse -->
+                <div class="md:col-span-2">
+                    <label for="adresse" class="block text-sm font-medium text-slate-700 mb-2">
+                        Adresse
+                    </label>
+                    <textarea id="adresse" formControlName="adresse" rows="3"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="Ouagadougou, Burkina Faso"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coordonnées -->
+        <div class="box box--stacked p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+                Coordonnées
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-700 mb-2">
+                        Email
+                    </label>
+                    <input type="email" id="email" formControlName="email"
+                        [class]="f['email'].invalid && f['email'].touched 
+                            ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                            : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'"
+                        placeholder="contact@dgps.bf" />
+                    @if (f['email'].invalid && f['email'].touched) {
+                    <p class="mt-1 text-sm text-red-600">L'email doit être valide</p>
+                    }
+                </div>
+
+                <!-- Téléphone -->
+                <div>
+                    <label for="telephone" class="block text-sm font-medium text-slate-700 mb-2">
+                        Téléphone
+                    </label>
+                    <input type="text" id="telephone" formControlName="telephone"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="+226 25 XX XX XX" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Réseaux Sociaux -->
+        <div class="box box--stacked p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="share-2" class="w-5 h-5"></i>
+                Réseaux Sociaux
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Facebook -->
+                <div>
+                    <label for="facebook" class="block text-sm font-medium text-slate-700 mb-2">
+                        Facebook
+                    </label>
+                    <input type="url" id="facebook" formControlName="facebook"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="https://facebook.com/dgps.burkina" />
+                </div>
+
+                <!-- Twitter -->
+                <div>
+                    <label for="twitter" class="block text-sm font-medium text-slate-700 mb-2">
+                        Twitter
+                    </label>
+                    <input type="url" id="twitter" formControlName="twitter"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="https://twitter.com/dgps_bf" />
+                </div>
+
+                <!-- LinkedIn -->
+                <div>
+                    <label for="linkedin" class="block text-sm font-medium text-slate-700 mb-2">
+                        LinkedIn
+                    </label>
+                    <input type="url" id="linkedin" formControlName="linkedin"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="https://linkedin.com/company/dgps" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration des actualités -->
+        <div class="box box--stacked p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                Configuration des Actualités
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Délai de validité des actualités -->
+                <div>
+                    <label for="delaiValiditeActualite" class="block text-sm font-medium text-slate-700 mb-2">
+                        Délai de validité des actualités (jours)
+                    </label>
+                    <input type="number" id="delaiValiditeActualite" formControlName="delaiValiditeActualite"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        min="1" max="365"
+                        placeholder="30" />
+                    <p class="mt-1 text-xs text-slate-500">
+                        Nombre de jours avant qu'une actualité expire
+                    </p>
+                    @if (f['delaiValiditeActualite'].invalid && f['delaiValiditeActualite'].touched) {
+                    <p class="mt-1 text-sm text-red-600">
+                        La valeur doit être entre 1 et 365 jours
+                    </p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end gap-3">
+            <button type="submit" [disabled]="saving()"
+                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2">
+                @if (saving()) {
+                <div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                <span>Enregistrement...</span>
+                } @else {
+                <span>Enregistrer</span>
+                }
+            </button>
+        </div>
+    </form>
+    }
+</div>
+
+<!-- Success Modal -->
+<app-success-modal 
+    [show]="showSuccessModal()" 
+    [message]="successMessage()"
+    (close)="closeSuccessModal()">
+</app-success-modal>

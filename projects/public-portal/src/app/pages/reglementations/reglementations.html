@@ -1,0 +1,294 @@
+<!-- Hero Section -->
+<div class="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 overflow-hidden min-h-[500px] flex items-center">
+    <!-- Background Image -->
+    <div class="absolute inset-0">
+        <img src="assets/images/reglementations/hero-bg.jpg" alt="Documents" class="w-full h-full object-cover opacity-20">
+    </div>
+    
+    <!-- Gradient Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-900/90 via-blue-800/80 to-transparent"></div>
+    
+    <!-- Decorative elements -->
+    <div class="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 animate-pulse" style="animation-delay: 1s;"></div>
+    
+    <!-- Decorative Pattern -->
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-10 left-10 w-32 h-32 border-4 border-white rounded-2xl rotate-12"></div>
+        <div class="absolute top-40 right-20 w-24 h-24 border-4 border-white rounded-full"></div>
+        <div class="absolute bottom-20 left-1/4 w-20 h-20 border-4 border-white rounded-2xl -rotate-12"></div>
+    </div>
+    
+    <div class="relative container mx-auto px-5 sm:px-10 py-20">
+        <div class="max-w-3xl">
+            <div class="inline-flex items-center space-x-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full text-sm font-bold uppercase tracking-wider mb-6 border border-white/30 text-white animate-fadeInDown">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-bounce">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" x2="8" y1="13" y2="13"/>
+                    <line x1="16" x2="8" y1="17" y2="17"/>
+                    <line x1="10" x2="8" y1="9" y2="9"/>
+                </svg>
+                <span>Documentation</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-6xl font-black text-white leading-tight mb-6 animate-fadeInUp">
+                Documents &<br>
+                <span class="text-blue-100 animate-pulse">Réglementations</span>
+            </h1>
+            
+            <p class="text-xl text-blue-50 leading-relaxed mb-8 animate-fadeInUp" style="animation-delay: 0.2s;">
+                Consultez les textes de loi, décrets et documents officiels régissant les mutuelles sociales au Burkina Faso
+            </p>
+
+            <!-- Stats Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 inline-flex items-center gap-4 animate-slideInLeft" style="animation-delay: 0.3s;">
+                <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-3xl font-black text-white">{{ documents.length }}</div>
+                    <div class="text-blue-100 text-sm font-medium">Documents disponibles</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Section -->
+<div class="bg-white py-8 border-b border-slate-200">
+    <div class="container mx-auto px-5 sm:px-10">
+        <div class="max-w-2xl mx-auto">
+            <div class="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    (ngModelChange)="onSearchChange()"
+                    class="w-full pl-14 pr-4 py-4 text-base border-2 border-slate-200 rounded-2xl focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all outline-none"
+                    placeholder="Rechercher un document..."
+                />
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Documents Section -->
+<div class="bg-slate-50 py-12">
+    <div class="container mx-auto px-5 sm:px-10">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-3xl font-black text-slate-900">Liste des documents</h2>
+            <span class="text-slate-600 font-medium">{{ totalElements }} document{{ totalElements > 1 ? 's' : '' }}</span>
+        </div>
+
+        <!-- Loading State -->
+        @if (isLoading) {
+        <div class="flex justify-center items-center py-20">
+            <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+        </div>
+        }
+
+        <!-- Documents List -->
+        @if (!isLoading && documents.length > 0) {
+        <div class="space-y-4">
+            @for (doc of documents; track doc.id; let idx = $index) {
+            <div class="group bg-white rounded-3xl p-6 border border-slate-200 hover:border-blue-600 hover:shadow-xl transition-all duration-300 animate-fadeInUp" [style.animation-delay]="(idx * 0.05) + 's'">
+                <div class="flex items-center gap-4">
+                    <!-- Icon -->
+                    <div class="w-16 h-16 flex-shrink-0 rounded-2xl flex items-center justify-center transition-all"
+                         [ngClass]="{
+                           'bg-red-100 text-red-600 group-hover:bg-red-600 group-hover:text-white': getFileType(doc) === 'PDF',
+                           'bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white': getFileType(doc) === 'DOCX' || getFileType(doc) === 'DOC',
+                           'bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white': getFileType(doc) === 'XLSX' || getFileType(doc) === 'XLS',
+                           'bg-slate-100 text-slate-600 group-hover:bg-slate-600 group-hover:text-white': !['PDF', 'DOCX', 'DOC', 'XLSX', 'XLS'].includes(getFileType(doc))
+                         }">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2 line-clamp-1">
+                            {{ doc.titre }}
+                        </h3>
+                        @if (doc.description) {
+                        <p class="text-sm text-slate-600 mb-2 line-clamp-2">{{ doc.description }}</p>
+                        }
+                        <div class="flex items-center gap-4 text-sm text-slate-600">
+                            <span class="inline-flex items-center gap-1 font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                                </svg>
+                                {{ getFileType(doc) }}
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" x2="12" y1="15" y2="3"/>
+                                </svg>
+                                {{ getFileSize(doc) }}
+                            </span>
+                            <span class="inline-flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                    <line x1="16" x2="16" y1="2" y2="6"/>
+                                    <line x1="8" x2="8" y1="2" y2="6"/>
+                                    <line x1="3" x2="21" y1="10" y2="10"/>
+                                </svg>
+                                {{ formatDate(doc.dateCreation) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2">
+                        @if (getFileType(doc) === 'PDF') {
+                        <button 
+                            (click)="viewDocument(doc)"
+                            class="flex-shrink-0 px-4 py-3 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-700 transition-all hover:scale-105 shadow-lg shadow-blue-600/30 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            Visualiser
+                        </button>
+                        }
+                        <button 
+                            (click)="downloadDocument(doc)"
+                            class="flex-shrink-0 px-4 py-3 bg-slate-600 text-white font-bold rounded-full hover:bg-slate-700 transition-all hover:scale-105 shadow-lg shadow-slate-600/30 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" x2="12" y1="15" y2="3"/>
+                            </svg>
+                            Télécharger
+                        </button>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1) {
+        <div class="flex items-center justify-center gap-2 mt-8">
+            <button 
+                (click)="previousPage()"
+                [disabled]="currentPage === 0"
+                class="px-4 py-2 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-white border border-slate-200 hover:bg-slate-50">
+                Précédent
+            </button>
+            
+            @for (page of [].constructor(totalPages); track page; let i = $index) {
+                @if (i < 5 || i === currentPage || i === totalPages - 1) {
+                <button 
+                    (click)="goToPage(i)"
+                    [class.bg-blue-600]="currentPage === i"
+                    [class.text-white]="currentPage === i"
+                    [class.bg-white]="currentPage !== i"
+                    class="px-4 py-2 rounded-lg font-medium transition-all border border-slate-200 hover:bg-blue-50">
+                    {{ i + 1 }}
+                </button>
+                }
+            }
+            
+            <button 
+                (click)="nextPage()"
+                [disabled]="currentPage === totalPages - 1"
+                class="px-4 py-2 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-white border border-slate-200 hover:bg-slate-50">
+                Suivant
+            </button>
+        </div>
+        }
+        }
+
+        <!-- Empty State -->
+        @if (!isLoading && documents.length === 0) {
+        <div class="bg-white rounded-3xl p-16 text-center border border-slate-200 shadow-sm">
+            <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.3-4.3"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2">Aucun document trouvé</h3>
+            <p class="text-slate-600 mb-8">Essayez de modifier votre recherche</p>
+            <button 
+                (click)="clearSearch()"
+                class="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/30">
+                Réinitialiser la recherche
+            </button>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- PDF Viewer Modal -->
+@if (showViewer && selectedDocument) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col mx-4 animate-slideInUp">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-6 border-b border-slate-200">
+            <div class="flex-1 min-w-0">
+                <h3 class="text-xl font-bold text-slate-900 truncate">{{ selectedDocument.titre }}</h3>
+                <p class="text-sm text-slate-600 mt-1">{{ getFileType(selectedDocument) }} • {{ getFileSize(selectedDocument) }}</p>
+            </div>
+            <div class="flex items-center gap-2 ml-4">
+                <button 
+                    (click)="openInNewTab()"
+                    class="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                    title="Ouvrir dans un nouvel onglet">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-600">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" x2="21" y1="14" y2="3"/>
+                    </svg>
+                </button>
+                <button 
+                    (click)="downloadDocument(selectedDocument)"
+                    class="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                    title="Télécharger">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-600">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                </button>
+                <button 
+                    (click)="closeViewer()"
+                    class="p-2 rounded-lg hover:bg-red-100 transition-colors"
+                    title="Fermer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-600">
+                        <line x1="18" x2="6" y1="6" y2="18"/>
+                        <line x1="6" x2="18" y1="6" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- PDF Viewer -->
+        <div class="flex-1 overflow-hidden">
+            @if (pdfUrl) {
+            <iframe 
+                [src]="pdfUrl" 
+                class="w-full h-full border-0"
+                title="Visualiseur PDF">
+            </iframe>
+            } @else {
+            <div class="flex items-center justify-center h-full">
+                <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+}

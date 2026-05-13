@@ -1,0 +1,172 @@
+<div class="p-6">
+    @if (loading) {
+    <div class="flex items-center justify-center p-12">
+        <div class="flex flex-col items-center gap-3">
+            <div class="w-8 h-8 border-3 border-slate-300 border-t-slate-900 rounded-full animate-spin"></div>
+            <p class="text-slate-500">Chargement...</p>
+        </div>
+    </div>
+    } @else if (error) {
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+        {{ error }}
+    </div>
+    } @else if (structure) {
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-lg border border-slate-200 p-6 mb-6">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                        <h1 class="text-2xl font-bold text-slate-900">{{ structure.raisonSociale }}</h1>
+                        @if (structure.statut === 'ACTIVE') {
+                        <span class="px-3 py-1 text-sm font-medium rounded-full bg-green-100 text-green-800">
+                            Active
+                        </span>
+                        } @else {
+                        <span class="px-3 py-1 text-sm font-medium rounded-full bg-gray-100 text-gray-800">
+                            Inactive
+                        </span>
+                        }
+                    </div>
+                    <p class="text-slate-500">Structure d'appui</p>
+                </div>
+                <div class="flex gap-2">
+                    <button (click)="editStructure()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                        </svg>
+                        Modifier
+                    </button>
+                    <button (click)="openToggleModal()"
+                        [class]="structure.statut === 'ACTIVE' ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'"
+                        class="text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        @if (structure.statut === 'ACTIVE') {
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
+                        <span>Désactiver</span>
+                        } @else {
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Activer</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations -->
+        <div class="bg-white rounded-lg border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Informations générales</h2>
+            <div class="grid grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Sigle</label>
+                    <p class="text-slate-900 font-medium">{{ structure.sigle }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Raison Sociale</label>
+                    <p class="text-slate-900">{{ structure.raisonSociale }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Téléphone</label>
+                    <p class="text-slate-900">{{ structure.telephone }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Email</label>
+                    <p class="text-slate-900">{{ structure.mail }}</p>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Adresse</label>
+                    <p class="text-slate-900">{{ structure.adresse }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métadonnées -->
+        <div class="bg-white rounded-lg border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Métadonnées</h2>
+            <div class="grid grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Date de création</label>
+                    <p class="text-slate-900">{{ structure.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Dernière modification</label>
+                    <p class="text-slate-900">{{ structure.updatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations du Responsable -->
+        @if (structure.nomResponsable || structure.prenomResponsable || structure.telephoneResponsable) {
+        <div class="bg-white rounded-lg border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Informations du Responsable</h2>
+            <div class="grid grid-cols-2 gap-6">
+                @if (structure.nomResponsable) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Nom</label>
+                    <p class="text-slate-900">{{ structure.nomResponsable }}</p>
+                </div>
+                }
+                @if (structure.prenomResponsable) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Prénom</label>
+                    <p class="text-slate-900">{{ structure.prenomResponsable }}</p>
+                </div>
+                }
+                @if (structure.telephoneResponsable) {
+                <div class="col-span-2">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Téléphone</label>
+                    <p class="text-slate-900">{{ structure.telephoneResponsable }}</p>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Actions -->
+        <div class="flex items-center justify-between">
+            <a [routerLink]="['/structures-accompagnement']"
+                class="text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+    }
+</div>
+
+<!-- Modal de confirmation de changement de statut -->
+@if (showToggleModal && structure) {
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black bg-opacity-20" (click)="closeToggleModal()"></div>
+
+    <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-xl font-semibold text-slate-900 mb-4">Confirmer le changement de statut</h3>
+        <p class="text-slate-600 mb-6">
+            Voulez-vous vraiment 
+            <strong class="text-slate-900">
+                {{ structure.statut === 'ACTIVE' ? 'désactiver' : 'activer' }}
+            </strong> 
+            la structure 
+            <strong class="text-slate-900">{{ structure.raisonSociale }}</strong> ?
+        </p>
+        <div class="flex justify-end gap-3">
+            <button (click)="closeToggleModal()"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50">
+                Annuler
+            </button>
+            <button (click)="confirmToggleStatut()"
+                [class]="structure.statut === 'ACTIVE' ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'"
+                class="px-4 py-2 text-white rounded-lg">
+                {{ structure.statut === 'ACTIVE' ? 'Désactiver' : 'Activer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

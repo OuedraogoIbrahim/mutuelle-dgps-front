@@ -1,0 +1,149 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+    <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+        <i data-lucide="alert-circle" class="w-12 h-12 mx-auto text-red-500 mb-4"></i>
+        <p class="text-red-800 font-semibold mb-2">{{ error() }}</p>
+        <button (click)="goBack()" 
+            class="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+            Retour à la liste
+        </button>
+    </div>
+    }
+
+    <!-- Document Details -->
+    @if (!loading() && !error() && document()) {
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-primary to-primary/80 rounded-2xl shadow-xl px-8 py-6 text-white mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <button (click)="goBack()" 
+                    class="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span>Retour</span>
+                </button>
+                <div class="flex items-center gap-3">
+                    <a [routerLink]="['/documentation', document()!.id, 'edit']"
+                        class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors flex items-center gap-2">
+                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                        Modifier
+                    </a>
+                    <button (click)="downloadDocument()"
+                        class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Télécharger
+                    </button>
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">{{ document()!.titre }}</h1>
+            <div class="flex items-center gap-4 text-sm text-white/90">
+                <span [class]="getStatutBadgeClass(document()!.statut) + ' !bg-white/20'">
+                    {{ getStatutLabel(document()!.statut) }}
+                </span>
+                <span>{{ formatFileSize(document()!.tailleFichier) }}</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Content - Document Preview -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                        <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="file" class="w-5 h-5 text-primary"></i>
+                            Aperçu du document
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        @if (document()?.typeFichier?.toLowerCase()?.includes('pdf')) {
+                        <!-- PDF Preview -->
+                        <div class="bg-slate-50 rounded-lg overflow-hidden">
+                            <object 
+                                [data]="(document()?.cheminFichier || '') | safe:'resourceUrl'"
+                                type="application/pdf"
+                                class="w-full h-[600px]">
+                                <div class="flex flex-col items-center justify-center h-[600px] bg-slate-50">
+                                    <i data-lucide="file-text" class="w-20 h-20 text-slate-400 mb-4"></i>
+                                    <p class="text-slate-600 mb-4">Impossible d'afficher le PDF dans le navigateur</p>
+                                    <a [href]="document()?.cheminFichier" target="_blank"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                                        Ouvrir dans un nouvel onglet
+                                    </a>
+                                </div>
+                            </object>
+                        </div>
+                        } @else if (document()?.typeFichier?.toLowerCase()?.includes('image') || document()?.typeFichier?.toLowerCase()?.includes('jpg') || document()?.typeFichier?.toLowerCase()?.includes('jpeg') || document()?.typeFichier?.toLowerCase()?.includes('png')) {
+                        <!-- Image Preview -->
+                        <div class="flex justify-center bg-slate-50 rounded-lg p-6">
+                            <img 
+                                [src]="document()?.cheminFichier || ''" 
+                                [alt]="document()?.titre || ''"
+                                class="max-w-full h-auto max-h-[600px] object-contain rounded-lg shadow-lg">
+                        </div>
+                        } @else {
+                        <!-- Other file types -->
+                        <div class="text-center py-20 bg-slate-50 rounded-lg">
+                            <i data-lucide="file-text" class="w-24 h-24 mx-auto text-slate-400 mb-4"></i>
+                            <p class="text-slate-600 text-lg mb-6">
+                                Aperçu non disponible pour ce type de fichier
+                            </p>
+                            <a [href]="document()?.cheminFichier" target="_blank"
+                                class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                                <i data-lucide="external-link" class="w-5 h-5"></i>
+                                Ouvrir le fichier
+                            </a>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar - Document Information -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Description -->
+                @if (document()?.description) {
+                <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="align-left" class="w-4 h-4 text-primary"></i>
+                        Description
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed">{{ document()?.description }}</p>
+                </div>
+                }
+
+                <!-- File Details -->
+                <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-primary"></i>
+                        Informations du fichier
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-start py-2 border-b border-slate-100">
+                            <span class="text-slate-600">Nom du fichier</span>
+                            <span class="font-medium text-slate-900 text-right ml-2 break-all">{{ document()?.nomFichierOriginal }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                            <span class="text-slate-600">Taille</span>
+                            <span class="font-medium text-slate-900">{{ formatFileSize(document()?.tailleFichier || 0) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-600">Statut</span>
+                            <span [class]="getStatutBadgeClass(document()?.statut || 'BROUILLON')">
+                                {{ getStatutLabel(document()?.statut || 'BROUILLON') }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

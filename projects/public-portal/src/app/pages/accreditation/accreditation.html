@@ -1,0 +1,1117 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto">
+    
+    <!-- Header -->
+    <div class="bg-white rounded-t-2xl shadow-lg p-8 border-b-4 border-primary">
+      <h1 class="text-3xl font-bold text-slate-900 mb-2">Demande d'Agrément</h1>
+      <p class="text-slate-600">Soumettez votre dossier de demande d'agrément de votre mutuelle sociale</p>
+    </div>
+
+    <!-- Messages -->
+    @if (successMessage()) {
+      <div class="bg-green-50 border-l-4 border-green-500 p-4 my-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm text-green-700">{{ successMessage() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="bg-red-50 border-l-4 border-red-500 p-4 my-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm text-red-700 whitespace-pre-wrap">{{ errorMessage() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Form -->
+    <form [formGroup]="demandeForm" (ngSubmit)="onSubmit()" class="bg-white rounded-b-2xl shadow-lg p-8">
+      
+      <!-- Tabs de sélection du type de demande -->
+      <div class="mb-8">
+        <div class="flex gap-4 border-b-2 border-slate-200">
+          <button 
+            type="button"
+            (click)="changeDemandType('mutuelle')"
+            [class]="selectedDemandType() === 'mutuelle'
+              ? 'px-4 py-3 border-b-2 border-primary text-primary font-semibold transition-all'
+              : 'px-4 py-3 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-all'"
+          >
+            Mutuelle Sociale
+          </button>
+          <button 
+            type="button"
+            (click)="changeDemandType('union')"
+            [class]="selectedDemandType() === 'union'
+              ? 'px-4 py-3 border-b-2 border-primary text-primary font-semibold transition-all'
+              : 'px-4 py-3 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-all'"
+          >
+            Union
+          </button>
+          <button 
+            type="button"
+            (click)="changeDemandType('federation')"
+            [class]="selectedDemandType() === 'federation'
+              ? 'px-4 py-3 border-b-2 border-primary text-primary font-semibold transition-all'
+              : 'px-4 py-3 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-all'"
+          >
+            Fédération
+          </button>
+          
+        </div>
+      </div>
+
+      <!-- TAB MUTUELLE SOCIALE -->
+      @if (selectedDemandType() === 'mutuelle') {
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          1. Informations générales
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Nom de la mutuelle sociale <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="mutuellNom"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: Mutuelle sociale Santé Solidarité">
+            @if (demandeForm.get('mutuellNom')?.invalid && demandeForm.get('mutuellNom')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Abréviation
+            </label>
+            <input 
+              type="text" 
+              formControlName="mutuelleAbbreviation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: MSS">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Type de mutuelle sociale <span class="text-red-500">*</span>
+            </label>
+            <select 
+              formControlName="mutuelleType"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+              <option value="">Sélectionner...</option>
+              <option value="COMMUNAUTAIRE">Mutuelle sociale Communautaire</option>
+              <option value="PROFESSIONNELLE">Mutuelle sociale Professionnelle</option>
+              <option value="INITIATIVE_MUTUALISTE">Initiative mutualiste</option>
+            </select>
+            @if (demandeForm.get('mutuelleType')?.invalid && demandeForm.get('mutuelleType')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le type est requis</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Email de contact <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="email" 
+              formControlName="mutuelleEmailContact"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="contact@mutuelle sociale.bf">
+            @if (demandeForm.get('mutuelleEmailContact')?.invalid && demandeForm.get('mutuelleEmailContact')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Email invalide</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Téléphone
+            </label>
+            <input 
+              type="tel" 
+              formControlName="mutuelleTelephone"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="+226 XX XX XX XX">
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Adresse
+            </label>
+            <textarea 
+              formControlName="mutuelleAdresse"
+              rows="2"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Adresse complète de la mutuelle sociale"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Localisation -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          2. Localisation
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Région <span class="text-red-500">*</span>
+            </label>
+            <select 
+              formControlName="mutuelleRegionId"
+              class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-slate-900 appearance-none cursor-pointer hover:border-primary/50 transition-colors"
+              style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+              <option value="">Sélectionner une région...</option>
+              @for (region of regions; track region.id) {
+                <option [value]="region.id">{{ region.nom }}</option>
+              }
+            </select>
+            @if (demandeForm.get('mutuelleRegionId')?.invalid && demandeForm.get('mutuelleRegionId')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La région est requise</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Province
+            </label>
+            <select 
+              formControlName="mutuelleProvinceId"
+              class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-slate-900 appearance-none cursor-pointer hover:border-primary/50 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+              style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+              <option value="">Sélectionner une province...</option>
+              @for (province of provinces; track province.id) {
+                <option [value]="province.id">{{ province.nom }}</option>
+              }
+            </select>
+            @if (provinces.length === 0 && demandeForm.get('mutuelleRegionId')?.value) {
+              <p class="mt-1 text-sm text-slate-500">Aucune province disponible pour cette région</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Commune
+            </label>
+            <select 
+              formControlName="mutuelleCommuneId"
+              class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-slate-900 appearance-none cursor-pointer hover:border-primary/50 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+              style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+              <option value="">Sélectionner une commune...</option>
+              @for (commune of communes; track commune.id) {
+                <option [value]="commune.id">{{ commune.nom }}</option>
+              }
+            </select>
+            @if (communes.length === 0 && demandeForm.get('mutuelleProvinceId')?.value) {
+              <p class="mt-1 text-sm text-slate-500">Aucune commune disponible pour cette province</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Paramètres -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          3. Paramètres financiers et opérationnels
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Montant de cotisation (FCFA) <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="number" 
+              formControlName="mutuelleMontantCotisation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="5000"
+              min="0">
+            @if (demandeForm.get('mutuelleMontantCotisation')?.invalid && demandeForm.get('mutuelleMontantCotisation')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le montant est requis</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Durée d'observation (mois)
+            </label>
+            <input 
+              type="number" 
+              formControlName="mutuelleDureeObservationMois"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="3"
+              min="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Informations légales -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          4. Informations légales
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Numéro de l'Arrêté <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="mutuelleNumeroArrete"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: ARR-2024-001">
+            @if (demandeForm.get('mutuelleNumeroArrete')?.invalid && demandeForm.get('mutuelleNumeroArrete')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le numéro d'arrêté est obligatoire</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Numéro de l'Article <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="mutuelleNumeroArticle"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: ART-001">
+            @if (demandeForm.get('mutuelleNumeroArticle')?.invalid && demandeForm.get('mutuelleNumeroArticle')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le numéro d'article est obligatoire</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Date de Signature <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="date" 
+              formControlName="mutuelleDateSignature"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+            @if (demandeForm.get('mutuelleDateSignature')?.invalid && demandeForm.get('mutuelleDateSignature')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La date de signature est obligatoire</p>
+            }
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- TAB FÉDÉRATION -->
+      @if (selectedDemandType() === 'federation') {
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          1. Informations générales
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Nom de la fédération <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationNom"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: Fédération Nationale des Mutuelles">
+            @if (demandeForm.get('federationNom')?.invalid && demandeForm.get('federationNom')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Sigle <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationSigle"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: FNM">
+            @if (demandeForm.get('federationSigle')?.invalid && demandeForm.get('federationSigle')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le sigle est requis</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Email <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="email" 
+              formControlName="federationEmail"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="contact@federation.com">
+            @if (demandeForm.get('federationEmail')?.invalid && demandeForm.get('federationEmail')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Email invalide</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Téléphone <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="tel" 
+              formControlName="federationTelephone"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="+226 XX XX XX XX">
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Adresse <span class="text-red-500">*</span>
+            </label>
+            <textarea 
+              formControlName="federationAdresse"
+              rows="2"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Adresse complète"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Siège <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationSiege"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ville du siège">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Président -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          2. Informations du Président
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Nom du Président <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationNomPresident"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Dupont">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Prénom du Président <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationPrenomPresident"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Jean">
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Téléphone du Président <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="tel" 
+              formControlName="federationTelephonePresident"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="+226 XX XX XX XX">
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-8">
+        <label class="block text-sm font-medium text-slate-700 mb-2">
+          Description
+        </label>
+        <textarea 
+          formControlName="federationDescription"
+          rows="3"
+          class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          placeholder="Décrire brièvement la fédération..."></textarea>
+      </div>
+
+      <!-- Section 3: Informations légales -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          3. Informations légales
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Numéro de l'Arrêté <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationNumeroArrete"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: ARR-2024-001">
+            @if (demandeForm.get('federationNumeroArrete')?.invalid && demandeForm.get('federationNumeroArrete')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le numéro d'arrêté est obligatoire</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Numéro de l'Article <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="federationNumeroArticle"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: ART-001">
+            @if (demandeForm.get('federationNumeroArticle')?.invalid && demandeForm.get('federationNumeroArticle')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le numéro d'article est obligatoire</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Date de Signature <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="date" 
+              formControlName="federationDateSignature"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+            @if (demandeForm.get('federationDateSignature')?.invalid && demandeForm.get('federationDateSignature')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La date de signature est obligatoire</p>
+            }
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- TAB UNION -->
+      @if (selectedDemandType() === 'union') {
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          1. Informations générales
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Intitulé de l'union <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="unionIntitule"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: Union des Mutuelles Santé">
+            @if (demandeForm.get('unionIntitule')?.invalid && demandeForm.get('unionIntitule')?.touched) {
+              <p class="mt-1 text-sm text-red-600">L'intitulé est requis</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Abréviation <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="unionAbreviation"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: UMS">
+            @if (demandeForm.get('unionAbreviation')?.invalid && demandeForm.get('unionAbreviation')?.touched) {
+              <p class="mt-1 text-sm text-red-600">L'abréviation est requise</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Région <span class="text-red-500">*</span>
+            </label>
+            <select 
+              formControlName="unionRegionId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+              <option value="">Sélectionner une région...</option>
+              @for (region of regions; track region.id) {
+                <option [value]="region.id">{{ region.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Fédération <span class="text-red-500">*</span>
+            </label>
+            <select 
+              formControlName="unionFederationId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+              <option value="">Sélectionner une fédération...</option>
+              @for (federation of federations; track federation.id) {
+                <option [value]="federation.id">{{ federation.nom }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Téléphone <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="tel" 
+              formControlName="unionTelephone"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="+226 XX XX XX XX">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Email <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="email" 
+              formControlName="unionEmail"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="contact@union.com">
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Adresse <span class="text-red-500">*</span>
+            </label>
+            <textarea 
+              formControlName="unionAdresse"
+              rows="2"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Adresse complète"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-8">
+        <label class="block text-sm font-medium text-slate-700 mb-2">
+          Description
+        </label>
+        <textarea 
+          formControlName="unionDescription"
+          rows="3"
+          class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          placeholder="Décrire brièvement l'union..."></textarea>
+      </div>
+      <!-- Section 3: Informations légales -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          3. Informations légales
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Numéro de l'Arrêté <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="unionNumeroArrete"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: ARR-2024-001">
+            @if (demandeForm.get('unionNumeroArrete')?.invalid && demandeForm.get('unionNumeroArrete')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le numéro d'arrêté est obligatoire</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Numéro de l'Article <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="unionNumeroArticle"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Ex: ART-001">
+            @if (demandeForm.get('unionNumeroArticle')?.invalid && demandeForm.get('unionNumeroArticle')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Le numéro d'article est obligatoire</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Date de Signature <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="date" 
+              formControlName="unionDateSignature"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+            @if (demandeForm.get('unionDateSignature')?.invalid && demandeForm.get('unionDateSignature')?.touched) {
+              <p class="mt-1 text-sm text-red-600">La date de signature est obligatoire</p>
+            }
+          </div>
+        </div>
+      </div>      }
+
+      <!-- Section 4: Membres du Conseil d'Administration -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          5. Membres du Conseil d'Administration
+        </h2>
+        <p class="text-sm text-slate-600 mb-4">
+          Ajoutez les membres du conseil d'administration (au moins un membre requis). Tous les champs sont obligatoires.
+        </p>
+
+        <!-- Liste des membres -->
+        <div class="space-y-4 mb-6">
+          @for (member of conseilleMembers; track $index; let memberIndex = $index) {
+            <div class="border border-slate-200 rounded-lg p-6 hover:border-primary/50 transition-colors bg-slate-50/30">
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex-1">
+                  <h3 class="font-semibold text-slate-900">Membre {{ memberIndex + 1 }}</h3>
+                </div>
+                <button 
+                  type="button"
+                  (click)="removeMember(memberIndex)"
+                  class="text-red-600 hover:text-red-800 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Champs du membre -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Nom <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="member.nom"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="Nom du memebre"
+                    required>
+                  @if (!member.nom) {
+                    <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Prénom <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="member.prenom"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="Prénom du membre"
+                    required>
+                  @if (!member.prenom) {
+                    <p class="mt-1 text-sm text-red-600">Le prénom est requis</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Téléphone <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="tel" 
+                    [(ngModel)]="member.telephone"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="+226 XX XX XX XX"
+                    required>
+                  @if (!member.telephone) {
+                    <p class="mt-1 text-sm text-red-600">Le téléphone est requis</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Fonction <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="member.fonction"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="Ex: Président, Trésorier, Secrétaire"
+                    required>
+                  @if (!member.fonction) {
+                    <p class="mt-1 text-sm text-red-600">La fonction est requise</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Upload Casier Judiciaire -->
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                  Casier Judiciaire <span class="text-red-500">*</span>
+                </label>
+                
+                @if (!member.casierFile) {
+                  <div class="flex items-center gap-3">
+                    <label class="cursor-pointer flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                      </svg>
+                      Choisir un fichier
+                      <input 
+                        type="file" 
+                        class="hidden"
+                        (change)="onMemberFileSelect($event, memberIndex)"
+                        accept=".pdf,.jpg,.jpeg,.png">
+                    </label>
+                    <span class="text-sm text-slate-500">PDF/JPG/PNG (max 20 MB)</span>
+                  </div>
+                } @else {
+                  <div class="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <svg class="w-5 h-5 text-green-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium text-slate-900 truncate">{{ member.casierFile.name }}</p>
+                      <p class="text-xs text-slate-500">{{ formatFileSize(member.casierFile.size) }}</p>
+                    </div>
+                    <button 
+                      type="button"
+                      (click)="removeMemberFile(memberIndex)"
+                      class="flex-shrink-0 text-red-600 hover:text-red-800">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  </div>
+                }
+
+                @if (member.casierError) {
+                  <p class="mt-1 text-sm text-red-600">{{ member.casierError }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Bouton Ajouter Membre -->
+        <button 
+          type="button"
+          (click)="addMember()"
+          class="flex items-center gap-2 px-4 py-2 border-2 border-dashed border-primary text-primary rounded-lg hover:bg-primary/5 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Ajouter un membre
+        </button>
+
+        @if (!hasMembersAdded()) {
+          <div class="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+            <p class="text-sm text-orange-700">
+              ⚠ Vous devez ajouter au moins un membre du conseil d'administration
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- Section 5: Membres de l'Organe de Contrôle -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          6. Membres de l'Organe de Contrôle
+        </h2>
+        <p class="text-sm text-slate-600 mb-4">
+          Ajoutez les membres de l'organe de contrôle (optionnel). Tous les champs sont obligatoires.
+          @if (selectedDemandType() !== 'mutuelle') {
+            <span class="block mt-1">Le casier judiciaire est obligatoire pour chaque membre.</span>
+          }
+        </p>
+
+        <!-- Liste des membres de l'organe -->
+        <div class="space-y-4 mb-6">
+          @for (member of organeControlleMembers; track $index; let memberIndex = $index) {
+            <div class="border border-slate-200 rounded-lg p-6 hover:border-primary/50 transition-colors bg-slate-50/30">
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex-1">
+                  <h3 class="font-semibold text-slate-900">Membre {{ memberIndex + 1 }}</h3>
+                </div>
+                <button 
+                  type="button"
+                  (click)="removeOrganeMember(memberIndex)"
+                  class="text-red-600 hover:text-red-800 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Champs du membre -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Nom <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="member.nom"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="Nom du membre"
+                    required>
+                  @if (!member.nom) {
+                    <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Prénom <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="member.prenom"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="Prénom du membre"
+                    required>
+                  @if (!member.prenom) {
+                    <p class="mt-1 text-sm text-red-600">Le prénom est requis</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Téléphone <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="tel" 
+                    [(ngModel)]="member.telephone"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="+226 XX XX XX XX"
+                    required>
+                  @if (!member.telephone) {
+                    <p class="mt-1 text-sm text-red-600">Le téléphone est requis</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Fonction <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="member.fonction"
+                    [ngModelOptions]="{updateOn: 'blur', standalone: true}"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="Ex: Contrôleur, Auditeur"
+                    required>
+                  @if (!member.fonction) {
+                    <p class="mt-1 text-sm text-red-600">La fonction est requise</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Upload Casier Judiciaire - Conditionnel selon le type -->
+              @if (selectedDemandType() !== 'mutuelle') {
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Casier Judiciaire <span class="text-red-500">*</span>
+                  </label>
+                  
+                  @if (!member.casierFile) {
+                    <div class="flex items-center gap-3">
+                      <label class="cursor-pointer flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        Choisir un fichier
+                        <input 
+                          type="file" 
+                          class="hidden"
+                          (change)="onOrganeFileSelect($event, memberIndex)"
+                          accept=".pdf,.jpg,.jpeg,.png">
+                      </label>
+                      <span class="text-sm text-slate-500">PDF/JPG/PNG (max 20 MB)</span>
+                    </div>
+                  } @else {
+                    <div class="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                      <svg class="w-5 h-5 text-green-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                      </svg>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-slate-900 truncate">{{ member.casierFile.name }}</p>
+                        <p class="text-xs text-slate-500">{{ formatFileSize(member.casierFile.size) }}</p>
+                      </div>
+                      <button 
+                        type="button"
+                        (click)="removeOrganeMemberFile(memberIndex)"
+                        class="flex-shrink-0 text-red-600 hover:text-red-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                      </button>
+                    </div>
+                  }
+
+                  @if (member.casierError) {
+                    <p class="mt-1 text-sm text-red-600">{{ member.casierError }}</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Bouton Ajouter Membre de l'Organe -->
+        <button 
+          type="button"
+          (click)="addOrganeMember()"
+          class="flex items-center gap-2 px-4 py-2 border-2 border-dashed border-primary text-primary rounded-lg hover:bg-primary/5 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Ajouter un membre de l'organe
+        </button>
+      </div>
+
+      <!-- Section 6: Documents requis -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
+          7. Documents requis
+        </h2>
+        <p class="text-sm text-slate-600 mb-4">
+          Tous les documents doivent être au format PDF uniquement (max 10 MB chacun)
+        </p>
+        
+        <div class="space-y-4">
+          @for (doc of documentsRequis; track $index; let i = $index) {
+            <div class="border border-slate-200 rounded-lg p-4 hover:border-primary/50 transition-colors overflow-hidden">
+              <div class="flex items-start justify-between min-w-0">
+                <div class="flex-1 min-w-0">
+                  <label class="block text-sm font-medium text-slate-700 mb-2">
+                    {{ doc.label }} <span class="text-red-500">*</span>
+                  </label>
+                  
+                  @if (!doc.file) {
+                    <div class="flex items-center gap-3">
+                      <label class="cursor-pointer flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        Choisir un fichier
+                        <input 
+                          type="file" 
+                          class="hidden"
+                          (change)="onFileSelect($event, i)"
+                          accept=".pdf">
+                      </label>
+                      <span class="text-sm text-slate-500">PDF uniquement (max 10 MB)</span>
+                    </div>
+                  } @else {
+                    <div class="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg w-full min-w-0">
+                      <svg class="w-5 h-5 text-green-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                      </svg>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-slate-900 truncate" [title]="doc.file.name">{{ doc.file.name }}</p>
+                        <p class="text-xs text-slate-500">{{ formatFileSize(doc.file.size) }}</p>
+                      </div>
+                      <button 
+                        type="button"
+                        (click)="removeFile(i)"
+                        class="flex-shrink-0 text-red-600 hover:text-red-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                      </button>
+                    </div>
+                  }
+
+                  @if (doc.error) {
+                    <p class="mt-1 text-sm text-red-600">{{ doc.error }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (!allDocumentsUploaded()) {
+          <div class="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+            <p class="text-sm text-orange-700">
+              ⚠ Veuillez télécharger tous les documents requis avant de soumettre votre demande
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- Déclaration sur l'honneur -->
+      <div class="mb-8 pt-6 border-t border-slate-200">
+        <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input 
+              type="checkbox"
+              formControlName="declarationHonneur"
+              class="mt-1 w-5 h-5 text-primary accent-primary cursor-pointer">
+            <span class="text-sm text-slate-700">
+              <strong>Déclaration sur l'honneur :</strong> Je certifie que tous les documents et informations fournis sont exacts et conformes à la réalité. Je m’engage à respecter les conditions d'agrément et les règles en vigueur en matière de mutualité sociale.
+            </span>
+          </label>
+          @if (demandeForm.get('declarationHonneur')?.invalid && demandeForm.get('declarationHonneur')?.touched) {
+            <p class="mt-2 text-sm text-red-600">Vous devez accepter la déclaration sur l'honneur pour soumettre votre demande</p>
+          }
+        </div>
+      </div>
+
+      <!-- Messages d'aide pour le bouton désactivé -->
+      @if (demandeForm.invalid || !allDocumentsUploaded() || !hasMembersAdded() || !hasOrganeMembers() || isSubmitting) {
+        <div class="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+          <p class="text-sm font-medium text-amber-900 mb-2">⚠ Le bouton est désactivé car:</p>
+          <ul class="text-sm text-amber-800 space-y-1">
+            @if (demandeForm.invalid) {
+              <li>• Certains champs obligatoires sont manquants ou la déclaration sur l'honneur n'est pas cochée</li>
+            }
+            @if (!allDocumentsUploaded()) {
+              <li>• Tous les documents requis ne sont pas encore uploadés</li>
+            }
+            @if (!hasMembersAdded()) {
+              <li>• Au moins un membre du conseil doit être ajouté</li>
+            }
+            @if (!hasOrganeMembers()) {
+              <li>• Au moins un membre de l'organe de contrôle doit être ajouté</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="flex gap-4 justify-end pt-6 border-t border-slate-200">
+        <button 
+          type="button"
+          routerLink="/"
+          class="px-6 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+          Annuler
+        </button>
+        <button 
+          type="submit"
+          [disabled]="demandeForm.invalid || !allDocumentsUploaded() || !hasMembersAdded() || !hasOrganeMembers() || isSubmitting"
+          [title]="demandeForm.invalid || !allDocumentsUploaded() || !hasMembersAdded() || !hasOrganeMembers() ? 'Veuillez compléter tous les champs obligatoires, documents et tous les membres' : 'Soumettre votre demande'"
+          class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+          @if (isSubmitting) {
+            <span class="inline-flex items-center gap-2">
+              <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
+              Envoi en cours...
+            </span>
+          } @else {
+            Soumettre la demande
+          }
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>

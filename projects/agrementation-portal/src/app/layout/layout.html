@@ -1,0 +1,102 @@
+<div class="bg-gradient-to-b from-amber-50 to-white min-h-screen">
+    
+    <!-- Mobile Menu Overlay -->
+    <div *ngIf="mobileMenuOpen" 
+         class="fixed inset-0 bg-black/50 z-40 xl:hidden" 
+         (click)="toggleMobileMenu()">
+    </div>
+
+    <!-- BEGIN: Top Bar -->
+    <div class="fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 z-30">
+        <div class="flex items-center justify-between h-full px-5 xl:pl-[280px]">
+            <!-- Mobile Menu Button -->
+            <button type="button" 
+                    class="xl:hidden rounded-lg p-2 hover:bg-amber-50"
+                    (click)="toggleMobileMenu()">
+                <i data-lucide="menu" class="w-5 h-5 text-amber-700"></i>
+            </button>
+
+            <!-- Logo (visible on desktop) -->
+            <div class="hidden xl:block">
+                <h1 class="text-lg font-semibold text-slate-700">Portail Agrément - DGPS</h1>
+            </div>
+
+            <!-- User Menu -->
+            <div class="relative">
+                <button (click)="toggleUserMenu()"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-50">
+                    <div class="w-9 h-9 rounded-full bg-amber-600/10 flex items-center justify-center text-amber-700 font-semibold text-sm">
+                        {{ (currentUser$ | async)?.nom?.charAt(0) || 'A' }}{{ (currentUser$ | async)?.prenom?.charAt(0) || 'G' }}
+                    </div>
+                    <div class="hidden sm:block text-left">
+                        <div class="text-sm font-medium text-slate-700">
+                            {{ (currentUser$ | async)?.nom }} {{ (currentUser$ | async)?.prenom }}
+                        </div>
+                        <div class="text-xs text-slate-500">{{ (currentUser$ | async)?.email }}</div>
+                    </div>
+                </button>
+                
+                <!-- User Dropdown -->
+                <div *ngIf="userMenuOpen" 
+                     class="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-lg border border-slate-200 py-2">
+                    <div class="px-4 py-2 border-b border-slate-200">
+                        <div class="text-sm font-medium text-slate-700">{{ (currentUser$ | async)?.nom }} {{ (currentUser$ | async)?.prenom }}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">{{ (currentUser$ | async)?.email }}</div>
+                    </div>
+                    <button (click)="logout()" 
+                            class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Déconnexion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- END: Top Bar -->
+
+    <!-- BEGIN: Sidebar -->
+    <aside class="fixed top-0 left-0 bottom-0 w-64 bg-white border-r border-slate-200 z-40 transition-transform xl:translate-x-0"
+           [class.-translate-x-full]="!mobileMenuOpen"
+           [class.translate-x-0]="mobileMenuOpen">
+        
+        <!-- Logo -->
+        <div class="h-16 flex items-center px-5 border-b border-slate-200">
+            <img src="assets/images/logo/armoirie.png" class="w-10 h-10" alt="Logo">
+            <span class="ml-3 font-bold text-amber-700">Agrément</span>
+        </div>
+
+        <!-- Menu -->
+        <nav class="p-4 overflow-y-auto h-[calc(100vh-4rem)]">
+            <ul class="space-y-1">
+                @for (item of menuItems(); track $index) {
+                    @if (item.type === 'divider') {
+                        <li class="px-3 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            {{ item.title }}
+                        </li>
+                    } @else {
+                        <li>
+                            <a [routerLink]="item.link" 
+                               routerLinkActive="bg-amber-600 text-white"
+                               [routerLinkActiveOptions]="{exact: false}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                               (click)="mobileMenuOpen && toggleMobileMenu()">
+                                <i [attr.data-lucide]="item.icon" class="w-5 h-5"></i>
+                                <span class="font-medium">{{ item.title }}</span>
+                            </a>
+                        </li>
+                    }
+                }
+            </ul>
+        </nav>
+    </aside>
+    <!-- END: Sidebar -->
+
+    <!-- BEGIN: Content -->
+    <main class="pt-16 xl:pl-64">
+        <div class="p-5">
+            <router-outlet></router-outlet>
+        </div>
+    </main>
+    <!-- END: Content -->
+
+</div>

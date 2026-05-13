@@ -1,0 +1,219 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <!-- Header -->
+    <div class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900">Dashboard</h1>
+                    <p class="text-slate-600 mt-2">Bienvenue {{ currentUser()?.nom }} {{ currentUser()?.prenom }}</p>
+                    <p class="text-sm text-slate-500 mt-1">Rôle : {{ currentUser()?.role?.nom }}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a [routerLink]="['/']"
+                        class="px-4 py-2 bg-slate-600 text-white font-semibold rounded-lg hover:bg-slate-700 transition-colors">
+                        Accueil
+                    </a>
+                    <button (click)="logout()"
+                        class="px-4 py-2 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition-colors">
+                        Déconnexion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Quick Actions Section for Organisation Users (Union, Federation, Structure Appui) -->
+        @if (currentUser()?.role?.nom === 'UTILISATEUR_UNION' || currentUser()?.role?.nom === 'UTILISATEUR_FEDERATION' || currentUser()?.role?.nom === 'UTILISATEUR_STRUCTURE_APPUI') {
+            <div class="mb-12">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">Actions Rapides</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Conventions Card (Union seulement) -->
+                    @if (currentUser()?.role?.nom === 'UTILISATEUR_UNION') {
+                    <a [routerLink]="['/conventions']"
+                        class="bg-white rounded-xl border-2 border-slate-100 hover:border-blue-300 transition-all duration-300 overflow-hidden hover:shadow-lg p-6 flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-blue-100">
+                                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-slate-900">Conventions</h3>
+                            <p class="text-sm text-slate-600">Gérer vos conventions</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </a>
+                    }
+
+                    <!-- Actualités Card -->
+                    <a [routerLink]="['/organisations/actualites']"
+                        class="bg-white rounded-xl border-2 border-slate-100 hover:border-emerald-300 transition-all duration-300 overflow-hidden hover:shadow-lg p-6 flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-emerald-100">
+                                <svg class="h-6 w-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v.756a3.505 3.505 0 015.068.475l1.423 2.38a1.5 1.5 0 01-.694 2.235.75.75 0 00-.464.893v2.47a1.5 1.5 0 01-.694 1.235l-1.423 2.38A3.5 3.5 0 0115 16.756v1.244a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-slate-900">Actualités</h3>
+                            <p class="text-sm text-slate-600">Publier et gérer les actualités</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        }
+
+        <!-- Title Section -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900">Mutuelles Sociales rattachées</h2>
+        </div>
+
+        <!-- Search Form -->
+        <div class="mb-8 flex gap-4 items-end flex-wrap">
+            <div class="flex-1 min-w-[200px]">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Nom de la mutuelle</label>
+                <input 
+                    [ngModel]="searchNom()"
+                    (ngModelChange)="searchNom.set($event)"
+                    placeholder="Rechercher par nom..."
+                    type="text"
+                    class="w-full px-4 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all"
+                />
+            </div>
+            <div class="flex-1 min-w-[200px]">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Abréviation</label>
+                <input 
+                    [ngModel]="searchAbbreviation()"
+                    (ngModelChange)="searchAbbreviation.set($event)"
+                    placeholder="Rechercher par abréviation..."
+                    type="text"
+                    class="w-full px-4 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all"
+                />
+            </div>
+            <button 
+                (click)="search()"
+                class="px-6 py-2 bg-teal-500 text-white font-semibold rounded-lg hover:bg-teal-600 active:bg-teal-700 transition-colors shadow-sm"
+            >
+                Rechercher
+            </button>
+            <button 
+                (click)="resetFilters()"
+                class="px-6 py-2 bg-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-400 active:bg-slate-500 transition-colors shadow-sm"
+            >
+                Réinitialiser
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        @if (loading()) {
+            <div class="flex items-center justify-center py-12">
+                <div class="text-center">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
+                    <p class="mt-4 text-slate-600">Chargement des mutuelles...</p>
+                </div>
+            </div>
+        }
+
+        <!-- Error State -->
+        @if (error() && !loading()) {
+            <div class="bg-red-50 border-2 border-red-200 rounded-lg p-6 text-center">
+                <p class="text-red-700 font-semibold">{{ error() }}</p>
+                <button (click)="loadMutuelles()"
+                    class="mt-4 px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors">
+                    Réessayer
+                </button>
+            </div>
+        }
+
+        <!-- Mutuelles List -->
+        @if (!loading() && mutuelles().length > 0) {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @for (mutuelle of mutuelles(); track mutuelle.id) {
+                    <div class="bg-white rounded-xl border-2 border-slate-100 hover:border-teal-300 transition-all duration-300 overflow-hidden hover:shadow-lg">
+                        <!-- Card Header -->
+                        <div class="bg-gradient-to-r from-teal-500 to-teal-600 px-6 py-4">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">{{ mutuelle.nom }}</h3>
+                                    <p class="text-teal-100 text-sm mt-1">{{ mutuelle.abbreviation }}</p>
+                                </div>
+                                @if (mutuelle.estAgreee) {
+                                    <span class="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">Agréée</span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="px-6 py-4 space-y-3">
+                            <!-- Code -->
+                            <div class="flex justify-between items-start">
+                                <span class="text-sm text-slate-600">Code</span>
+                                <span class="font-semibold text-slate-900">{{ mutuelle.code }}</span>
+                            </div>
+
+                            <!-- Contact -->
+                            <div class="flex justify-between items-start">
+                                <span class="text-sm text-slate-600">Email</span>
+                                <span class="text-sm text-slate-900 text-right">{{ mutuelle.mail }}</span>
+                            </div>
+
+                            <!-- Téléphone -->
+                            <div class="flex justify-between items-start">
+                                <span class="text-sm text-slate-600">Téléphone</span>
+                                <span class="text-sm text-slate-900">{{ mutuelle.telephone }}</span>
+                            </div>
+
+                            <!-- Type -->
+                            <div class="flex justify-between items-start">
+                                <span class="text-sm text-slate-600">Type</span>
+                                <span class="text-sm text-slate-900">{{ mutuelle.type }}</span>
+                            </div>
+
+                            <!-- Cotisation -->
+                            <div class="flex justify-between items-start pt-2 border-t border-slate-100">
+                                <span class="text-sm text-slate-600">Cotisation annuelle</span>
+                                <span class="font-bold text-teal-600">{{ mutuelle.montantCotisation | number:'1.0-0' }} F CFA</span>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="flex justify-between items-start">
+                                <span class="text-sm text-slate-600">Adresse</span>
+                                <span class="text-sm text-slate-900 text-right">{{ mutuelle.adresse }}<br/>{{ mutuelle.regionNom }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                            <a [routerLink]="['/dashboard/mutuelle', mutuelle.id]"
+                                class="block w-full px-4 py-2 bg-teal-500 text-white font-semibold rounded-lg text-center hover:bg-teal-600 transition-colors">
+                                Voir les détails
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Empty State -->
+        @if (!loading() && mutuelles().length === 0 && !error()) {
+            <div class="bg-white rounded-xl border-2 border-slate-200 p-12 text-center">
+                <div class="text-6xl mb-4">📭</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Aucune mutuelle trouvée</h3>
+                <p class="text-slate-600">Vous n'avez pas encore de mutuelles associées.</p>
+            </div>
+        }
+    </div>
+</div>

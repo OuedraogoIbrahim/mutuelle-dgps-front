@@ -1,0 +1,195 @@
+<div class="p-6">
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (error() && !loading()) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error() }}
+    </div>
+    }
+
+    <!-- Centre Details -->
+    @if (centre() && !loading()) {
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="box box--stacked mb-6 p-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <h1 class="text-2xl font-bold text-slate-900 mb-2">{{ centre()!.nom }}</h1>
+                    <p class="text-slate-600">Code: <span class="font-medium">{{ centre()!.code }}</span></p>
+                </div>
+                <div class="flex gap-2">
+                    <button (click)="goBack()"
+                        class="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 flex items-center gap-2">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        Retour
+                    </button>
+                    <button (click)="editCentre()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i data-lucide="edit" class="w-4 h-4"></i>
+                        Modifier
+                    </button>
+                    <button (click)="openDeleteModal()"
+                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        Supprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations principales -->
+        <div class="box box--stacked mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Informations générales</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Nom</label>
+                    <p class="text-slate-900">{{ centre()!.nom }}</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Code</label>
+                    <p class="text-slate-900">{{ centre()!.code }}</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Type</label>
+                    <p class="text-slate-900">{{ typeCentreLabels[centre()!.type] }}</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Statut</label>
+                    <p class="text-slate-900">{{ statutCentreLabels[centre()!.statut] }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Localisation -->
+        <div class="box box--stacked mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Localisation</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (centre()!.regionNom) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Région</label>
+                    <p class="text-slate-900">{{ centre()!.regionNom }}</p>
+                </div>
+                }
+
+                @if (centre()!.provinceNom) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Province</label>
+                    <p class="text-slate-900">{{ centre()!.provinceNom }}</p>
+                </div>
+                }
+
+                @if (centre()!.communeNom) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Commune</label>
+                    <p class="text-slate-900">{{ centre()!.communeNom }}</p>
+                </div>
+                }
+
+                @if (centre()!.localiteNom) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Localité</label>
+                    <p class="text-slate-900">{{ centre()!.localiteNom }}</p>
+                </div>
+                }
+
+                @if (centre()!.longitude) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Longitude</label>
+                    <p class="text-slate-900">{{ centre()!.longitude }}</p>
+                </div>
+                }
+
+                @if (centre()!.latitude) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Latitude</label>
+                    <p class="text-slate-900">{{ centre()!.latitude }}</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Contact -->
+        @if (centre()!.telephone || centre()!.email) {
+        <div class="box box--stacked mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Contact</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (centre()!.telephone) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Téléphone</label>
+                    <p class="text-slate-900">{{ centre()!.telephone }}</p>
+                </div>
+                }
+
+                @if (centre()!.email) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Email</label>
+                    <p class="text-slate-900">{{ centre()!.email }}</p>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Informations système -->
+        <div class="box box--stacked mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Informations système</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (centre()!.createdAt) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Date de création</label>
+                    <p class="text-slate-900">{{ centre()!.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+                }
+
+                @if (centre()!.updatedAt) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Dernière modification</label>
+                    <p class="text-slate-900">{{ centre()!.updatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+</div>
+
+<!-- Delete Modal -->
+@if (showDeleteModal()) {
+<div class="fixed inset-0 z-50 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-black opacity-30" (click)="cancelDelete()"></div>
+        <div class="relative bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+            <h3 class="text-lg font-semibold mb-4">Confirmer la suppression</h3>
+            <p class="text-slate-600 mb-6">
+                Êtes-vous sûr de vouloir supprimer le centre <strong>{{ centre()?.nom }}</strong> ?
+                Cette action est irréversible.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button (click)="cancelDelete()"
+                    class="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50">
+                    Annuler
+                </button>
+                <button (click)="confirmDelete()"
+                    class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                    Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

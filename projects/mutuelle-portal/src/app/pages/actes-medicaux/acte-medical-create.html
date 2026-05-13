@@ -1,0 +1,519 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-slate-800">Créer un Acte Médical</h1>
+            <p class="text-sm text-slate-500">
+                Enregistrer un acte médical pour un centre de santé
+            </p>
+        </div>
+        <button [routerLink]="'/actes-medicaux'"
+            class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+            <i data-lucide="arrow-left" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+            Retour à la liste
+        </button>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="box box--stacked p-5">
+        <div class="flex items-center justify-between">
+            <!-- Step 1 -->
+            <div class="flex items-center flex-1">
+                <div class="flex items-center justify-center w-10 h-10 rounded-full transition-colors"
+                    [ngClass]="currentStep() === 1 ? 'bg-primary text-white' : eligibilite()?.eligible ? 'bg-green-600 text-white' : 'bg-slate-200 text-slate-600'">
+                    @if (eligibilite()?.eligible) {
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                    } @else {
+                    <span class="font-semibold">1</span>
+                    }
+                </div>
+                <div class="ml-3">
+                    <div class="text-sm font-medium text-slate-900">Vérification éligibilité</div>
+                    <div class="text-xs text-slate-500">Valider le bénéficiaire</div>
+                </div>
+            </div>
+
+            <!-- Separator -->
+            <div class="flex-1 h-0.5 mx-4"
+                [ngClass]="eligibilite()?.eligible ? 'bg-green-600' : 'bg-slate-200'">
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex items-center flex-1">
+                <div class="flex items-center justify-center w-10 h-10 rounded-full transition-colors"
+                    [ngClass]="currentStep() === 2 ? 'bg-primary text-white' : 'bg-slate-200 text-slate-600'">
+                    <span class="font-semibold">2</span>
+                </div>
+                <div class="ml-3">
+                    <div class="text-sm font-medium text-slate-900">Saisie des actes</div>
+                    <div class="text-xs text-slate-500">Enregistrer les actes médicaux</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 1: Vérification éligibilité -->
+    @if (currentStep() === 1) {
+    <div class="box box--stacked p-5">
+        <div class="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                <i data-lucide="user-check" class="h-5 w-5 text-primary"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-semibold text-slate-700">Vérification de l'éligibilité</h3>
+                <p class="text-sm text-slate-500">Sélectionnez le centre de santé et le bénéficiaire</p>
+            </div>
+        </div>
+
+        <form [formGroup]="eligibiliteForm" (ngSubmit)="verifierEligibilite()">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Centre de santé -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Centre de santé <span class="text-red-500">*</span>
+                    </label>
+                    <select formControlName="centreSanteId"
+                        class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20"
+                        [ngClass]="isFieldInvalid(eligibiliteForm, 'centreSanteId') ? 'border-red-500' : 'border-slate-200'">
+                        <option value="">Sélectionnez un centre</option>
+                        @for (centre of tousLesCentres(); track centre.uniqueId) {
+                        <option [value]="centre.uniqueId">{{ getDisplayName(centre) }}</option>
+                        }
+                    </select>
+                    @if (isFieldInvalid(eligibiliteForm, 'centreSanteId')) {
+                    <p class="mt-1 text-xs text-red-600">{{ getFieldError(eligibiliteForm, 'centreSanteId') }}</p>
+                    }
+                </div>
+
+                <!-- Type de bénéficiaire -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Type de bénéficiaire <span class="text-red-500">*</span>
+                    </label>
+                    <select formControlName="typeBeneficiaire"
+                        class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 border-slate-200">
+                        <option value="ADHERENT">Adhérent</option>
+                        <option value="PERSONNE_A_CHARGE">Personne à charge</option>
+                    </select>
+                </div>
+
+                <!-- Bénéficiaire -->
+                <div class="relative">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Bénéficiaire <span class="text-red-500">*</span>
+                    </label>
+                    
+                    <!-- Selected beneficiaire display -->
+                    @if (selectedBeneficiaire()) {
+                    <div class="flex items-center gap-3 p-3 bg-primary/5 border border-primary/20 rounded-md">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary flex-shrink-0">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-medium text-slate-900">
+                                {{ selectedBeneficiaire()!.nom }} {{ selectedBeneficiaire()!.prenom }}
+                            </div>
+                            <div class="text-xs text-slate-600">
+                                N° {{ selectedBeneficiaire()!.numeroAdherent || selectedBeneficiaire()!.matricule }}
+                            </div>
+                        </div>
+                        <button type="button" (click)="clearBeneficiaire()"
+                            class="px-3 py-1.5 text-xs font-medium text-primary hover:text-white bg-white hover:bg-primary border border-primary rounded-md transition-colors flex items-center gap-1.5">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                            Modifier
+                        </button>
+                    </div>
+                    } @else {
+                    <!-- Trigger button -->
+                    <button type="button" (click)="toggleBeneficiaireDropdown()"
+                        class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 text-left flex items-center justify-between"
+                        [ngClass]="isFieldInvalid(eligibiliteForm, 'beneficiaireId') ? 'border-red-500' : 'border-slate-200'">
+                        <span class="text-slate-500">Rechercher un bénéficiaire...</span>
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                    </button>
+                    }
+                    
+                    <!-- Dropdown card -->
+                    @if (showBeneficiaireDropdown()) {
+                    <div class="absolute z-50 mt-2 w-full bg-white rounded-lg shadow-lg border border-slate-200 max-h-96 flex flex-col">
+                        <!-- Search input -->
+                        <div class="p-3 border-b border-slate-200">
+                            <div class="relative">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                                <input 
+                                    id="search-beneficiaire"
+                                    type="text" 
+                                    [value]="searchBeneficiaire()"
+                                    (input)="searchBeneficiaire.set($any($event.target).value)"
+                                    placeholder="Rechercher par nom ou numéro..."
+                                    class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-md focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            </div>
+                        </div>
+                        
+                        <!-- Results list -->
+                        <div class="overflow-y-auto flex-1 p-2">
+                            @if (isLoadingBeneficiaires()) {
+                            <div class="flex items-center justify-center py-8">
+                                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                            </div>
+                            } @else if (getFilteredBeneficiaires().length === 0) {
+                            <div class="py-8 text-center">
+                                <i data-lucide="user-x" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
+                                <p class="text-sm text-slate-500">Aucun bénéficiaire trouvé</p>
+                            </div>
+                            } @else {
+                            @for (beneficiaire of getFilteredBeneficiaires(); track beneficiaire.id) {
+                            <button type="button" (click)="selectBeneficiaire(beneficiaire)"
+                                class="w-full text-left p-3 rounded-md hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
+                                <div class="flex items-start gap-3">
+                                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary">
+                                        <i data-lucide="user" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="text-sm font-medium text-slate-900">
+                                            {{ beneficiaire.nom }} {{ beneficiaire.prenom }}
+                                        </div>
+                                        <div class="text-xs text-slate-600 mt-0.5">
+                                            N° {{ beneficiaire.numeroAdherent || beneficiaire.matricule }}
+                                        </div>
+                                        @if (beneficiaire.dateNaissance) {
+                                        <div class="text-xs text-slate-500 mt-0.5">
+                                            Né(e) le {{ beneficiaire.dateNaissance | date:'dd/MM/yyyy' }}
+                                        </div>
+                                        }
+                                    </div>
+                                </div>
+                            </button>
+                            }
+                            }
+                        </div>
+                        
+                        <!-- Footer -->
+                        <div class="p-2 border-t border-slate-200 bg-slate-50 flex justify-between items-center">
+                            <span class="text-xs text-slate-500">
+                                {{ getFilteredBeneficiaires().length }} résultat(s)
+                            </span>
+                            <button type="button" (click)="showBeneficiaireDropdown.set(false)"
+                                class="text-xs text-primary hover:text-primary-dark font-medium">
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
+                    }
+                    
+                    @if (isFieldInvalid(eligibiliteForm, 'beneficiaireId')) {
+                    <p class="mt-1 text-xs text-red-600">{{ getFieldError(eligibiliteForm, 'beneficiaireId') }}</p>
+                    }
+                </div>
+
+                <!-- Date de l'acte -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Date de l'acte <span class="text-red-500">*</span>
+                    </label>
+                    <input type="date" formControlName="dateActe"
+                        class="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20"
+                        [ngClass]="isFieldInvalid(eligibiliteForm, 'dateActe') ? 'border-red-500' : 'border-slate-200'">
+                    @if (isFieldInvalid(eligibiliteForm, 'dateActe')) {
+                    <p class="mt-1 text-xs text-red-600">{{ getFieldError(eligibiliteForm, 'dateActe') }}</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            @if (eligibilite() && eligibilite()!.eligible) {
+            <div class="mt-5 space-y-4">
+                <!-- Message de succès -->
+                <div class="rounded-md border border-green-200 bg-green-50 p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
+                            <i data-lucide="check-circle" class="h-6 w-6 text-green-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-sm font-semibold text-green-900 mb-2">Bénéficiaire éligible !</h4>
+                            <p class="text-sm text-green-700">
+                                {{ eligibilite()?.beneficiaire?.nom }} {{ eligibilite()?.beneficiaire?.prenom }}
+                            </p>
+                            <p class="mt-3 text-xs text-slate-600">Redirection automatique vers la saisie des actes...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations détaillées -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Numéro -->
+                    <div class="bg-white rounded-lg border border-slate-200 p-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="credit-card" class="w-5 h-5 text-primary"></i>
+                            <p class="text-lg font-bold text-slate-900">
+                                {{ eligibilite()?.beneficiaire?.numeroCarteAdherent || 'N/A' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="bg-white rounded-lg border border-slate-200 p-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-5 h-5 text-primary"></i>
+                            <p class="text-lg font-bold text-slate-900">
+                                {{ eligibilite()?.beneficiaire?.typeBeneficiaire || 'N/A' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Taux -->
+                    <div class="bg-white rounded-lg border border-slate-200 p-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="percent" class="w-5 h-5 text-green-600"></i>
+                            <p class="text-lg font-bold text-green-600">
+                                {{ eligibilite()?.convention?.tauxCouverture || 0 }}%
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+
+            <!-- Not Eligible Message -->
+            @if (eligibilite() && !eligibilite()!.eligible) {
+            <div class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="alert-triangle" class="h-5 w-5 text-amber-600"></i>
+                    <div class="flex-1 text-sm text-amber-800">{{ eligibilite()!.message }}</div>
+                </div>
+            </div>
+            }
+
+            <div class="mt-6">
+                <button type="submit"
+                    [disabled]="isVerifying() || eligibiliteForm.invalid"
+                    class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    @if (isVerifying()) {
+                    <span class="flex items-center gap-2">
+                        <span class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                        Vérification...
+                    </span>
+                    } @else {
+                    Vérifier l'éligibilité
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+    }
+
+    <!-- Step 2: Saisie des actes -->
+    @if (currentStep() === 2) {
+    <div class="box box--stacked p-5">
+        <div class="mb-5 flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                <i data-lucide="file-text" class="h-5 w-5 text-primary"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-base font-semibold text-slate-700">Saisie des actes</h3>
+                <p class="text-sm text-slate-500">Enregistrez les actes médicaux effectués</p>
+            </div>
+            <button type="button" (click)="goToStep(1)"
+                class="text-sm text-primary hover:underline">
+                ← Modifier le bénéficiaire
+            </button>
+        </div>
+
+        <!-- Infos bénéficiaire -->
+        @if (eligibilite()?.beneficiaire) {
+        <div class="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
+            <div class="flex items-start gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
+                    <i data-lucide="user" class="h-5 w-5 text-blue-600"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-sm font-semibold text-slate-800 mb-2">Bénéficiaire</h4>
+                    <div class="grid grid-cols-3 gap-3 text-sm">
+                        <div>
+                            <span class="text-slate-600">Nom:</span>
+                            <div class="font-medium text-slate-900">{{ eligibilite()!.beneficiaire!.nom }} {{ eligibilite()!.beneficiaire!.prenom }}</div>
+                        </div>
+                        <div>
+                            <span class="text-slate-600">Numéro:</span>
+                            <div class="font-medium text-slate-900">{{ eligibilite()!.beneficiaire!.numeroCarteAdherent }}</div>
+                        </div>
+                        <div>
+                            <span class="text-slate-600">Taux de prise en charge:</span>
+                            <div class="font-medium text-green-600">{{ eligibilite()!.convention!.tauxCouverture }}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+
+        <form [formGroup]="acteMedicalForm" (ngSubmit)="saveActeMedical()">
+            <!-- Lignes d'acte -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-3">
+                    <label class="block text-sm font-medium text-slate-700">
+                        Actes médicaux <span class="text-red-500">*</span>
+                    </label>
+                    <button type="button" (click)="addLigne()"
+                        class="text-sm text-primary hover:underline flex items-center gap-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Ajouter une ligne
+                    </button>
+                </div>
+
+                <div class="space-y-3" formArrayName="lignes">
+                    @for (ligne of lignes.controls; track $index; let i = $index) {
+                    <div [formGroupName]="i" class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-1 space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <!-- Types de soins -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Types de soins</label>
+                                        <select formControlName="typeServiceId"
+                                            class="w-full rounded-md border px-2 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 border-slate-300">
+                                            <option value="">Sélectionner un type</option>
+                                            @for (type of typesServices(); track type.id) {
+                                            <option [value]="type.id">{{ type.libelle }}</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <!-- Service/Actes (Service searchable) -->
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Service/Actes</label>
+                                        @if (ligne.get('typeServiceId')?.value) {
+                                        <div class="relative">
+                                            <!-- Affichage du service sélectionné OU champ de recherche -->
+                                            @if (ligne.get('description')?.value && showServiceDropdown() !== i) {
+                                            <div (click)="toggleServiceDropdown(i)"
+                                                class="w-full rounded-md border px-2 py-1.5 text-sm cursor-pointer hover:bg-slate-50 border-slate-300 flex items-center justify-between">
+                                                <span class="text-slate-900">{{ ligne.get('description')?.value }}</span>
+                                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                                            </div>
+                                            } @else {
+                                            <input type="text"
+                                                [id]="'search-service-' + i"
+                                                [value]="searchService()"
+                                                (input)="searchService.set($any($event.target).value)"
+                                                (focus)="showServiceDropdown.set(i)"
+                                                placeholder="Rechercher un service..."
+                                                class="w-full rounded-md border px-2 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 border-slate-300">
+                                            }
+                                            
+                                            <!-- Dropdown des services -->
+                                            @if (showServiceDropdown() === i && filteredServices.length > 0) {
+                                            <div class="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-md border border-slate-300 bg-white shadow-lg">
+                                                @for (service of filteredServices; track service.id) {
+                                                <button type="button"
+                                                    (click)="selectService(service, i)"
+                                                    class="w-full px-3 py-2 text-left text-sm hover:bg-slate-100 flex items-center gap-2">
+                                                    <i data-lucide="stethoscope" class="w-3.5 h-3.5 text-primary"></i>
+                                                    <div class="flex-1">
+                                                        <div class="font-medium text-slate-900">{{ service.libelle }}</div>
+                                                        @if (service.code) {
+                                                        <div class="text-xs text-slate-500">{{ service.code }}</div>
+                                                        }
+                                                    </div>
+                                                </button>
+                                                }
+                                            </div>
+                                            }
+                                        </div>
+                                        } @else {
+                                        <input type="text"
+                                            placeholder="Sélectionnez d'abord un type de soin"
+                                            disabled
+                                            class="w-full rounded-md border px-2 py-1.5 text-sm bg-slate-100 border-slate-300">
+                                        }
+                                    </div>
+                                </div>
+                                
+                                <!-- Montant (pleine largeur) -->
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Montant</label>
+                                    <input type="number" formControlName="montant" min="1" step="100"
+                                        placeholder="0"
+                                        class="w-full rounded-md border px-2 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 border-slate-300">
+                                </div>
+
+                                <!-- Total de la ligne -->
+                                <div class="flex justify-end text-sm">
+                                    <span class="text-slate-600">Montant:</span>
+                                    <span class="ml-2 font-semibold text-slate-900">{{ ligne.get('montant')?.value | number:'1.0-0' }} XOF</span>
+                                </div>
+                            </div>
+
+                            <!-- Bouton supprimer -->
+                            @if (lignes.length > 1) {
+                            <button type="button" (click)="removeLigne(i)"
+                                class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Récapitulatif des montants -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="text-sm font-semibold text-slate-800 mb-3">Récapitulatif</h4>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-600">Montant total:</span>
+                        <span class="font-semibold text-slate-900">{{ calculateMontantTotal() | number:'1.0-0' }} XOF</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-600">Part mutuelle sociale ({{ eligibilite()?.convention?.tauxCouverture }}%):</span>
+                        <span class="font-semibold text-green-600">{{ calculateMontantPrisEnCharge() | number:'1.0-0' }} XOF</span>
+                    </div>
+                    <div class="flex justify-between text-sm border-t border-slate-300 pt-2">
+                        <span class="text-slate-600">Part bénéficiaire:</span>
+                        <span class="font-semibold text-amber-600">{{ calculatePartBeneficiaire() | number:'1.0-0' }} XOF</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkbox: Acte payé totalement par le bénéficiaire -->
+            @if (!isIntermutualite()) {
+            <div class="mt-5 rounded-lg border border-slate-200 bg-white p-4">
+                <label class="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox"
+                        (change)="payeParBeneficiaire.set($any($event.target).checked)"
+                        [checked]="payeParBeneficiaire()"
+                        class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-2 focus:ring-primary cursor-pointer">
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-slate-800">Acte payé totalement par le bénéficiaire</div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            Cocher cette case si l'acte sera entièrement payé par la personne se soignant
+                        </div>
+                    </div>
+                </label>
+            </div>
+            }
+
+            <!-- Actions -->
+            <div class="mt-6 flex items-center gap-3">
+                <button type="submit"
+                    [disabled]="isSaving() || acteMedicalForm.invalid"
+                    class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    @if (isSaving()) {
+                    <span class="flex items-center gap-2">
+                        <span class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                        Enregistrement...
+                    </span>
+                    } @else {
+                    Enregistrer l'acte médical
+                    }
+                </button>
+                <button type="button" (click)="cancel()"
+                    class="px-4 py-2 bg-white text-slate-600 border border-slate-300 rounded-md hover:bg-slate-50 transition-colors">
+                    Annuler
+                </button>
+            </div>
+        </form>
+    </div>
+    }
+</div>

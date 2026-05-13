@@ -1,0 +1,103 @@
+<div class="grid grid-cols-12 gap-x-6 gap-y-10">
+    <div class="col-span-12">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center gap-y-3 mb-5">
+            <div>
+                <div class="text-lg font-medium text-primary">
+                    {{ isEditMode() ? 'Modifier Parrain' : 'Nouveau Parrain' }}
+                </div>
+                <div class="text-slate-500 mt-0.5">
+                    {{ isEditMode() ? 'Mettre à jour les informations du parrain' : 'Enregistrer un nouveau parrain' }}
+                </div>
+            </div>
+            <div class="flex gap-3 md:ml-auto">
+                <button type="button" [routerLink]="'/parrains'" class="btn btn-outline-secondary">
+                    <i data-lucide="arrow-left" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Retour
+                </button>
+            </div>
+        </div>
+
+        <!-- Matricule Alert -->
+        @if (isEditMode() && parrainForm.get('matricule')?.value) {
+        <div class="flex items-center gap-3 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 mb-5">
+            <i data-lucide="info" class="h-5 w-5 text-primary"></i>
+            <div class="flex-1">
+                <div class="text-sm font-medium text-primary">
+                    Matricule : <span class="font-bold">{{ parrainForm.get('matricule')?.value }}</span>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- Form -->
+        <form [formGroup]="parrainForm" (ngSubmit)="onSubmit()">
+            <!-- Section: Identité -->
+            <div class="box box--stacked p-5 mb-6">
+                <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                    <div class="text-[0.94rem] font-medium flex items-center">
+                        <i data-lucide="user" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                        Identité
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div class="md:col-span-3">
+                        <label class="inline-block mb-2 text-slate-600">
+                            Nom (raison sociale) <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" formControlName="nom" placeholder="Nom complet ou raison sociale"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Coordonnées -->
+            <div class="box box--stacked p-5 mb-6">
+                <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                    <div class="text-[0.94rem] font-medium flex items-center">
+                        <i data-lucide="phone" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                        Coordonnées
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Téléphone <span class="text-danger">*</span>
+                        </label>
+                        <input type="tel" formControlName="telephone" placeholder="+221 XX XX XX XX"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="inline-block mb-2 text-slate-600">
+                            Email
+                        </label>
+                        <input type="email" formControlName="email" placeholder="exemple@email.com"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div class="md:col-span-2 xl:col-span-3">
+                        <label class="inline-block mb-2 text-slate-600">
+                            Adresse Complète <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" formControlName="adresse" placeholder="Rue, quartier, secteur..."
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="flex gap-3 justify-end mt-6">
+                <button type="button" [routerLink]="'/parrains'" class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none text-slate-600 hover:bg-slate-100">
+                    Annuler
+                </button>
+                <button type="submit" [disabled]="parrainForm.invalid || loading()" [class.opacity-50]="loading()" class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none bg-primary text-white hover:bg-primary/90 disabled:cursor-not-allowed">
+                    @if (loading()) {
+                    <i data-lucide="loader" class="animate-spin stroke-[1.3] w-4 h-4 mr-2"></i>
+                    }
+                    {{ isEditMode() ? 'Mettre à jour' : 'Enregistrer' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,452 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-primary">Statistiques Mutuelle</h1>
+            <p class="text-sm text-slate-500">
+                Dashboard complet des statistiques d'une mutuelle
+            </p>
+        </div>
+    </div>
+
+    <!-- Sélection mutuelle -->
+    <div class="box box--stacked p-5">
+        <h3 class="text-sm font-semibold text-slate-700 mb-4">Sélectionner une mutuelle</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="relative md:col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Mutuelle</label>
+                <div class="relative">
+                    <button
+                        type="button"
+                        (click)="toggleMutuelleDropdown()"
+                        class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-10 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none text-left">
+                        <span [class.text-slate-400]="!getSelectedMutuelle()">
+                            {{ getSelectedMutuelle() || 'Sélectionner une mutuelle...' }}
+                        </span>
+                    </button>
+                    <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+                @if (showMutuelleDropdown()) {
+                <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                    <div class="p-2 border-b border-slate-200">
+                        <div class="relative">
+                            <input
+                                type="text"
+                                [(ngModel)]="searchMutuelle"
+                                (click)="$event.stopPropagation()"
+                                placeholder="Rechercher..."
+                                class="w-full rounded-md border border-slate-200 px-3 py-1.5 pl-8 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                            />
+                            <svg class="w-4 h-4 text-slate-400 absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="max-h-60 overflow-auto">
+                        @if (filteredMutuelles().length > 0) {
+                            @for (mutuelle of filteredMutuelles(); track mutuelle.id) {
+                            <div
+                                (click)="selectMutuelle(mutuelle)"
+                                class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                <div class="font-medium">{{ mutuelle.nom }}</div>
+                                <div class="text-xs text-slate-500">{{ mutuelle.sigle || '-' }}</div>
+                            </div>
+                            }
+                        } @else {
+                            <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                Aucune mutuelle trouvée
+                            </div>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="rounded-md border border-danger/20 bg-danger/5 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-danger"></i>
+            <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="box box--stacked p-12">
+        <div class="flex flex-col items-center gap-3">
+            <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary"></div>
+            <span class="text-sm text-slate-500">Chargement des statistiques...</span>
+        </div>
+    </div>
+    }
+
+    <!-- Statistiques -->
+    @if (statistiques() && !isLoading()) {
+    <div class="space-y-6">
+        <!-- Informations mutuelle -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="building" class="w-5 h-5 text-primary"></i>
+                Informations de la Mutuelle
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <div class="text-xs text-slate-500 mb-1">Nom</div>
+                    <div class="font-medium">{{ statistiques()!.mutuelle.nom }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 mb-1">Sigle</div>
+                    <div class="font-medium">{{ statistiques()!.mutuelle.sigle }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 mb-1">N° Agrément</div>
+                    <div class="font-medium">{{ statistiques()!.mutuelle.numeroAgrement || '-' }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 mb-1">Catégorie</div>
+                    <div class="font-medium">{{ statistiques()!.mutuelle.categorie }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 mb-1">Région</div>
+                    <div class="font-medium">{{ statistiques()!.mutuelle.region }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 mb-1">Statut</div>
+                    @if (statistiques()!.mutuelle.estAgreee) {
+                    <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium bg-success/10 text-success">
+                        Agréée
+                    </span>
+                    } @else {
+                    <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600">
+                        Non agréée
+                    </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques générales - Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Adhérents -->
+            <div class="box box--stacked p-5">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="p-2 bg-blue-100 rounded-lg">
+                        <i data-lucide="users" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs text-slate-500">Adhérents</div>
+                        <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.statistiques.nombreAdherents }}</div>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-600 mt-3 space-y-1">
+                    <div class="flex justify-between">
+                        <span>Actifs:</span>
+                        <span class="font-medium text-success">{{ statistiques()!.statistiques.nombreAdherentsActifs }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Inactifs:</span>
+                        <span class="font-medium text-slate-500">{{ statistiques()!.statistiques.nombreAdherentsInactifs }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Suspendus:</span>
+                        <span class="font-medium text-danger">{{ statistiques()!.statistiques.nombreAdherentsSuspendus }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personnes à charge -->
+            <div class="box box--stacked p-5">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="p-2 bg-purple-100 rounded-lg">
+                        <i data-lucide="user-plus" class="w-5 h-5 text-purple-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs text-slate-500">Personnes à charge</div>
+                        <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.statistiques.nombrePersonnesACharge }}</div>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-600 mt-3">
+                    <div class="flex justify-between">
+                        <span>Actives:</span>
+                        <span class="font-medium text-success">{{ statistiques()!.statistiques.nombrePersonnesAChargeActives }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total bénéficiaires -->
+            <div class="box box--stacked p-5">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-green-100 rounded-lg">
+                        <i data-lucide="users-2" class="w-5 h-5 text-green-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs text-slate-500">Total Bénéficiaires</div>
+                        <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.statistiques.nombreTotalBeneficiaires }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parrains -->
+            <div class="box box--stacked p-5">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-orange-100 rounded-lg">
+                        <i data-lucide="handshake" class="w-5 h-5 text-orange-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-xs text-slate-500">Parrains</div>
+                        <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.statistiques.nombreParrains }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques financières -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="wallet" class="w-5 h-5 text-primary"></i>
+                Statistiques Financières
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Adhésions encaissées</div>
+                    <div class="text-lg font-bold text-slate-800">{{ formatMontant(statistiques()!.finances.totalAdhesionsEncaissees) }}</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Cotisations encaissées</div>
+                    <div class="text-lg font-bold text-slate-800">{{ formatMontant(statistiques()!.finances.totalCotisationsEncaissees) }}</div>
+                </div>
+                <div class="p-4 bg-success/10 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Total encaissé</div>
+                    <div class="text-lg font-bold text-success">{{ formatMontant(statistiques()!.finances.montantTotalEncaisse) }}</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Cotisation mensuelle attendue</div>
+                    <div class="text-lg font-bold text-slate-800">{{ formatMontant(statistiques()!.finances.montantCotisationMensuelleAttendue) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Packs de soins -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="package" class="w-5 h-5 text-primary"></i>
+                Packs de Soins
+                <span class="text-sm font-normal text-slate-500">({{ statistiques()!.packsSoins.nombrePacksActifs }} actifs / {{ statistiques()!.packsSoins.nombrePacksTotal }} total)</span>
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-slate-200">
+                            <th class="text-left text-xs font-medium text-slate-500 pb-3 px-2">Pack</th>
+                            <th class="text-left text-xs font-medium text-slate-500 pb-3 px-2">Code</th>
+                            <th class="text-right text-xs font-medium text-slate-500 pb-3 px-2">Cotisation</th>
+                            <th class="text-center text-xs font-medium text-slate-500 pb-3 px-2">Périodicité</th>
+                            <th class="text-center text-xs font-medium text-slate-500 pb-3 px-2">Prestations</th>
+                            <th class="text-center text-xs font-medium text-slate-500 pb-3 px-2">Souscriptions</th>
+                            <th class="text-center text-xs font-medium text-slate-500 pb-3 px-2">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (pack of statistiques()!.packsSoins.packs; track pack.id) {
+                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="py-3 px-2 text-sm font-medium">{{ pack.nom }}</td>
+                            <td class="py-3 px-2 text-sm text-slate-600">{{ pack.code }}</td>
+                            <td class="py-3 px-2 text-sm text-right font-medium">{{ formatMontant(pack.montantCotisation) }}</td>
+                            <td class="py-3 px-2 text-sm text-center">
+                                <span class="inline-flex items-center rounded-full px-2 py-1 text-xs bg-slate-100 text-slate-600">
+                                    {{ pack.periodicite }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-2 text-sm text-center">{{ pack.nombrePrestations }}</td>
+                            <td class="py-3 px-2 text-sm text-center font-medium text-primary">{{ pack.nombreSouscriptions }}</td>
+                            <td class="py-3 px-2 text-center">
+                                @if (pack.actif) {
+                                <span class="inline-flex items-center rounded-full px-2 py-1 text-xs bg-success/10 text-success">
+                                    Actif
+                                </span>
+                                } @else {
+                                <span class="inline-flex items-center rounded-full px-2 py-1 text-xs bg-slate-100 text-slate-600">
+                                    Inactif
+                                </span>
+                                }
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Prestations par catégorie -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="stethoscope" class="w-5 h-5 text-primary"></i>
+                Prestations Médicales
+                <span class="text-sm font-normal text-slate-500">({{ statistiques()!.prestations.nombrePrestationsActives }} actives / {{ statistiques()!.prestations.nombrePrestationsTotal }} total)</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-medium text-green-700">Consultation</div>
+                        <div class="text-2xl font-bold text-green-700">{{ statistiques()!.prestations.repartitionCategories.consultation }}</div>
+                    </div>
+                    <div class="text-xs text-green-600">
+                        {{ calculerPourcentage(statistiques()!.prestations.repartitionCategories.consultation, statistiques()!.prestations.nombrePrestationsTotal) }}% du total
+                    </div>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-medium text-blue-700">Analyse</div>
+                        <div class="text-2xl font-bold text-blue-700">{{ statistiques()!.prestations.repartitionCategories.analyse }}</div>
+                    </div>
+                    <div class="text-xs text-blue-600">
+                        {{ calculerPourcentage(statistiques()!.prestations.repartitionCategories.analyse, statistiques()!.prestations.nombrePrestationsTotal) }}% du total
+                    </div>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-lg border border-orange-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-medium text-orange-700">Hospitalisation</div>
+                        <div class="text-2xl font-bold text-orange-700">{{ statistiques()!.prestations.repartitionCategories.hospitalisation }}</div>
+                    </div>
+                    <div class="text-xs text-orange-600">
+                        {{ calculerPourcentage(statistiques()!.prestations.repartitionCategories.hospitalisation, statistiques()!.prestations.nombrePrestationsTotal) }}% du total
+                    </div>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-medium text-purple-700">Acte</div>
+                        <div class="text-2xl font-bold text-purple-700">{{ statistiques()!.prestations.repartitionCategories.acte }}</div>
+                    </div>
+                    <div class="text-xs text-purple-600">
+                        {{ calculerPourcentage(statistiques()!.prestations.repartitionCategories.acte, statistiques()!.prestations.nombrePrestationsTotal) }}% du total
+                    </div>
+                </div>
+                <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-medium text-red-700">Médicament</div>
+                        <div class="text-2xl font-bold text-red-700">{{ statistiques()!.prestations.repartitionCategories.medicament }}</div>
+                    </div>
+                    <div class="text-xs text-red-600">
+                        {{ calculerPourcentage(statistiques()!.prestations.repartitionCategories.medicament, statistiques()!.prestations.nombrePrestationsTotal) }}% du total
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques de santé -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="heart-pulse" class="w-5 h-5 text-primary"></i>
+                Statistiques de Santé
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Conventions</div>
+                    <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.sante.nombreConventions }}</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Centres de santé</div>
+                    <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.sante.nombreCentresSante }}</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Actes médicaux</div>
+                    <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.sante.nombreActesMedicaux }}</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Bordereaux</div>
+                    <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.sante.nombreBordereaux }}</div>
+                </div>
+                <div class="p-4 bg-primary/10 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Montant total actes</div>
+                    <div class="text-lg font-bold text-primary">{{ formatMontant(statistiques()!.sante.montantTotalActes) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Systèmes d'adhésion -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-5 h-5 text-primary"></i>
+                Systèmes d'Adhésion
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                @for (systeme of statistiques()!.systemesAdhesion; track systeme.id) {
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                    <div class="font-semibold text-slate-800 mb-2">{{ systeme.nom }}</div>
+                    <div class="text-xs text-slate-500 mb-3">Type: {{ systeme.type }}</div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Adhésion:</span>
+                            <span class="font-medium">{{ formatMontant(systeme.montantAdhesion) }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Cotisation:</span>
+                            <span class="font-medium">{{ formatMontant(systeme.montantCotisation) }}</span>
+                        </div>
+                        <div class="flex justify-between border-t border-slate-200 pt-2">
+                            <span class="text-slate-600">Adhérents:</span>
+                            <span class="font-bold text-primary">{{ systeme.nombreAdherents }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-600">Pers. à charge:</span>
+                            <span class="font-bold text-purple-600">{{ systeme.nombrePersonnesACharge }}</span>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Cotisations -->
+        <div class="box box--stacked p-6">
+            <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="banknote" class="w-5 h-5 text-primary"></i>
+                Suivi des Cotisations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="p-4 bg-slate-50 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">Total cotisations</div>
+                    <div class="text-2xl font-bold text-slate-800">{{ statistiques()!.cotisations.nombreTotalCotisations }}</div>
+                </div>
+                <div class="p-4 bg-success/10 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">En règle</div>
+                    <div class="text-2xl font-bold text-success">{{ statistiques()!.cotisations.cotisationsEnRegle }}</div>
+                    <div class="text-xs text-success mt-1">
+                        {{ calculerPourcentage(statistiques()!.cotisations.cotisationsEnRegle, statistiques()!.cotisations.nombreTotalCotisations) }}%
+                    </div>
+                </div>
+                <div class="p-4 bg-danger/10 rounded-lg">
+                    <div class="text-xs text-slate-500 mb-1">En retard</div>
+                    <div class="text-2xl font-bold text-danger">{{ statistiques()!.cotisations.cotisationsEnRetard }}</div>
+                    <div class="text-xs text-danger mt-1">
+                        {{ calculerPourcentage(statistiques()!.cotisations.cotisationsEnRetard, statistiques()!.cotisations.nombreTotalCotisations) }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Message si aucune mutuelle sélectionnée -->
+    @if (!selectedMutuelleId() && !isLoading()) {
+    <div class="box box--stacked p-12">
+        <div class="flex flex-col items-center gap-3 text-center">
+            <div class="p-4 bg-slate-100 rounded-full">
+                <i data-lucide="bar-chart-3" class="w-8 h-8 text-slate-400"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-slate-700 mb-1">Sélectionnez une mutuelle</h3>
+                <p class="text-sm text-slate-500">Choisissez une mutuelle dans la liste ci-dessus pour afficher ses statistiques détaillées</p>
+            </div>
+        </div>
+    </div>
+    }
+</div>

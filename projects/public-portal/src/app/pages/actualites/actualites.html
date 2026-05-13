@@ -1,0 +1,184 @@
+<!-- Hero Section -->
+<div class="relative bg-gradient-to-br from-orange-600 via-orange-700 to-orange-800 overflow-hidden min-h-[500px] flex items-center">
+    <!-- Background Image -->
+    <div class="absolute inset-0">
+        <img src="assets/images/actualites/hero-bg.jpg" alt="Actualités" class="w-full h-full object-cover opacity-20">
+    </div>
+    
+    <!-- Gradient Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-r from-orange-900/90 via-orange-800/80 to-transparent"></div>
+    
+    <!-- Decorative elements -->
+    <div class="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 animate-pulse" style="animation-delay: 1s;"></div>
+    
+    <!-- Decorative Pattern -->
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-10 right-10 w-32 h-32 border-4 border-white rounded-2xl rotate-12"></div>
+        <div class="absolute bottom-20 left-20 w-24 h-24 border-4 border-white rounded-full"></div>
+        <div class="absolute top-40 left-1/3 w-20 h-20 border-4 border-white rounded-2xl -rotate-12"></div>
+    </div>
+    
+    <div class="relative container mx-auto px-5 sm:px-10 py-20">
+        <div class="max-w-3xl">
+            <div class="inline-flex items-center space-x-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full text-sm font-bold uppercase tracking-wider mb-6 border border-white/30 text-white animate-fadeInDown">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-bounce">
+                    <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                <span>Actualités</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-6xl font-black text-white leading-tight mb-6 animate-fadeInUp">
+                Actualités &<br>
+                <span class="text-orange-100 animate-pulse">Événements</span>
+            </h1>
+            
+            <p class="text-xl text-orange-50 leading-relaxed mb-8 animate-fadeInUp" style="animation-delay: 0.2s;">
+                Restez informé des dernières nouvelles et événements du secteur des mutuelles sociales
+            </p>
+
+            <!-- Stats Card -->
+            <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 inline-flex items-center gap-4 animate-slideInLeft" style="animation-delay: 0.3s;">
+                <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+                        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+                        <path d="M18 14h-8"/>
+                        <path d="M15 18h-5"/>
+                        <path d="M10 6h8v4h-8V6Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-3xl font-black text-white">{{ articles().length }}</div>
+                    <div class="text-orange-100 text-sm font-medium">Articles récents</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Articles Section -->
+<div class="bg-slate-50 py-16">
+    <div class="container mx-auto px-5 sm:px-10">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between mb-12">
+            <div>
+                <h2 class="text-3xl font-black text-slate-900 mb-2">Liste des Actualités</h2>
+                <p class="text-slate-600">Découvrez nos articles et événements récents</p>
+            </div>
+        </div>
+
+        <!-- Articles Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @if (loading()) {
+            <div class="col-span-full flex items-center justify-center py-12">
+                <div class="animate-spin rounded-full h-12 w-12 border-4 border-orange-600 border-t-transparent"></div>
+            </div>
+            } @else if (error()) {
+            <div class="col-span-full bg-red-50 border border-red-200 rounded-lg p-6">
+                <p class="text-red-800 font-semibold">{{ error() }}</p>
+            </div>
+            } @else if (articles().length === 0) {
+            <div class="col-span-full text-center py-12">
+                <p class="text-slate-600 font-medium">Aucune actualité disponible pour le moment</p>
+            </div>
+            } @else {
+                @for (article of articles(); track article.id; let idx = $index) {
+                <article class="group bg-white rounded-3xl overflow-hidden border border-slate-200 hover:border-orange-600 hover:shadow-2xl transition-all duration-300 flex flex-col animate-fadeInUp" [style.animation-delay]="(idx * 0.1) + 's'">
+                    <!-- Image -->
+                    <div class="relative h-56 bg-gradient-to-br from-orange-100 to-orange-50 overflow-hidden">
+                        @if (article.image) {
+                        <img [src]="article.image" [alt]="article.titre" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        } @else {
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-orange-300">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                                <circle cx="9" cy="9" r="2"/>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                            </svg>
+                        </div>
+                        }
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="p-6 flex flex-col flex-1">
+                        <!-- Mutuelle Sociale -->
+                        <div class="flex items-center gap-2 text-xs font-bold text-orange-600 mb-2 uppercase tracking-wide">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span>{{ article.mutuelleNom }}</span>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="flex items-center gap-2 text-sm text-slate-500 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8" x2="8" y1="2" y2="6"/>
+                                <line x1="3" x2="21" y1="10" y2="10"/>
+                            </svg>
+                            <span class="font-medium">{{ article.datePublication | date: 'dd MMMM yyyy':'':'fr' }}</span>
+                        </div>
+
+                        <!-- Title -->
+                        <h3 class="text-xl font-black text-slate-900 mb-3 leading-tight group-hover:text-orange-600 transition-colors line-clamp-2">
+                            {{ article.titre }}
+                        </h3>
+
+                        <!-- Excerpt (from contenu) -->
+                        <p class="text-slate-600 leading-relaxed mb-6 line-clamp-3 flex-1 text-sm">
+                            {{ article.contenu | slice: 0: 150 }}...
+                        </p>
+
+                        <!-- Read More Link -->
+                        <a [routerLink]="['/actualites', article.id]" class="inline-flex items-center gap-2 text-orange-600 font-bold hover:text-orange-700 group/link transition-all mt-auto">
+                            <span class="group-hover/link:underline">Lire la suite</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover/link:translate-x-1 transition-transform">
+                                <path d="M5 12h14"/>
+                                <path d="m12 5 7 7-7 7"/>
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+                }
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1 && !loading()) {
+        <div class="mt-12 flex items-center justify-center gap-3">
+            <button 
+                (click)="onPageChange(page() - 1)" 
+                [disabled]="page() === 0"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                ← Précédent
+            </button>
+            
+            <div class="flex items-center gap-2">
+                @for (p of [].constructor(totalPages()); track p; let pIdx = $index) {
+                <button
+                    (click)="onPageChange(pIdx)"
+                    [class.bg-orange-600]="page() === pIdx"
+                    [class.text-white]="page() === pIdx"
+                    [class.border-orange-600]="page() === pIdx"
+                    [class.bg-white]="page() !== pIdx"
+                    [class.text-slate-700]="page() !== pIdx"
+                    class="w-10 h-10 border rounded-lg font-semibold transition-all hover:border-orange-600">
+                    {{ pIdx + 1 }}
+                </button>
+                }
+            </div>
+
+            <button 
+                (click)="onPageChange(page() + 1)" 
+                [disabled]="page() + 1 >= totalPages()"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                Suivant →
+            </button>
+        </div>
+        }
+    </div>
+</div>

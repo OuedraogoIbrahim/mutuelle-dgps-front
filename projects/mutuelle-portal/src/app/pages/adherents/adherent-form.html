@@ -1,0 +1,304 @@
+<div class="grid grid-cols-12 gap-x-6 gap-y-10">
+    <div class="col-span-12">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center gap-y-3 mb-5">
+            <div>
+                <div class="text-lg font-medium text-primary">
+                    {{ isEditMode() ? 'Modifier Adhérent' : 'Nouvelle Adhésion' }}
+                </div>
+                <div class="text-slate-500 mt-0.5">
+                    {{ isEditMode() ? 'Mettre à jour les informations de l\'adhérent' : 'Enregistrer un nouveau membre' }}
+                </div>
+            </div>
+            <div class="flex gap-3 md:ml-auto">
+                <button type="button" [routerLink]="'/adherents'" class="btn btn-outline-secondary">
+                    <i data-lucide="arrow-left" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Retour
+                </button>
+            </div>
+        </div>
+
+        <!-- Matricule Alert -->
+        @if (isEditMode() && adherentForm.get('matricule')?.value) {
+        <div class="flex items-center gap-3 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 mb-5">
+            <i data-lucide="info" class="h-5 w-5 text-primary"></i>
+            <div class="flex-1">
+                <div class="text-sm font-medium text-primary">
+                    Matricule : <span class="font-bold">{{ adherentForm.get('matricule')?.value }}</span>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- Form -->
+        <form [formGroup]="adherentForm" (ngSubmit)="onSubmit()">
+            <!-- Section: Date d'adhésion -->
+            <div class="box box--stacked p-5 mb-6">
+                <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                    <div class="text-[0.94rem] font-medium flex items-center">
+                        <i data-lucide="calendar" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                        Date d'adhésion <span class="text-danger">*</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Date d'adhésion <span class="text-danger">*</span>
+                        </label>
+                        <input type="date" formControlName="dateAdhesion"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Photo d'identité -->
+            <div class="box box--stacked p-5 mb-6">
+                <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                    <div class="text-[0.94rem] font-medium flex items-center">
+                        <i data-lucide="image" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                        Photo d'identité <span class="text-danger">*</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Photo actuelle en mode édition -->
+                    @if (isEditMode() && currentPhotoUrl()) {
+                        <div class="mb-4">
+                            <p class="text-sm font-medium text-slate-700 mb-2">Photo actuelle</p>
+                            <img [src]="currentPhotoUrl()" 
+                                 alt="Photo actuelle" 
+                                 class="w-32 h-32 object-cover rounded-lg border-2 border-primary/30 shadow-sm">
+                        </div>
+                    }
+                    
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Choisir une photo <span class="text-danger">*</span>
+                        </label>
+                        <p class="text-xs text-slate-500 mb-3">
+                            Cette photo sera utilisée pour générer la carte de l'adhérent. Format accepté : JPG, PNG. Taille max : 5MB
+                        </p>
+                        <input type="file" accept="image/*" (change)="onPhotoSelected($event)"
+                            class="transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:bg-primary file:text-white hover:file:bg-primary/80">
+                        
+                        @if (photoError()) {
+                            <div class="mt-2 text-sm text-danger">{{ photoError() }}</div>
+                        }
+                        
+                        @if (photoPreview()) {
+                            <div class="mt-4 flex items-start gap-4">
+                                <img [src]="photoPreview()" alt="Aperçu photo" class="w-32 h-32 object-cover rounded-lg border-2 border-slate-200 shadow-sm">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-700 mb-1">Aperçu de la photo</p>
+                                    <p class="text-xs text-slate-500 mb-3">L'image est prête à être téléchargée</p>
+                                    <button type="button" (click)="resetPhoto()" 
+                                        class="btn btn-sm btn-outline-secondary">
+                                        <i data-lucide="x" class="stroke-[1.3] w-3 h-3 mr-1"></i>
+                                        Changer la photo
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Identité -->
+            <div class="box box--stacked p-5 mb-6">
+                <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                    <div class="text-[0.94rem] font-medium flex items-center">
+                        <i data-lucide="user" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                        Identité
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Nom <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" formControlName="nom" placeholder="Nom de famille"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Prénom <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" formControlName="prenom" placeholder="Prénom(s)"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Date de Naissance <span class="text-danger">*</span>
+                        </label>
+                        <input type="date" formControlName="dateNaissance"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Sexe <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="sexe"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md">
+                            <option value="">Sélectionner</option>
+                            <option value="M">Masculin</option>
+                            <option value="F">Féminin</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="inline-block mb-2 text-slate-600">
+                            Profession
+                        </label>
+                        <input type="text" formControlName="profession" placeholder="Ex: Enseignant, Commerçant..."
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Coordonnées -->
+            <div class="box box--stacked p-5 mb-6">
+                <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+                    <div class="text-[0.94rem] font-medium flex items-center">
+                        <i data-lucide="phone" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+                        Coordonnées
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Téléphone <span class="text-danger">*</span>
+                        </label>
+                        <input type="tel" formControlName="telephone" placeholder="+226 XX XX XX XX"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="inline-block mb-2 text-slate-600">
+                            Email
+                        </label>
+                        <input type="email" formControlName="email" placeholder="exemple@email.com"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div class="md:col-span-2 xl:col-span-3">
+                        <label class="inline-block mb-2 text-slate-600">
+                            Adresse Complète <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" formControlName="adresse" placeholder="Rue, quartier, secteur..."
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Lieu de résidence <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="localiteId"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md">
+                            <option value="">Sélectionner un lieu de résidence</option>
+                            @for (localite of localitesOptions(); track localite.id) {
+                            <option [value]="localite.id">{{ localite.nom }} ({{ localite.code }})</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Système d'adhésion <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="systemeAdhesionId"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md">
+                            <option value="">Sélectionner un système</option>
+                            @for (systeme of systemesOptions(); track systeme.id) {
+                            <option [value]="systeme.id">{{ systeme.libelle }} ({{ systeme.code }})</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Montant d'adhésion
+                        </label>
+                        <input type="number" formControlName="montantAdhesion" placeholder="0" min="0" step="1"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600">
+                            Montant de cotisation
+                        </label>
+                        <input type="number" formControlName="montantCotisation" placeholder="0" min="0" step="1"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed [&[readonly]]:bg-slate-100 [&[readonly]]:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                </div>
+
+                @if (selectedLocalite()) {
+                <div class="mt-6">
+                    <div class="border border-slate-200 bg-slate-50 rounded-lg p-4">
+                        <div class="text-sm font-medium text-slate-700 mb-2">Localité sélectionnée</div>
+                        <div class="space-y-1 text-xs text-slate-600">
+                            <div class="flex justify-between">
+                                <span>Code</span>
+                                <span class="font-semibold">{{ selectedLocalite()!.code }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Nom</span>
+                                <span class="font-semibold">{{ selectedLocalite()!.nom }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+
+                @if (selectedSysteme()) {
+                <div class="mt-6 grid gap-3 md:grid-cols-2">
+                    <div class="border border-primary/20 bg-primary/5 rounded-lg p-4">
+                        <div class="text-sm font-medium text-primary mb-2">Détails du système sélectionné</div>
+                        <div class="space-y-1 text-xs text-slate-600">
+                            <div class="flex justify-between">
+                                <span>Code</span>
+                                <span class="font-semibold">{{ selectedSysteme()!.code }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Libellé</span>
+                                <span class="font-semibold">{{ selectedSysteme()!.libelle }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Montant d'adhésion</span>
+                                <span class="font-semibold">{{ selectedSysteme()!.montantAdhesion | number:'1.0-0' }} FCFA</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Montant de cotisation</span>
+                                <span class="font-semibold">{{ selectedSysteme()!.montantCotisation | number:'1.0-0' }} FCFA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (selectedSysteme()!.description) {
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <div class="text-sm font-medium text-slate-700 mb-2">Description</div>
+                        <div class="text-xs text-slate-500 leading-relaxed">
+                            {{ selectedSysteme()!.description }}
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3 justify-end">
+                <button type="button" [routerLink]="'/adherents'"
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Annuler
+                </button>
+                <button type="submit" [disabled]="loading()" [class.opacity-50]="loading()"
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none bg-primary text-white hover:bg-primary/90 disabled:cursor-not-allowed">
+                    @if (loading()) {
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    }
+                    <i data-lucide="save" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    {{ isEditMode() ? 'Enregistrer' : 'Créer Adhérent' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

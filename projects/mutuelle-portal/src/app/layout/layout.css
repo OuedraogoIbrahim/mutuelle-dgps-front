@@ -1,0 +1,22 @@
+/* Layout specific styles */
+
+/* Sous-menus styles */
+.side-menu__sub-menu {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 0.5rem;
+}
+
+.side-menu__sub-menu-item {
+    margin-bottom: 0.25rem;
+}
+
+.side-menu__sub-menu .side-menu__link {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.side-menu__sub-menu .side-menu__link__icon {
+    width: 1rem;
+    height: 1rem;
+}

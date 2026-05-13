@@ -1,0 +1,246 @@
+<div class="grid grid-cols-12 gap-x-6 gap-y-10">
+  <div class="col-span-12">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center gap-y-3 mb-5">
+      <div>
+        <div class="text-lg font-medium text-primary">
+          {{ isEditMode() ? 'Modifier l\'Actualité' : 'Créer une Actualité' }}
+        </div>
+        <div class="text-slate-500 mt-0.5">
+          {{ isEditMode() ? 'Mettre à jour les informations de l\'actualité' : 'Ajouter une nouvelle actualité' }}
+        </div>
+      </div>
+      <div class="flex gap-3 md:ml-auto">
+        <a [routerLink]="'/actualites'" class="btn btn-outline-secondary">
+          <i data-lucide="arrow-left" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+          Retour
+        </a>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="flex justify-center items-center py-12">
+        <div class="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin"></div>
+        <p class="ml-3 text-slate-500">Chargement...</p>
+      </div>
+    }
+
+    <!-- Form -->
+    @if (!isLoading()) {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <!-- Section: Informations de base -->
+        <div class="box box--stacked p-5 mb-6">
+          <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+            <div class="text-[0.94rem] font-medium flex items-center">
+              <i data-lucide="newspaper" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+              Informations de base
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4">
+            <!-- Titre -->
+            <div>
+              <label class="inline-block mb-2 text-slate-600">
+                Titre <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                formControlName="titre"
+                placeholder="Entrez le titre de l'actualité"
+                class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40"
+                [class.border-danger]="isFieldInvalid('titre')"
+              />
+              <div class="mt-1 flex justify-between items-center">
+                <span class="text-xs text-slate-500">Max: 200 caractères</span>
+                <span class="text-xs text-slate-400">
+                  {{ form.get('titre')?.value?.length || 0 }}/200
+                </span>
+              </div>
+              @if (isFieldInvalid('titre')) {
+                <div class="mt-1 text-xs text-danger">
+                  {{ getFieldError('titre') }}
+                </div>
+              }
+            </div>
+
+            <!-- Description -->
+            <div>
+              <label class="inline-block mb-2 text-slate-600">
+                Description <span class="text-danger">*</span>
+              </label>
+              <textarea
+                formControlName="description"
+                rows="8"
+                placeholder="Rédigez le contenu de votre actualité..."
+                class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40 resize-none"
+                [class.border-danger]="isFieldInvalid('description')"
+              ></textarea>
+              <div class="mt-1 text-xs text-slate-500">
+                Vous pouvez utiliser du HTML pour formater le texte
+              </div>
+              @if (isFieldInvalid('description')) {
+                <div class="mt-1 text-xs text-danger">
+                  {{ getFieldError('description') }}
+                </div>
+              }
+            </div>
+
+            <!-- Image Upload -->
+            <div>
+              <label class="inline-block mb-2 text-slate-600">
+                Image
+                <span class="text-xs text-slate-400 ml-1">(optionnel)</span>
+              </label>
+              
+              @if (!imagePreviewUrl()) {
+                <!-- Zone de drop pour l'upload -->
+                <div class="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-primary transition-colors cursor-pointer bg-slate-50">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    (change)="onImageSelected($event)"
+                    class="hidden"
+                    #fileInput
+                  />
+                  <div (click)="fileInput.click()" class="cursor-pointer">
+                    <i data-lucide="upload" class="stroke-[1.3] w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                    <p class="text-sm text-slate-600 mb-1">Cliquez pour uploader une image</p>
+                    <p class="text-xs text-slate-500">JPG, PNG, GIF ou WEBP</p>
+                  </div>
+                </div>
+              } @else {
+                <!-- Prévisualisation de l'image -->
+                <div class="space-y-3">
+                  <div class="aspect-video rounded-lg overflow-hidden bg-slate-100 border border-slate-200 relative">
+                    <img 
+                      [src]="imagePreviewUrl()" 
+                      alt="Aperçu"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div class="flex gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      (change)="onImageSelected($event)"
+                      class="hidden"
+                      #fileInputChange
+                    />
+                    <button
+                      type="button"
+                      (click)="fileInputChange.click()"
+                      class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md text-sm font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                    >
+                      <i data-lucide="refresh-cw" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                      Changer l'image
+                    </button>
+                    <button
+                      type="button"
+                      (click)="removeImage()"
+                      class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md text-sm font-medium cursor-pointer focus:ring-4 focus:ring-danger focus:ring-opacity-20 bg-white text-danger border-danger/30 hover:bg-danger/5"
+                    >
+                      <i data-lucide="trash-2" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                      Supprimer
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Statut -->
+        <div class="box box--stacked p-5 mb-6">
+          <div class="flex items-center pb-5 mb-5 border-b border-dashed">
+            <div class="text-[0.94rem] font-medium flex items-center">
+              <i data-lucide="info" class="stroke-[1.3] w-5 h-5 mr-2 text-primary"></i>
+              Statut de l'actualité
+            </div>
+          </div>
+
+          @if (isEditMode() && currentActualite()) {
+            <div class="space-y-3">
+              <div>
+                <label class="inline-block mb-2 text-slate-600">Statut actuel</label>
+                <div>
+                  <span
+                    class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium"
+                    [class.bg-slate-100]="currentActualite()!.statut === 'BROUILLON'"
+                    [class.text-slate-600]="currentActualite()!.statut === 'BROUILLON'"
+                    [class.bg-blue-100]="currentActualite()!.statut === 'SOUMIS'"
+                    [class.text-blue-600]="currentActualite()!.statut === 'SOUMIS'"
+                    [class.bg-success/10]="currentActualite()!.statut === 'PUBLIE'"
+                    [class.text-success]="currentActualite()!.statut === 'PUBLIE'"
+                  >
+                    {{ currentActualite()!.statut }}
+                  </span>
+                </div>
+              </div>
+              @if (currentActualite()!.statut === 'BROUILLON') {
+                <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+                  <div class="flex items-start gap-3">
+                    <i data-lucide="info" class="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5"></i>
+                    <div class="text-sm text-blue-800">
+                      <p class="font-medium mb-1">Actualité en brouillon</p>
+                      <p>L'actualité est en brouillon et peut être modifiée. Vous pourrez la soumettre pour publication depuis la liste des actualités.</p>
+                    </div>
+                  </div>
+                </div>
+              }
+              @if (currentActualite()!.statut === 'SOUMIS') {
+                <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+                  <div class="flex items-start gap-3">
+                    <i data-lucide="clock" class="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                    <div class="text-sm text-amber-800">
+                      <p class="font-medium mb-1">Actualité soumise</p>
+                      <p>L'actualité a été soumise et est en attente de validation.</p>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+              <div class="flex items-start gap-3">
+                <i data-lucide="info" class="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5"></i>
+                <div class="text-sm text-blue-800">
+                  <p class="font-medium mb-1">À propos du statut</p>
+                  <p>
+                    L'actualité sera créée avec le statut <span class="font-semibold">BROUILLON</span>. 
+                    Vous pourrez ensuite la soumettre pour publication depuis la liste des actualités.
+                  </p>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3 justify-end">
+          <button
+            type="button"
+            (click)="cancel()"
+            [disabled]="isSaving()"
+            class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer border-slate-300 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            [disabled]="form.invalid || isSaving()"
+            class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (isSaving()) {
+              <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+              {{ isEditMode() ? 'Modification...' : 'Création...' }}
+            } @else {
+              <i [attr.data-lucide]="isEditMode() ? 'save' : 'plus'" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+              {{ isEditMode() ? 'Enregistrer les modifications' : 'Créer l\'actualité' }}
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

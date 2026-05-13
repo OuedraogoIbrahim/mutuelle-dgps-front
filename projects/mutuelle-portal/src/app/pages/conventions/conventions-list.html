@@ -1,0 +1,311 @@
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Conventions</h1>
+            <p class="text-sm text-slate-600 mt-1">Gérez les conventions avec les centres de santé</p>
+        </div>
+        <button 
+            (click)="createConvention()"
+            class="flex items-center gap-2 px-4 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            Nouvelle convention
+        </button>
+    </div>
+
+    <!-- Filtres -->
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mb-6">
+        <div class="mb-4">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">Filtres</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Référence -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Référence</label>
+                    <input 
+                        type="text" 
+                        [value]="filterReference()"
+                        (input)="filterReference.set($any($event.target).value)"
+                        placeholder="Ex: CONV-001"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm">
+                </div>
+
+                <!-- Date Début -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Date début</label>
+                    <input 
+                        type="date" 
+                        [value]="filterDateDebut()"
+                        (change)="filterDateDebut.set($any($event.target).value)"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm">
+                </div>
+
+                <!-- Taux -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Taux (%)</label>
+                    <input 
+                        type="number" 
+                        [value]="filterTaux()"
+                        (change)="filterTaux.set($any($event.target).value ? Number($any($event.target).value) : null)"
+                        placeholder="Ex: 80"
+                        min="0" 
+                        max="100"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm">
+                </div>
+
+                <!-- Centre de Santé Searchable -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Centre de santé</label>
+                    <div class="relative">
+                        @if (!selectedCentreSante()) {
+                        <button type="button" (click)="toggleCentreDropdown()"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 text-left flex items-center justify-between hover:bg-slate-50">
+                            <span class="text-slate-500">Sélectionner un centre...</span>
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+                        } @else {
+                        <div class="w-full rounded-lg border border-primary bg-primary/5 px-3 py-2 text-sm flex items-center justify-between">
+                            <div>
+                                <div class="font-medium text-slate-900">{{ selectedCentreSante()!.nom }}</div>
+                                <div class="text-xs text-slate-500">{{ selectedCentreSante()!.code }}</div>
+                            </div>
+                            <button type="button" (click)="clearCentreSante()" class="text-primary hover:text-primary/80">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        }
+                        
+                        <!-- Dropdown -->
+                        @if (showCentreDropdown()) {
+                        <div class="absolute z-50 mt-2 w-full bg-white rounded-lg shadow-lg border border-slate-200 max-h-96 flex flex-col">
+                            <!-- Search input -->
+                            <div class="p-3 border-b border-slate-200">
+                                <div class="relative">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                                    <input 
+                                        type="text" 
+                                        [value]="searchCentreSante()"
+                                        (input)="searchCentreSante.set($any($event.target).value)"
+                                        placeholder="Rechercher par nom ou code..."
+                                        class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-md focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                </div>
+                            </div>
+                            
+                            <!-- Results list -->
+                            <div class="overflow-y-auto flex-1 p-2">
+                                @if (filteredCentresSante().length === 0) {
+                                <div class="py-8 text-center">
+                                    <i data-lucide="inbox" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
+                                    <p class="text-sm text-slate-500">Aucun centre trouvé</p>
+                                </div>
+                                } @else {
+                                @for (centre of filteredCentresSante(); track centre.id) {
+                                <button type="button" (click)="selectCentreSante(centre)"
+                                    class="w-full text-left p-3 rounded-md hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
+                                    <div class="font-medium text-slate-900">{{ centre.nom }}</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">{{ centre.code }}</div>
+                                </button>
+                                }
+                                }
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action des filtres -->
+            <div class="flex gap-2 mt-4">
+                <button 
+                    (click)="applyFilters()"
+                    class="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors text-sm flex items-center gap-2">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    Rechercher
+                </button>
+                <button 
+                    (click)="resetFilters()"
+                    class="px-4 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg font-medium hover:bg-slate-50 transition-colors text-sm">
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-12">
+            <div class="flex items-center justify-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+                <span class="ml-3 text-slate-600">Chargement...</span>
+            </div>
+        </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <p class="text-sm text-red-800">{{ error() }}</p>
+            </div>
+        </div>
+    }
+
+    <!-- Table -->
+    @if (!loading()) {
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Référence</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Période</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Taux</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Centres</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Statut</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Document</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        @if (conventions().length === 0) {
+                            <tr>
+                                <td colspan="7" class="px-6 py-12 text-center text-slate-500">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <i data-lucide="inbox" class="w-12 h-12 text-slate-300"></i>
+                                        <p>Aucune convention trouvée</p>
+                                        <button 
+                                            (click)="createConvention()"
+                                            class="mt-2 text-green-600 hover:text-green-700 font-medium text-sm">
+                                            Créer votre première convention
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        } @else {
+                            @for (convention of conventions(); track convention.id) {
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-medium text-slate-900">{{ convention.reference || 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm text-slate-600">
+                                            {{ convention.dateDebut | date:'dd/MM/yyyy' }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-medium text-slate-900">{{ convention.tauxCouverture }}%</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm text-slate-600">{{ convention.centresSante.length }} centre(s)</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium" [ngClass]="getStatusClass(convention.estActif)">
+                                            <span class="w-1.5 h-1.5 rounded-full" [ngClass]="convention.estActif ? 'bg-green-600' : 'bg-slate-400'"></span>
+                                            {{ getStatusText(convention.estActif) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        @if (convention.fichierConvention) {
+                                            <button 
+                                                (click)="downloadFile(convention.id)"
+                                                class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700">
+                                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                                <span>PDF</span>
+                                            </button>
+                                        } @else {
+                                            <span class="text-sm text-slate-400">-</span>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex items-center justify-end gap-2">
+                                            <button 
+                                                (click)="toggleActif(convention)"
+                                                [class.text-green-600]="!convention.estActif"
+                                                [class.hover:bg-green-50]="!convention.estActif"
+                                                [class.text-slate-600]="convention.estActif"
+                                                [class.hover:bg-slate-50]="convention.estActif"
+                                                class="p-2 rounded-lg transition-colors"
+                                                [title]="convention.estActif ? 'Désactiver' : 'Activer'">
+                                                <i [attr.data-lucide]="convention.estActif ? 'toggle-right' : 'toggle-left'" class="w-4 h-4"></i>
+                                            </button>
+                                            <button 
+                                                (click)="viewDetails(convention.id)"
+                                                class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                title="Voir les détails">
+                                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                            </button>
+                                            <button 
+                                                (click)="editConvention(convention.id)"
+                                                class="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                                title="Modifier">
+                                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                            </button>
+                                            <button 
+                                                (click)="deleteConvention(convention.id, convention.reference || 'Sans référence')"
+                                                class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Supprimer">
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalElements > 0) {
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-slate-600">
+                            Affichage de {{ (currentPage * pageSize) + 1 }} à {{ Math.min((currentPage + 1) * pageSize, totalElements) }} sur {{ totalElements }} résultats
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button 
+                                (click)="previousPage()"
+                                [disabled]="currentPage === 0"
+                                class="px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                                Précédent
+                            </button>
+                            <div class="flex items-center gap-1">
+                                @for (page of [].constructor(totalPages); track $index) {
+                                    <button 
+                                        (click)="goToPage($index)"
+                                        [class.bg-green-600]="currentPage === $index"
+                                        [class.text-white]="currentPage === $index"
+                                        [class.border-green-600]="currentPage === $index"
+                                        class="px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                                        {{ $index + 1 }}
+                                    </button>
+                                }
+                            </div>
+                            <button 
+                                (click)="nextPage()"
+                                [disabled]="currentPage === totalPages - 1"
+                                class="px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                                Suivant
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Modal de confirmation de suppression -->
+@if (showDeleteModal()) {
+    <app-confirmation-modal
+        [isOpen]="true"
+        [title]="'Supprimer la convention'"
+        [message]="'Voulez-vous vraiment supprimer la convention ' + (conventionToDelete?.reference || '') + ' ? Cette action est irréversible.'"
+        [confirmText]="'Supprimer'"
+        [cancelText]="'Annuler'"
+        [type]="'danger'"
+        [loading]="deleting()"
+        (confirmed)="confirmDelete()"
+        (cancelled)="cancelDelete()">
+    </app-confirmation-modal>
+}

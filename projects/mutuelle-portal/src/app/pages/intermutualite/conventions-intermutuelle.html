@@ -1,0 +1,287 @@
+<div class="p-6">
+  <!-- En-tête -->
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Conventions Inter-Mutuelles</h1>
+    <p class="text-gray-600 mt-2">Gérez les conventions entre votre mutuelle et d'autres mutuelles</p>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage() as msg" class="mb-4 p-4 bg-green-100 border border-green-400 text-green-800 rounded">
+    <div class="flex items-center gap-2">
+      <i data-lucide="check-circle" class="w-5 h-5"></i>
+      {{ msg }}
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage() as msg" class="mb-4 p-4 bg-red-100 border border-red-400 text-red-800 rounded">
+    <div class="flex items-center gap-2">
+      <i data-lucide="alert-circle" class="w-5 h-5"></i>
+      {{ msg }}
+    </div>
+  </div>
+
+  <!-- Boutons d'action -->
+  <div class="mb-6 flex gap-3">
+    <button (click)="openCreateModal()" class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+      Créer une convention
+    </button>
+  </div>
+
+  <!-- Tableau -->
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div *ngIf="isLoading()" class="p-8 text-center text-gray-500">
+      <div class="inline-block animate-spin">
+        <i data-lucide="loader" class="w-8 h-8"></i>
+      </div>
+      <p class="mt-2">Chargement...</p>
+    </div>
+
+    <div *ngIf="!isLoading()" [class.hidden]="conventions().length === 0">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mutuelle 1</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mutuelle 2</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date Signatur</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          <tr *ngFor="let convention of conventions()" class="hover:bg-gray-50 transition">
+            <td class="px-6 py-4 text-sm text-gray-900">{{ convention.mutuelle1Nom }}</td>
+            <td class="px-6 py-4 text-sm text-gray-900">{{ convention.mutuelle2Nom }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ getFormattedDate(convention.dateSignature) }}</td>
+            <td class="px-6 py-4 text-sm">
+              <span [class]="'px-3 py-1 rounded-full text-xs font-medium ' + getStatusClass(convention.statut)">
+                {{ getStatusLabel(convention.statut) }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-sm">
+              <div class="flex gap-2">
+                <button (click)="openDetailsModal(convention)" class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button (click)="toggleStatus(convention)" [class]="convention.statut === 'ACTIVE' ? 'text-amber-600 hover:text-amber-800' : 'text-green-600 hover:text-green-800'">
+                  <i [attr.data-lucide]="convention.statut === 'ACTIVE' ? 'power' : 'power'" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Aucune donnée -->
+    <div *ngIf="!isLoading() && conventions().length === 0" class="p-8 text-center text-gray-500">
+      <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+      <p>Aucune convention trouvée</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-4 flex items-center justify-between">
+    <div class="text-sm text-gray-600">
+      Page <span class="font-medium">{{ currentPage() + 1 }}</span> sur <span class="font-medium">{{ totalPages() }}</span> 
+      (<span class="font-medium">{{ totalElements() }}</span> conventions)
+    </div>
+    <div class="flex gap-2">
+      <button (click)="previousPage()" [disabled]="currentPage() === 0" 
+        class="px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+        Précédent
+      </button>
+      <button (click)="nextPage()" [disabled]="currentPage() >= totalPages() - 1"
+        class="px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+        Suivant
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Création -->
+<div *ngIf="showCreateModal()" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 animate-slideIn max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-900">Créer une convention</h2>
+      <button (click)="closeCreateModal()" class="text-gray-500 hover:text-gray-700">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="createForm" (ngSubmit)="onCreateSubmit()" class="space-y-4">
+      <!-- Mutuelles -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Sélectionner les mutuelles partenaires
+        </label>
+        
+        <!-- Recherche -->
+        <div class="mb-3 bg-gray-50 p-3 rounded-lg">
+          <input
+            type="text"
+            [value]="searchMutuelles()"
+            (input)="onSearchMutuelleChange($event)"
+            placeholder="Rechercher une mutuelle..."
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm" />
+        </div>
+
+        <!-- Liste mutuelles -->
+        <div class="border rounded-lg p-3 max-h-48 overflow-y-auto">
+          <div *ngIf="getFilteredMutuelles().length === 0" class="text-center text-gray-500 py-4">
+            <p>Aucune mutuelle trouvée</p>
+          </div>
+          <div *ngFor="let mutuelle of getFilteredMutuelles()" class="flex items-center mb-2">
+            <input
+              type="checkbox"
+              [checked]="createForm.get('mutuelleIds')?.value?.includes(mutuelle.id)"
+              (change)="onMutuelleCheckChange(mutuelle.id, $event.target.checked)"
+              class="w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500" />
+            <label class="ml-2 text-sm text-gray-700">{{ mutuelle.nom }}</label>
+          </div>
+        </div>
+        <div *ngIf="createForm.get('mutuelleIds')?.hasError('required') && createForm.get('mutuelleIds')?.touched"
+          class="text-sm text-red-600 mt-1">
+          Au moins une mutuelle est requise
+        </div>
+      </div>
+
+      <!-- Date signature -->
+      <div>
+        <label for="dateSignature" class="block text-sm font-medium text-gray-700 mb-2">
+          Date de signature
+        </label>
+        <input
+          type="date"
+          id="dateSignature"
+          formControlName="dateSignature"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" />
+        <div *ngIf="createForm.get('dateSignature')?.hasError('required') && createForm.get('dateSignature')?.touched"
+          class="text-sm text-red-600 mt-1">
+          La date est requise
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 pt-4 border-t">
+        <button type="button" (click)="closeCreateModal()"
+          class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+          Annuler
+        </button>
+        <button type="submit" [disabled]="createForm.invalid || isLoading()"
+          class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50 disabled:bg-gray-400 transition font-medium">
+          <span *ngIf="!isLoading()">Créer</span>
+          <span *ngIf="isLoading()" class="flex items-center justify-center gap-2">
+            <i data-lucide="loader" class="w-4 h-4 animate-spin"></i>
+            Création...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Détails -->
+<div *ngIf="showDetailsModal() && selectedConvention() as convention" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 animate-slideIn">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-900">Détails de la convention</h2>
+      <button (click)="closeDetailsModal()" class="text-gray-500 hover:text-gray-700">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Informations -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div>
+        <label class="text-sm font-medium text-gray-500">Mutuelle 1</label>
+        <p class="text-lg font-semibold text-gray-900">{{ convention.mutuelle1Nom }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-gray-500">Mutuelle 2</label>
+        <p class="text-lg font-semibold text-gray-900">{{ convention.mutuelle2Nom }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-gray-500">Date de signature</label>
+        <p class="text-lg font-semibold text-gray-900">{{ getFormattedDate(convention.dateSignature) }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-gray-500">Statut</label>
+        <p [class]="'inline-block px-3 py-1 rounded-full text-sm font-medium ' + getStatusClass(convention.statut)">
+          {{ getStatusLabel(convention.statut) }}
+        </p>
+      </div>
+      <div *ngIf="convention.createdAt">
+        <label class="text-sm font-medium text-gray-500">Créée le</label>
+        <p class="text-sm text-gray-600">{{ getFormattedDate(convention.createdAt) }}</p>
+      </div>
+      <div *ngIf="convention.updatedAt">
+        <label class="text-sm font-medium text-gray-500">Modifiée le</label>
+        <p class="text-sm text-gray-600">{{ getFormattedDate(convention.updatedAt) }}</p>
+      </div>
+    </div>
+
+    <!-- Formulaire édition -->
+    <div *ngIf="editingId() === convention.id && convention.canModify" class="mb-6">
+      <form [formGroup]="editForm" (ngSubmit)="onEditSubmit()" class="space-y-4">
+        <div>
+          <label for="editDate" class="block text-sm font-medium text-gray-700 mb-2">
+            Date de signature
+          </label>
+          <input
+            type="date"
+            id="editDate"
+            formControlName="dateSignature"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+
+        <div class="flex gap-3">
+          <button type="button" (click)="cancelEdit()"
+            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+            Annuler
+          </button>
+          <button type="submit" [disabled]="editForm.invalid || isLoading()"
+            class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg disabled:opacity-50 disabled:bg-gray-400 transition font-medium">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-3 pt-4 border-t">
+      <button *ngIf="convention.canModify && editingId() !== convention.id" (click)="startEdit()"
+        class="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+        <i data-lucide="edit" class="w-4 h-4"></i>
+        Modifier
+      </button>
+      <button (click)="toggleStatus(convention)"
+        [class]="'flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-white transition ' + 
+        (convention.statut === 'ACTIVE' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-600 hover:bg-green-700')">
+        <i [attr.data-lucide]="convention.statut === 'ACTIVE' ? 'power' : 'power'" class="w-4 h-4"></i>
+        {{ convention.statut === 'ACTIVE' ? 'Désactiver' : 'Activer' }}
+      </button>
+      <button (click)="closeDetailsModal()"
+        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+        Fermer
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-slideIn {
+    animation: slideIn 0.3s ease-out;
+  }
+</style>

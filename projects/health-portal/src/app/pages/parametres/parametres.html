@@ -1,0 +1,230 @@
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">Paramètres du Centre de Santé</h1>
+        <p class="text-sm text-slate-600 mt-1">Gérez les informations de votre centre de santé</p>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-12">
+            <div class="flex items-center justify-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <span class="ml-3 text-slate-600">Chargement...</span>
+            </div>
+        </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <p class="text-sm text-red-800">{{ error() }}</p>
+            </div>
+        </div>
+    }
+
+    <!-- Success Message -->
+    @if (success()) {
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                <p class="text-sm text-green-800">{{ success() }}</p>
+            </div>
+        </div>
+    }
+
+    <!-- Form -->
+    @if (!loading()) {
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200">
+            <div class="border-b border-slate-200 px-6 py-4">
+                <h2 class="text-lg font-semibold text-slate-800">Modifier les informations</h2>
+            </div>
+
+            <form [formGroup]="parametresForm" (ngSubmit)="onSubmit()" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Nom -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Nom du centre de santé <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            formControlName="nom"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['nom']"
+                            placeholder="Ex: Centre Médical de Ouagadougou"
+                        />
+                        @if (parametresForm.get('nom')?.invalid && parametresForm.get('nom')?.touched) {
+                            <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+                        }
+                        @if (validationErrors()['nom']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['nom'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Code -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Code <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            formControlName="code"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['code']"
+                            placeholder="Ex: CS001"
+                        />
+                        @if (parametresForm.get('code')?.invalid && parametresForm.get('code')?.touched) {
+                            <p class="mt-1 text-sm text-red-600">Le code est requis</p>
+                        }
+                        @if (validationErrors()['code']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['code'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Type de centre <span class="text-red-500">*</span>
+                        </label>
+                        <select 
+                            formControlName="type"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors bg-white"
+                            [class.border-red-500]="validationErrors()['type']"
+                        >
+                            <option value="">Sélectionner un type</option>
+                            @for (type of typesCentreSante; track type) {
+                                <option [value]="type">{{ typeCentreSanteLabels[type] }}</option>
+                            }
+                        </select>
+                        @if (parametresForm.get('type')?.invalid && parametresForm.get('type')?.touched) {
+                            <p class="mt-1 text-sm text-red-600">Le type est requis</p>
+                        }
+                        @if (validationErrors()['type']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['type'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Téléphone
+                        </label>
+                        <input 
+                            type="tel" 
+                            formControlName="telephone"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['telephone']"
+                            placeholder="Ex: +226 XX XX XX XX"
+                        />
+                        @if (validationErrors()['telephone']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['telephone'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Email
+                        </label>
+                        <input 
+                            type="email" 
+                            formControlName="email"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['email']"
+                            placeholder="Ex: centre@example.com"
+                        />
+                        @if (parametresForm.get('email')?.invalid && parametresForm.get('email')?.touched) {
+                            <p class="mt-1 text-sm text-red-600">Email invalide</p>
+                        }
+                        @if (validationErrors()['email']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['email'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Région -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Région
+                        </label>
+                        <select 
+                            formControlName="regionId"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors bg-white"
+                            [class.border-red-500]="validationErrors()['regionId']"
+                        >
+                            <option value="">Sélectionner une région</option>
+                            @for (region of regions(); track region.id) {
+                                <option [value]="region.id">{{ region.nom }}</option>
+                            }
+                        </select>
+                        @if (validationErrors()['regionId']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['regionId'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Longitude -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Longitude
+                        </label>
+                        <input 
+                            type="number" 
+                            step="any"
+                            formControlName="longitude"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['longitude']"
+                            placeholder="Ex: -1.5247"
+                        />
+                        @if (validationErrors()['longitude']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['longitude'] }}</p>
+                        }
+                    </div>
+
+                    <!-- Latitude -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            Latitude
+                        </label>
+                        <input 
+                            type="number" 
+                            step="any"
+                            formControlName="latitude"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                            [class.border-red-500]="validationErrors()['latitude']"
+                            placeholder="Ex: 12.3714"
+                        />
+                        @if (validationErrors()['latitude']) {
+                            <p class="mt-1 text-sm text-red-600">{{ validationErrors()['latitude'] }}</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-slate-200">
+                    <button 
+                        type="button"
+                        (click)="loadParametres()"
+                        class="px-5 py-2.5 border border-slate-300 rounded-lg text-slate-700 font-medium hover:bg-slate-50 transition-colors"
+                        [disabled]="saving()"
+                    >
+                        Annuler
+                    </button>
+                    <button 
+                        type="submit"
+                        class="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        [disabled]="parametresForm.invalid || saving()"
+                    >
+                        @if (saving()) {
+                            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                            <span>Enregistrement...</span>
+                        } @else {
+                            <span>Sauvegarder</span>
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+</div>

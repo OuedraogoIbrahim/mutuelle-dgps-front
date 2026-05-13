@@ -1,0 +1,233 @@
+<div class="space-y-6">
+  <!-- En-tête -->
+  <div class="rounded-3xl border border-green-100 bg-gradient-to-br from-green-50 via-white to-white p-6 shadow-sm">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center">
+      <div class="flex-1">
+        <h1 class="text-2xl font-semibold text-green-700">Gestion des lieux de résidence</h1>
+        <p class="text-sm text-slate-500">Liste complète des lieux de résidence de votre mutuelle sociale</p>
+      </div>
+      <div class="flex items-center gap-2 md:ml-auto">
+        <button type="button" class="btn btn-success flex items-center gap-2" (click)="openAddModal()">
+          <i data-lucide="plus" class="h-4 w-4"></i>
+          Nouveau lieu de résidence
+        </button>
+      </div>
+    </div>
+
+  </div>
+  
+  <!-- Nombre total -->
+  <div class="text-sm text-slate-600 px-2">
+    <span class="font-semibold">{{ totalElements() }}</span> lieu de résidence(s) au total
+  </div>
+
+  <!-- Tableau des lieux de résidence -->
+  <div class="rounded-3xl border border-green-100 bg-white shadow-sm">
+    <!-- Barre de recherche -->
+    <div class="border-b border-green-100/70 p-5">
+      <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
+        <div class="relative">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+          <input type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-3 text-sm focus:border-green-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-100"
+            placeholder="Rechercher un lieu de résidence...">
+        </div>
+      </div>
+    </div>
+
+    <!-- Message de chargement -->
+    <div *ngIf="isLoading()" class="p-8 text-center">
+      <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-green-500 border-t-transparent"></div>
+      <p class="mt-2 text-sm text-slate-500">Chargement des lieux de résidence...</p>
+    </div>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="errorMessage() && !isLoading()" class="p-8 text-center">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+        <i data-lucide="alert-circle" class="h-6 w-6 text-red-600"></i>
+      </div>
+      <p class="text-sm text-red-600">{{ errorMessage() }}</p>
+    </div>
+
+    <!-- Tableau -->
+    <div *ngIf="!isLoading() && !errorMessage()" class="overflow-hidden rounded-b-3xl">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-green-50 text-left text-xs font-semibold uppercase tracking-wide text-green-700">
+            <th class="px-5 py-3">Code</th>
+            <th class="px-5 py-3">Lieu de résidence</th>
+            <th class="px-5 py-3 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let localite of localites()" class="border-b border-slate-100 last:border-0 hover:bg-green-50/60">
+            <td class="px-5 py-4 font-medium text-slate-700">{{ localite.code }}</td>
+            <td class="px-5 py-4 font-medium text-slate-700">{{ localite.nom }}</td>
+            <td class="px-5 py-4">
+              <div class="flex justify-center gap-2">
+                <button 
+                  type="button" 
+                  class="flex h-8 w-8 items-center justify-center rounded-md border border-primary/20 text-primary hover:bg-primary/10 transition-colors" 
+                  (click)="edit(localite)"
+                  title="Modifier">
+                  <i data-lucide="pencil" class="h-4 w-4"></i>
+                </button>
+                <button 
+                  type="button" 
+                  class="flex h-8 w-8 items-center justify-center rounded-md border border-danger/20 text-danger hover:bg-danger/10 transition-colors" 
+                  (click)="remove(localite.id)"
+                  title="Supprimer">
+                  <i data-lucide="trash-2" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="localites().length === 0">
+            <td colspan="3" class="px-5 py-6 text-center text-slate-400">Aucun lieu de résidence trouvée</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="totalPages() > 1" class="border-t border-green-100/70 p-4">
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-slate-600">
+          Page <span class="font-semibold">{{ currentPage() + 1 }}</span> sur <span class="font-semibold">{{ totalPages() }}</span>
+        </p>
+        <div class="flex gap-2">
+          <button 
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="previousPage()"
+            [disabled]="currentPage() === 0">
+            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+            Précédent
+          </button>
+          <button 
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages() - 1">
+            Suivant
+            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Modal de formulaire (création/modification) -->
+<lib-modal [(isOpen)]="showFormModal">
+  <div class="relative">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between border-b border-slate-200 pb-4">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">
+          <i data-lucide="map-pin" class="inline-block h-5 w-5 mr-2 text-green-600"></i>
+          {{ isEditing ? 'Modifier le lieu de résidence' : 'Nouveau lieu de résidence' }}
+        </h2>
+        <p class="mt-1 text-sm text-slate-500">{{ isEditing ? 'Modifiez les informations du lieu de résidence' : 'Ajoutez un nouveau lieu de résidence à votre mutuelle sociale' }}</p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="localiteForm" (ngSubmit)="submit()">
+      <div class="space-y-4">
+        <div>
+          <label class="mb-2 block text-sm font-semibold text-slate-700">
+            Nom du lieu de résidence <span class="text-red-500">*</span>
+          </label>
+          <input 
+            type="text" 
+            formControlName="nom"
+            class="w-full rounded-lg border-2 border-slate-200 px-4 py-3 text-sm transition-all focus:border-green-500 focus:outline-none focus:ring-4 focus:ring-green-100"
+            [class.border-red-500]="isFieldInvalid('nom')"
+            [class.ring-red-100]="isFieldInvalid('nom')"
+            placeholder="Ex: Koudougou Centre">
+          <p *ngIf="isFieldInvalid('nom')" class="mt-2 flex items-center text-xs text-red-600">
+            <i data-lucide="alert-circle" class="mr-1 h-3 w-3"></i>
+            Le nom est obligatoire (maximum 100 caractères)
+          </p>
+        </div>
+
+        <div>
+          <label class="mb-2 block text-sm font-semibold text-slate-700">
+            Code du lieu de résidence <span class="text-red-500">*</span>
+          </label>
+          <input 
+            type="text" 
+            formControlName="code"
+            class="w-full rounded-lg border-2 border-slate-200 px-4 py-3 text-sm transition-all focus:border-green-500 focus:outline-none focus:ring-4 focus:ring-green-100"
+            [class.border-red-500]="isFieldInvalid('code')"
+            [class.ring-red-100]="isFieldInvalid('code')"
+            placeholder="Ex: KDG-CTR">
+          <p *ngIf="isFieldInvalid('code')" class="mt-2 flex items-center text-xs text-red-600">
+            <i data-lucide="alert-circle" class="mr-1 h-3 w-3"></i>
+            Le code est obligatoire (maximum 50 caractères)
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4">
+        <button 
+          type="button" 
+          class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" 
+          (click)="closeFormModal()">
+          <i data-lucide="x" class="h-4 w-4"></i>
+          Annuler
+        </button>
+        <button 
+          type="submit" 
+          class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          [disabled]="localiteForm.invalid">
+          <i data-lucide="check" class="h-4 w-4"></i>
+          {{ isEditing ? 'Mettre à jour' : 'Ajouter' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</lib-modal>
+
+<!-- Modal de confirmation de suppression -->
+<lib-modal [(isOpen)]="showDeleteModal">
+  <div class="text-center">
+    <!-- Icon -->
+    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-red-100 to-red-200">
+      <i data-lucide="trash-2" class="h-8 w-8 text-red-600"></i>
+    </div>
+    
+    <!-- Title -->
+    <h3 class="mb-3 text-xl font-bold text-slate-900">Supprimer la lieu de résidence ?</h3>
+    
+    <!-- Description -->
+    <div class="mb-6 space-y-2 text-sm text-slate-600">
+      <p>Cette action est <strong class="text-slate-900">irréversible</strong> et supprimera définitivement cette lieu de résidence.</p>
+      <div class="rounded-lg bg-amber-50 border border-amber-200 p-3 mt-3">
+        <p class="flex items-start gap-2 text-xs text-amber-800">
+          <i data-lucide="alert-triangle" class="h-4 w-4 flex-shrink-0 mt-0.5"></i>
+          <span><strong>Important :</strong> La suppression échouera si des adhérents ou personnes à charge sont liés à cette lieu de résidence.</span>
+        </p>
+      </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="flex justify-center gap-3">
+      <button 
+        type="button" 
+        class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" 
+        (click)="cancelDelete()">
+        <i data-lucide="x" class="h-4 w-4"></i>
+        Annuler
+      </button>
+      <button 
+        type="button" 
+        class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-200" 
+        (click)="confirmDelete()">
+        <i data-lucide="trash-2" class="h-4 w-4"></i>
+        Supprimer
+      </button>
+    </div>
+  </div>
+</lib-modal>
+

@@ -1,0 +1,193 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Card du Total Perçu -->
+    <div class="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-green-600 mb-1">Total Perçu</p>
+                <p class="text-3xl font-bold text-green-900">{{ formatCurrency(montantTotalPercu()) }}</p>
+                <!-- <p class="text-xs text-green-600 mt-1">Montant total directement payé par les bénéficiaires</p> -->
+            </div>
+            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+                <i data-lucide="trending-up" class="h-8 w-8 text-green-600"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3">
+        <div class="flex items-start gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-red-600 mt-0.5"></i>
+            <div class="flex-1">
+                <div class="text-sm font-medium text-red-600 mb-1">{{ errorMessage() }}</div>
+                @if (errorMessage()?.includes('serveur backend')) {
+                <div class="text-xs text-red-500 mt-2">
+                    <p class="font-medium mb-1">Solutions possibles :</p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Vérifiez que le serveur backend est démarré</li>
+                        <li>Vérifiez la configuration du proxy</li>
+                        <li>Consultez la console pour plus de détails</li>
+                    </ul>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <span class="ml-3 text-slate-600">Chargement des actes médicaux payés...</span>
+    </div>
+    }
+
+    <!-- Filtres -->
+    <div class="box box--stacked p-5">
+        <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <i data-lucide="filter" class="h-4 w-4 text-primary"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-700">Filtres</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Filtre Mutuelle -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Mutuelle</label>
+                <select [(ngModel)]="selectedMutuelleId"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <option value="">Toutes les mutuelles</option>
+                    @for (mutuelle of mutuelles(); track mutuelle.id) {
+                    <option [value]="mutuelle.id">{{ mutuelle.nom }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Filtre Date Début -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Date début</label>
+                <input type="date" [(ngModel)]="dateDebut"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+
+            <!-- Filtre Date Fin -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-2">Date fin</label>
+                <input type="date" [(ngModel)]="dateFin"
+                    class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-end gap-3">
+            <button (click)="resetFilters()"
+                class="text-sm text-slate-600 hover:text-slate-900 flex items-center gap-1 px-3 py-2 rounded-md border border-slate-300 hover:bg-slate-50 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                Réinitialiser
+            </button>
+            <button (click)="applyFilters()"
+                class="text-sm text-white flex items-center gap-1 px-3 py-2 rounded-md bg-primary hover:bg-primary/90 transition-colors">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                Appliquer
+            </button>
+        </div>
+    </div>
+
+    <!-- Tableau des Actes -->
+    @if (!isLoading() && actesMedicaux().length > 0) {
+    <div class="box box--stacked p-5 overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b border-slate-200 bg-slate-50">
+                <tr>
+                    <th class="px-4 py-3 text-left font-semibold text-slate-700">Date</th>
+                    <th class="px-4 py-3 text-left font-semibold text-slate-700">Bénéficiaire</th>
+                    <th class="px-4 py-3 text-left font-semibold text-slate-700">Mutuelle</th>
+                    <th class="px-4 py-3 text-right font-semibold text-slate-700">Montant Total</th>
+                    <th class="px-4 py-3 text-right font-semibold text-slate-700">Part Bénéficiaire</th>
+                    <th class="px-4 py-3 text-center font-semibold text-slate-700">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (acte of actesMedicaux(); track acte.id) {
+                <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                    <td class="px-4 py-3 font-medium text-slate-800">
+                        {{ acte.dateActe | date: 'dd/MM/yyyy' }}
+                    </td>
+                    <td class="px-4 py-3 text-slate-700">
+                        {{ acte.beneficiaire.prenom }} {{ acte.beneficiaire.nom }}
+                    </td>
+                    <td class="px-4 py-3 text-slate-700">
+                        {{ acte.mutuelle.nom }}
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold text-slate-800">
+                        {{ formatCurrency(acte.montantTotal) }}
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold text-green-600">
+                        {{ formatCurrency(acte.partBeneficiaire) }}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <button (click)="openDetailsModal(acte)"
+                            class="inline-flex items-center justify-center px-3 py-1.5 rounded-md text-sm font-medium transition-colors border border-slate-300 text-slate-600 hover:bg-slate-100">
+                            <i data-lucide="eye" class="w-4 h-4 mr-1"></i>
+                            Détails
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+
+    <!-- Pagination -->
+    @if (!isLoading() && totalElements() > 0) {
+    <div class="box box--stacked p-4">
+        <div class="flex items-center justify-between">
+            <div class="text-sm text-slate-600">
+                Affichage {{ currentPage() * pageSize() + 1 }} à {{ Math.min((currentPage() + 1) * pageSize(), totalElements()) }} sur {{ totalElements() }} résultats
+            </div>
+            <div class="flex items-center gap-2">
+                <button (click)="previousPage()"
+                    [disabled]="currentPage() === 0"
+                    class="px-3 py-2 rounded-md border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+
+                @for (page of [0, 1, 2, 3, 4]; track page) {
+                    @if (page < totalPages()) {
+                    <button (click)="goToPage(page)"
+                        [class.bg-primary]="currentPage() === page"
+                        [class.text-white]="currentPage() === page"
+                        [class.border-primary]="currentPage() === page"
+                        [class.text-slate-600]="currentPage() !== page"
+                        [class.hover:bg-slate-100]="currentPage() !== page"
+                        class="px-3 py-2 rounded-md border border-slate-300 text-sm font-medium transition-colors">
+                        {{ page + 1 }}
+                    </button>
+                    }
+                }
+
+                <button (click)="nextPage()"
+                    [disabled]="currentPage() >= totalPages() - 1"
+                    class="px-3 py-2 rounded-md border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- No Data -->
+    @if (!isLoading() && actesMedicaux().length === 0 && !errorMessage()) {
+    <div class="box box--stacked p-12 text-center">
+        <div class="flex justify-center mb-4">
+            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+                <i data-lucide="inbox" class="h-8 w-8 text-slate-400"></i>
+            </div>
+        </div>
+        <h3 class="text-lg font-semibold text-slate-700 mb-2">Aucun acte médical payé</h3>
+        <p class="text-sm text-slate-500">Aucun acte médical payé intégralement par les bénéficiaires n'a été trouvé.</p>
+    </div>
+    }
+</div>

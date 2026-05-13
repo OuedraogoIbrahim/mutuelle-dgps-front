@@ -1,0 +1,264 @@
+<!-- En-tête -->
+<div class="intro-y flex items-center mt-8 px-5 sm:px-10">
+  <h2 class="text-lg font-medium mr-auto text-white group-[.background--hidden]:text-slate-600">
+    Annuaire des Centres de Santé
+  </h2>
+</div>
+
+<!-- Statistiques -->
+<div class="grid grid-cols-12 gap-6 mt-5 px-5 sm:px-10">
+  <div class="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
+    <div class="box p-5">
+      <div class="flex items-center">
+        <div class="w-2/4 flex-none">
+          <div class="text-lg font-medium truncate">Total</div>
+          <div class="text-slate-500 mt-1">Centres actifs</div>
+        </div>
+        <div class="flex-none ml-auto relative">
+          <div class="text-2xl font-medium leading-8">{{ totalCentres }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
+    <div class="box p-5">
+      <div class="flex items-center">
+        <div class="w-2/4 flex-none">
+          <div class="text-lg font-medium truncate text-green-600">Primaires</div>
+          <div class="text-slate-500 mt-1">CSPS, Dispensaires</div>
+        </div>
+        <div class="flex-none ml-auto relative">
+          <div class="text-2xl font-medium leading-8 text-green-600">{{ centresPrimaires }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
+    <div class="box p-5">
+      <div class="flex items-center">
+        <div class="w-2/4 flex-none">
+          <div class="text-lg font-medium truncate text-blue-600">Secondaires</div>
+          <div class="text-slate-500 mt-1">CMA, Hôpitaux</div>
+        </div>
+        <div class="flex-none ml-auto relative">
+          <div class="text-2xl font-medium leading-8 text-blue-600">{{ centresSecondaires }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-span-12 sm:col-span-6 xl:col-span-3 intro-y">
+    <div class="box p-5">
+      <div class="flex items-center">
+        <div class="w-2/4 flex-none">
+          <div class="text-lg font-medium truncate text-purple-600">Tertiaires</div>
+          <div class="text-slate-500 mt-1">CHU, CHR</div>
+        </div>
+        <div class="flex-none ml-auto relative">
+          <div class="text-2xl font-medium leading-8 text-purple-600">{{ centresTertiaires }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtres -->
+<div class="box p-5 mt-5 mx-5 sm:mx-10">
+  <div class="flex flex-col sm:flex-row items-center">
+    <h2 class="text-lg font-medium mr-auto">Rechercher un centre de santé</h2>
+  </div>
+  <div class="mt-4 grid grid-cols-12 gap-4">
+    <!-- Recherche -->
+    <div class="col-span-12 lg:col-span-6">
+      <label class="form-label">Rechercher</label>
+      <div class="relative">
+        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+        <input
+          type="text"
+          class="form-control pl-10"
+          placeholder="Nom, téléphone ou email..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+    </div>
+
+    <!-- Type -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+      <label class="form-label">Type de centre</label>
+      <select class="form-select" [(ngModel)]="selectedType" (ngModelChange)="applyFilters()">
+        <option value="">Tous les types</option>
+        @for (type of typesCentre; track type.id) {
+          <option [value]="type.id">{{ type.libelle }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Niveau pyramide -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+      <label class="form-label">Niveau</label>
+      <select class="form-select" [(ngModel)]="selectedNiveauPyramide" (ngModelChange)="applyFilters()">
+        <option value="">Tous les niveaux</option>
+        <option value="PRIMAIRE">Primaire</option>
+        <option value="SECONDAIRE">Secondaire</option>
+        <option value="TERTIAIRE">Tertiaire</option>
+      </select>
+    </div>
+
+    <!-- Région -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+      <label class="form-label">Région</label>
+      <select class="form-select" [(ngModel)]="selectedRegion" (ngModelChange)="applyFilters()">
+        <option value="">Toutes les régions</option>
+        @for (region of regions; track region) {
+          <option [value]="region">{{ region }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Province -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+      <label class="form-label">Province</label>
+      <select class="form-select" [(ngModel)]="selectedProvince" (ngModelChange)="applyFilters()">
+        <option value="">Toutes les provinces</option>
+        @for (province of provinces; track province) {
+          <option [value]="province">{{ province }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Commune -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+      <label class="form-label">Commune</label>
+      <select class="form-select" [(ngModel)]="selectedCommune" (ngModelChange)="applyFilters()">
+        <option value="">Toutes les communes</option>
+        @for (commune of communes; track commune) {
+          <option [value]="commune">{{ commune }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Bouton Reset -->
+    <div class="col-span-12 flex items-end">
+      <button type="button" class="btn btn-outline-secondary w-full sm:w-auto" (click)="resetFilters()">
+        <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+        Réinitialiser les filtres
+      </button>
+    </div>
+  </div>
+
+  <!-- Toggle Active Only -->
+  <div class="mt-4 flex items-center">
+    <input
+      type="checkbox"
+      class="form-check-input"
+      id="activeOnly"
+      [(ngModel)]="showActiveOnly"
+      (ngModelChange)="applyFilters()"
+    />
+    <label class="form-check-label ml-2" for="activeOnly">Afficher uniquement les centres actifs</label>
+  </div>
+</div>
+
+<!-- Liste des résultats -->
+<div class="grid grid-cols-12 gap-6 mt-5 px-5 sm:px-10">
+  @if (filteredCentres.length === 0) {
+    <div class="col-span-12">
+      <div class="box p-10 text-center">
+        <i data-lucide="inbox" class="w-16 h-16 text-slate-500 mx-auto mb-4"></i>
+        <div class="text-slate-500 text-lg">Aucun centre de santé trouvé</div>
+        <div class="text-slate-400 mt-1">Essayez de modifier vos critères de recherche</div>
+      </div>
+    </div>
+  }
+  
+  @for (centre of filteredCentres; track centre.id) {
+    <div class="col-span-12 md:col-span-6 lg:col-span-4">
+      <div class="box p-5 h-full">
+        <div class="flex flex-col h-full">
+          <!-- En-tête -->
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex-1">
+              <h3 class="text-lg font-medium">{{ centre.nom }}</h3>
+              <div class="mt-2 space-x-2">
+                @if (getTypeCentre(centre)) {
+                  <span
+                    class="px-2 py-1 text-xs rounded-full"
+                    [ngClass]="getNiveauColor(getTypeCentre(centre)!.niveau)"
+                  >
+                    {{ getNiveauLabel(getTypeCentre(centre)!.niveau) }}
+                  </span>
+                }
+                @if (centre.statut !== 'ACTIF') {
+                  <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800">
+                    Inactif
+                  </span>
+                }
+              </div>
+            </div>
+            <div
+              class="w-12 h-12 rounded-full flex items-center justify-center bg-primary/10 text-primary flex-shrink-0"
+            >
+              <i data-lucide="hospital" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <!-- Type de centre -->
+          @if (getTypeCentre(centre)) {
+            <div class="mb-3">
+              <div class="text-sm text-slate-500">Type de structure</div>
+              <div class="text-base font-medium">{{ getTypeCentre(centre)!.libelle }}</div>
+            </div>
+          }
+
+          <!-- Localisation -->
+          <div class="space-y-2 flex-1">
+            @if (centre.region) {
+              <div class="flex items-start text-slate-600">
+                <i data-lucide="map-pin" class="w-4 h-4 mr-2 mt-0.5 text-slate-400 flex-shrink-0"></i>
+                <div class="text-sm">
+                  <div>{{ centre.region }}</div>
+                  @if (centre.province) {
+                    <div class="text-slate-500">{{ centre.province }}</div>
+                  }
+                  @if (centre.commune) {
+                    <div class="text-slate-500">{{ centre.commune }}</div>
+                  }
+                </div>
+              </div>
+            }
+            @if (centre.adresse) {
+              <div class="flex items-start text-slate-600">
+                <i data-lucide="map" class="w-4 h-4 mr-2 mt-0.5 text-slate-400 flex-shrink-0"></i>
+                <span class="text-sm">{{ centre.adresse }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Contact -->
+          <div class="mt-4 pt-4 border-t border-slate-200/60">
+            <div class="space-y-2">
+              @if (centre.telephone) {
+                <a
+                  href="tel:{{ centre.telephone }}"
+                  class="flex items-center text-sm text-primary hover:underline"
+                >
+                  <i data-lucide="phone" class="w-4 h-4 mr-2"></i>
+                  {{ centre.telephone }}
+                </a>
+              }
+              @if (centre.email) {
+                <a
+                  href="mailto:{{ centre.email }}"
+                  class="flex items-center text-sm text-primary hover:underline"
+                >
+                  <i data-lucide="mail" class="w-4 h-4 mr-2"></i>
+                  {{ centre.email }}
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

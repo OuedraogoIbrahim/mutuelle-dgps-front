@@ -1,0 +1,472 @@
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Comptabilité</h1>
+            <p class="text-sm text-slate-500 mt-1">Gérez vos opérations comptables et consultez vos rapports financiers</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <!-- Bouton Export -->
+            <div class="relative">
+                <button (click)="toggleExportMenu()"
+                    [disabled]="isExporting()"
+                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 rounded-lg transition-colors">
+                    <i data-lucide="download" class="h-4 w-4"></i>
+                    Exporter
+                </button>
+
+                <!-- Menu déroulant Export -->
+                @if (showExportMenu()) {
+                <div class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-slate-200 z-40">
+                    <!-- Option 1: Tout exporter -->
+                    <button (click)="exportAll()"
+                        [disabled]="isExporting()"
+                        class="w-full text-left px-4 py-3 hover:bg-slate-50 border-b border-slate-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <div class="flex items-start gap-3">
+                            <div class="flex h-8 w-8 items-center justify-center rounded bg-blue-100 flex-shrink-0 mt-0.5">
+                                <i data-lucide="download-cloud" class="h-4 w-4 text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">Tout exporter</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Toutes les opérations</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Option 2: Exporter Recettes -->
+                    <button (click)="exportRecettes()"
+                        [disabled]="isExporting()"
+                        class="w-full text-left px-4 py-3 hover:bg-slate-50 border-b border-slate-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <div class="flex items-start gap-3">
+                            <div class="flex h-8 w-8 items-center justify-center rounded bg-emerald-100 flex-shrink-0 mt-0.5">
+                                <i data-lucide="trending-up" class="h-4 w-4 text-emerald-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">Exporter Recettes</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Uniquement les recettes</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Option 3: Exporter Dépenses -->
+                    <button (click)="exportDepenses()"
+                        [disabled]="isExporting()"
+                        class="w-full text-left px-4 py-3 hover:bg-slate-50 border-b border-slate-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <div class="flex items-start gap-3">
+                            <div class="flex h-8 w-8 items-center justify-center rounded bg-red-100 flex-shrink-0 mt-0.5">
+                                <i data-lucide="trending-down" class="h-4 w-4 text-red-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">Exporter Dépenses</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Uniquement les dépenses</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Séparateur -->
+                    @if (filterDateDebut() || filterDateFin() || filterSens() || filterLibelle()) {
+                    <div class="border-t border-slate-200"></div>
+
+                    <!-- Option 4: Exporter les filtres appliqués -->
+                    <button (click)="exportFiltered()"
+                        [disabled]="isExporting()"
+                        class="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <div class="flex items-start gap-3">
+                            <div class="flex h-8 w-8 items-center justify-center rounded bg-amber-100 flex-shrink-0 mt-0.5">
+                                <i data-lucide="filter" class="h-4 w-4 text-amber-600"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">Exporter les filtres appliqués</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Selon les critères sélectionnés</p>
+                            </div>
+                        </div>
+                    </button>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Bouton Nouvelle opération -->
+            <a [routerLink]="['/comptabilite/nouveau']"
+                class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                Nouvelle opération
+            </a>
+        </div>
+    </div>
+
+    <!-- Message d'erreur global -->
+    @if (errorMessage()) {
+    <div class="mb-5 p-4 bg-danger/10 border border-danger/30 rounded-lg flex items-start gap-3">
+        <i data-lucide="alert-circle" class="h-5 w-5 text-danger mt-0.5"></i>
+        <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+    </div>
+    }
+
+    <!-- Statistiques -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+        <!-- Total Recettes -->
+        <div class="box p-5 bg-emerald-50 border border-emerald-200">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-emerald-600 uppercase">Recettes</p>
+                    <p class="text-2xl font-bold text-emerald-700 mt-2">{{ getFormattedAmount(totalRecettes()) }} FCFA</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-200/50">
+                    <i data-lucide="trending-up" class="h-5 w-5 text-emerald-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Dépenses -->
+        <div class="box p-5 bg-red-50 border border-red-200">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-red-600 uppercase">Dépenses</p>
+                    <p class="text-2xl font-bold text-red-700 mt-2">{{ getFormattedAmount(totalDepenses()) }} FCFA</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-red-200/50">
+                    <i data-lucide="trending-down" class="h-5 w-5 text-red-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solde -->
+        <!-- <div class="box p-5 bg-blue-50 border border-blue-200">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-blue-600 uppercase">Solde</p>
+                    <p class="text-2xl font-bold text-blue-700 mt-2">{{ getFormattedAmount(solde()) }} FCFA</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-200/50">
+                    <i data-lucide="wallet" class="h-5 w-5 text-blue-600"></i>
+                </div>
+            </div>
+        </div> -->
+
+        <!-- Nombre Recettes -->
+        <div class="box p-5 bg-emerald-100 border border-emerald-300">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-emerald-700 uppercase">Opérations Recettes</p>
+                    <p class="text-2xl font-bold text-emerald-800 mt-2">{{ operationsRecette() }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-300/50">
+                    <i data-lucide="arrow-up-circle" class="h-5 w-5 text-emerald-700"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nombre Dépenses -->
+        <div class="box p-5 bg-red-100 border border-red-300">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-red-700 uppercase">Opérations Dépenses</p>
+                    <p class="text-2xl font-bold text-red-800 mt-2">{{ operationsDepense() }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-red-300/50">
+                    <i data-lucide="arrow-down-circle" class="h-5 w-5 text-red-700"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Filtres -->
+    <div class="box box--stacked p-5 mb-6">
+        <h3 class="text-base font-semibold text-slate-700 mb-4">Filtres</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <!-- Date de début -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Date début</label>
+                <input type="date"
+                    [value]="filterDateDebut()"
+                    (input)="filterDateDebut.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+
+            <!-- Date de fin -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Date fin</label>
+                <input type="date"
+                    [value]="filterDateFin()"
+                    (input)="filterDateFin.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+
+            <!-- Sens (Recette/Dépense) -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Type</label>
+                <select
+                    [value]="filterSens()"
+                    (change)="filterSens.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <option value="">Tous</option>
+                    <option value="RECETTE">Recettes</option>
+                    <option value="DEPENSE">Dépenses</option>
+                </select>
+            </div>
+
+            <!-- Libellé -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Libellé</label>
+                <input type="text"
+                    placeholder="Rechercher..."
+                    [value]="filterLibelle()"
+                    (input)="filterLibelle.set($any($event.target).value)"
+                    class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-end gap-2">
+                <button (click)="applyFilters()"
+                    class="flex-1 px-3 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary/90 transition-colors">
+                    <i data-lucide="search" class="inline h-4 w-4 mr-1"></i>
+                    Filtrer
+                </button>
+                <button (click)="clearFilters()"
+                    class="px-3 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-md hover:bg-slate-200 transition-colors">
+                    <i data-lucide="x" class="inline h-4 w-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions supplémentaires -->
+    <!-- <div class="flex gap-2 mb-6">
+        <button (click)="exportToExcel()"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            Exporter en Excel
+        </button>
+    </div> -->
+
+    <!-- Tableau des opérations -->
+    <div class="box box--stacked">
+        @if (isLoading()) {
+        <div class="flex items-center justify-center py-12">
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin"></div>
+                <p class="text-sm text-slate-500">Chargement...</p>
+            </div>
+        </div>
+        } @else if (operations().length === 0) {
+        <div class="flex flex-col items-center justify-center py-12">
+            <i data-lucide="inbox" class="h-12 w-12 text-slate-300 mb-3"></i>
+            <p class="text-sm font-medium text-slate-600">Aucune opération trouvée</p>
+            <p class="text-xs text-slate-500 mt-1">Commencez par créer une nouvelle opération</p>
+        </div>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-slate-200/60 bg-slate-50">
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Date</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Libellé</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Nature d'opération</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-700">Type</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold text-slate-700">Montant</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-700">Code</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-700">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (operation of operations(); track operation.id) {
+                    <tr class="border-b border-slate-200/60 hover:bg-slate-50/50 transition-colors">
+                        <td class="px-4 py-3.5 text-sm text-slate-900">
+                            {{ getFormattedDate(operation.dateOperation) }}
+                        </td>
+                        <td class="px-4 py-3.5 text-sm text-slate-900">
+                            <div class="font-medium">{{ operation.libelle }}</div>
+                            @if (operation.referenceExterne) {
+                            <div class="text-xs text-slate-500">Réf: {{ operation.referenceExterne }}</div>
+                            }
+                        </td>
+                        <td class="px-4 py-3.5 text-sm text-slate-600">
+                            {{ operation.nature.intitule || '—' }}
+                        </td>
+                        <td class="px-4 py-3.5 text-sm">
+                            <span [ngClass]="operation.sens === 'RECETTE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'"
+                                class="px-2.5 py-0.5 rounded-full text-xs font-medium inline-block">
+                                {{ operation.sens === 'RECETTE' ? '↑ Recette' : '↓ Dépense' }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5 text-sm text-slate-900 text-right font-medium">
+                            {{ getFormattedAmount(operation.montant) }} FCFA
+                        </td>
+                        <td class="px-4 py-3.5 text-sm text-slate-600 text-center">
+                            <code class="text-xs bg-slate-100 px-2 py-1 rounded">{{ operation.codeComptable }}</code>
+                        </td>
+                        <td class="px-4 py-3.5 text-center">
+                            <button (click)="openDetailsModal(operation)"
+                                class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 transition-colors">
+                                <i data-lucide="eye" class="h-4 w-4 text-slate-600"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between px-4 py-4 border-t border-slate-200/60 bg-slate-50">
+            <div class="text-sm text-slate-600">
+                Page <span class="font-semibold">{{ currentPage() + 1 }}</span> sur <span class="font-semibold">{{ totalPages() }}</span>
+                • Total: <span class="font-semibold">{{ totalElements() }}</span> opération(s)
+            </div>
+            <div class="flex gap-2">
+                <button (click)="previousPage()" [disabled]="currentPage() === 0"
+                    class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    ← Précédent
+                </button>
+                <button (click)="nextPage()" [disabled]="currentPage() >= totalPages() - 1"
+                    class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    Suivant →
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- Modal: Détails de l'opération -->
+    @if (showDetailsModal() && selectedOperation()) {
+    <ui-modal (onClose)="closeDetailsModal()" class="fixed inset-0 z-50 flex items-center justify-center pt-12">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+            <!-- Header coloré selon le type -->
+            <div [ngClass]="selectedOperation()!.sens === 'RECETTE' 
+                ? 'bg-gradient-to-r from-emerald-50 to-emerald-100 border-b border-emerald-200' 
+                : 'bg-gradient-to-r from-red-50 to-red-100 border-b border-red-200'"
+                class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    @if (selectedOperation()!.sens === 'RECETTE') {
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-200/50">
+                            <i data-lucide="trending-up" class="h-6 w-6 text-emerald-700"></i>
+                        </div>
+                    } @else {
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-red-200/50">
+                            <i data-lucide="trending-down" class="h-6 w-6 text-red-700"></i>
+                        </div>
+                    }
+                    <div>
+                        <p class="text-xs font-semibold" [ngClass]="selectedOperation()!.sens === 'RECETTE' ? 'text-emerald-700' : 'text-red-700'">
+                            {{ selectedOperation()!.sens === 'RECETTE' ? 'RECETTE' : 'DÉPENSE' }}
+                        </p>
+                        <h3 class="text-lg font-bold text-slate-900">{{ selectedOperation()!.libelle }}</h3>
+                    </div>
+                </div>
+                <button (click)="closeDetailsModal()"
+                    class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-white/50 transition-colors text-slate-600">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            <!-- Contenu -->
+            <div class="p-6 space-y-6">
+                <!-- Section: Montant principal -->
+                <div class="flex items-baseline gap-2 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-600 uppercase">Montant</span>
+                    <p class="text-3xl font-bold text-slate-900">
+                        {{ getFormattedAmount(selectedOperation()!.montant) }}
+                    </p>
+                    <span class="text-sm font-medium text-slate-600">FCFA</span>
+                </div>
+
+                <!-- Section: Informations générales -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Date -->
+                    <div class="flex gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 flex-shrink-0 mt-0.5">
+                            <i data-lucide="calendar" class="h-5 w-5 text-blue-600"></i>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase">Date</label>
+                            <p class="text-sm text-slate-900 mt-1">{{ getFormattedDate(selectedOperation()!.dateOperation) }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Type Badge -->
+                    <div class="flex gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 flex-shrink-0 mt-0.5">
+                            <i data-lucide="tag" class="h-5 w-5 text-amber-600"></i>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase">Type</label>
+                            <p class="text-sm text-slate-900 mt-1">
+                                <span [ngClass]="selectedOperation()!.sens === 'RECETTE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'"
+                                    class="px-2 py-0.5 rounded-full text-xs font-semibold inline-block">
+                                    {{ selectedOperation()!.sens === 'RECETTE' ? 'Recette' : 'Dépense' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Détails comptables -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-700 uppercase mb-3 flex items-center gap-2">
+                        <i data-lucide="book" class="h-4 w-4 text-slate-500"></i>
+                        Détails comptables
+                    </h4>
+                    <div class="space-y-3 pl-6">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Nature</label>
+                            <p class="text-sm text-slate-900 mt-1 font-medium">{{ selectedOperation()!.nature.intitule }}</p>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Code Comptable</label>
+                            <p class="text-sm text-slate-900 mt-1 font-mono bg-slate-50 px-2 py-1 rounded inline-block">{{ selectedOperation()!.codeComptable }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Références -->
+                @if (selectedOperation()!.referenceExterne || selectedOperation()!.description) {
+                <div class="border-t border-slate-200 pt-4">
+                    <h4 class="text-xs font-bold text-slate-700 uppercase mb-3 flex items-center gap-2">
+                        <i data-lucide="info" class="h-4 w-4 text-slate-500"></i>
+                        Informations supplémentaires
+                    </h4>
+                    <div class="space-y-3 pl-6">
+                        @if (selectedOperation()!.referenceExterne) {
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Référence Externe</label>
+                            <p class="text-sm text-slate-900 mt-1">{{ selectedOperation()!.referenceExterne }}</p>
+                        </div>
+                        }
+                        @if (selectedOperation()!.description) {
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Description</label>
+                            <p class="text-sm text-slate-700 mt-1 leading-relaxed">{{ selectedOperation()!.description }}</p>
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- Section: Historique -->
+                <div class="border-t border-slate-200 pt-4">
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <i data-lucide="clock" class="h-4 w-4"></i>
+                        <span>Créé le {{ getFormattedDate(selectedOperation()!.createdAt) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer avec boutons -->
+            <div class="border-t border-slate-200 bg-slate-50 px-6 py-4 flex gap-3">
+                <button (click)="closeDetailsModal()"
+                    class="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white rounded-lg hover:bg-slate-100 border border-slate-300 transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                    Retour
+                </button>
+                <button (click)="closeDetailsModal()"
+                    class="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="h-4 w-4"></i>
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </ui-modal>
+    }
+</div>

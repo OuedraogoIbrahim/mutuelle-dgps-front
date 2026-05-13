@@ -1,0 +1,181 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-primary to-primary/80 rounded-2xl shadow-xl px-8 py-6 text-white mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">
+                    {{ isEditMode() ? 'Modifier un service standard' : 'Nouveau service standard' }}
+                </h1>
+                <p class="text-white/80">
+                    {{ isEditMode() ? 'Modifiez les informations du service' : 'Créez un nouveau service disponible pour toutes les mutuelles sociales' }}
+                </p>
+            </div>
+            <button (click)="cancel()" 
+                class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors flex items-center gap-2">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                Annuler
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+    <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-red-500"></i>
+            <p class="text-red-800 font-semibold">{{ error() }}</p>
+        </div>
+    </div>
+    }
+
+    <!-- Form -->
+    @if (!loading()) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="max-w-3xl mx-auto space-y-6">
+            <!-- Code & Libellé -->
+            <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-primary"></i>
+                    Informations principales
+                </h2>
+
+                <div class="grid grid-cols-1 gap-6">
+                    <!-- Code (affiché uniquement en mode édition) -->
+                    @if (isEditMode()) {
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-900 mb-2">
+                            Code du service
+                        </label>
+                        <div class="px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-mono">
+                            {{ serviceCode() }}
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500">Code généré automatiquement (non modifiable)</p>
+                    </div>
+                    }
+                    
+                    <!-- Libellé -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-900 mb-2">
+                            Libellé du service <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            formControlName="libelle"
+                            [class.border-red-500]="isFieldInvalid('libelle')"
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow"
+                            placeholder="Ex: Consultation spécialisée">
+                        @if (isFieldInvalid('libelle')) {
+                        <p class="mt-1 text-sm text-red-600">{{ getFieldError('libelle') }}</p>
+                        }
+                        <p class="mt-1 text-xs text-slate-500">Nom complet et descriptif du service</p>
+                    </div>
+
+                    <!-- Statut -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-900 mb-2">
+                            Statut <span class="text-red-500">*</span>
+                        </label>
+                        <select 
+                            formControlName="statut"
+                            [class.border-red-500]="isFieldInvalid('statut')"
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow">
+                            @for (option of statutOptions; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                            }
+                        </select>
+                        @if (isFieldInvalid('statut')) {
+                        <p class="mt-1 text-sm text-red-600">{{ getFieldError('statut') }}</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mt-6">
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">
+                        Description
+                    </label>
+                    <textarea 
+                        formControlName="description"
+                        rows="4"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow resize-none"
+                        placeholder="Décrivez le service..."></textarea>
+                    <p class="mt-1 text-xs text-slate-500">Description détaillée du service (optionnel)</p>
+                </div>
+            </div>
+
+            <!-- Type de service - Commenté temporairement -->
+            <!-- <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="layers" class="w-5 h-5 text-primary"></i>
+                    Catégorisation
+                </h2>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-900 mb-2">
+                        Type de service <span class="text-red-500">*</span>
+                    </label>
+                    @if (loadingTypes()) {
+                    <div class="flex items-center gap-2 text-slate-600 py-3">
+                        <div class="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></div>
+                        <span class="text-sm">Chargement des types...</span>
+                    </div>
+                    } @else {
+                    <select 
+                        formControlName="typeServiceId"
+                        [class.border-red-500]="isFieldInvalid('typeServiceId')"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow">
+                        <option value="">-- Sélectionnez un type --</option>
+                        @for (type of typesServices(); track type.id) {
+                        <option [value]="type.id">{{ type.code }}</option>
+                        }
+                    </select>
+                    @if (isFieldInvalid('typeServiceId')) {
+                    <p class="mt-1 text-sm text-red-600">{{ getFieldError('typeServiceId') }}</p>
+                    }
+                    }
+                    <p class="mt-1 text-xs text-slate-500">Catégorie à laquelle appartient ce service</p>
+                </div>
+            </div> -->
+
+            <!-- Info Note -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex gap-3">
+                    <i data-lucide="info" class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5"></i>
+                    <div class="text-sm text-blue-800">
+                        <p class="font-semibold mb-1">Service standard</p>
+                        <p>Ce service sera disponible pour toutes les mutuelles sociales de la plateforme. Il ne peut être modifié que par un administrateur.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 pt-4">
+                <button 
+                    type="button"
+                    (click)="cancel()"
+                    [disabled]="saving()"
+                    class="px-6 py-3 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50">
+                    Annuler
+                </button>
+                <button 
+                    type="submit"
+                    [disabled]="saving() || form.invalid"
+                    class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2">
+                    @if (saving()) {
+                    <div class="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                    }
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span>{{ saving() ? 'Enregistrement...' : (isEditMode() ? 'Enregistrer' : 'Créer') }}</span>
+                </button>
+            </div>
+        </div>
+    </form>
+    }
+</div>

@@ -1,0 +1,165 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex items-center gap-2 text-sm text-slate-500 mb-2">
+            <a [routerLink]="['/conventions']" class="hover:text-slate-700">Conventions</a>
+            <span>/</span>
+            <span class="text-slate-900">{{ isEditMode ? 'Modifier' : 'Ajouter' }}</span>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {{ isEditMode ? 'Modifier la Convention' : 'Nouvelle Convention' }}
+        </h1>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-lg shadow p-6">
+        @if (loading && isEditMode) {
+        <div class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900">
+            </div>
+            <p class="mt-2 text-slate-500">Chargement...</p>
+        </div>
+        } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Numéro -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Numéro de Convention <span class="text-red-500">*</span>
+                </label>
+                <input type="text" [(ngModel)]="formData.numero"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                    placeholder="Ex: CONV-2024-001" />
+            </div>
+
+            <!-- Mutuelle -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Mutuelle <span class="text-red-500">*</span>
+                </label>
+                <select [(ngModel)]="formData.mutuelleId"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+                    <option value="">Sélectionner une mutuelle</option>
+                    @for (mutuelle of mutuelles; track mutuelle.id) {
+                    <option [value]="mutuelle.id">{{ mutuelle.nom }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Centre de Santé -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Centre de Santé <span class="text-red-500">*</span>
+                </label>
+                <select [(ngModel)]="formData.centreSanteId"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+                    <option value="">Sélectionner un centre de santé</option>
+                    @for (centre of centresSante; track centre.id) {
+                    <option [value]="centre.id">{{ centre.nom }} - {{ centre.commune?.nom }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Date Début -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Date de Début <span class="text-red-500">*</span>
+                </label>
+                <input type="date" [(ngModel)]="formData.dateDebut"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none" />
+            </div>
+
+            <!-- Taux de Couverture -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Taux de Couverture (%) <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                    <input type="number" [(ngModel)]="formData.tauxCouverture"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                        placeholder="Ex: 80" min="0" max="100" />
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                        <span class="text-slate-500">%</span>
+                    </div>
+                </div>
+                <input type="range" [(ngModel)]="formData.tauxCouverture" min="0" max="100" step="5"
+                    class="w-full mt-2">
+                <div class="flex justify-between text-xs text-slate-500 mt-1">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+
+            <!-- Plafond Annuel -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Plafond Annuel (FCFA)
+                </label>
+                <input type="number" [(ngModel)]="formData.plafondAnnuel"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                    placeholder="Ex: 500000" min="0" />
+                <p class="mt-1 text-xs text-slate-500">Laisser vide pour aucun plafond</p>
+            </div>
+
+            <!-- Délai Contractuel -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Délai Contractuel de Paiement
+                </label>
+                <input type="number" [(ngModel)]="formData.delaiContractuel" min="0"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                    placeholder="Ex: 30" />
+                <p class="mt-1 text-xs text-slate-500">Délai en jours (optionnel)</p>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Description / Conditions particulières
+                </label>
+                <textarea [(ngModel)]="formData.description" rows="4"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                    placeholder="Détails de la convention, conditions spéciales, modalités de paiement..."></textarea>
+            </div>
+
+            <!-- Active -->
+            <div class="flex items-center">
+                <input type="checkbox" id="active" [(ngModel)]="formData.active"
+                    class="h-4 w-4 text-slate-900 border-slate-300 rounded focus:ring-slate-900">
+                <label for="active" class="ml-2 text-sm font-medium text-slate-700">Active</label>
+            </div>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div class="flex items-start gap-2">
+                <svg class="h-5 w-5 text-blue-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clip-rule="evenodd" />
+                </svg>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-blue-900 mb-1">Informations</p>
+                    <ul class="text-xs text-blue-800 space-y-1">
+                        <li>• Le taux de couverture représente le pourcentage pris en charge par la mutuelle</li>
+                        <li>• Le plafond annuel limite le montant remboursable par adhérent et par an</li>
+                        <li>• La période de validité doit être d'au moins 1 an</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-8 flex justify-end gap-3 pt-6 border-t border-slate-200">
+            <button (click)="cancel()" type="button"
+                class="px-6 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                Annuler
+            </button>
+            <button (click)="save()" type="button" [disabled]="loading"
+                class="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                {{ loading ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+        </div>
+        }
+    </div>
+</div>

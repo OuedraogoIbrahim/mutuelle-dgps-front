@@ -1,0 +1,782 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 py-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-900">Actualités</h1>
+          <p class="text-slate-600 mt-1">Gérez et soumettez les actualités de votre {{ currentUser()?.role?.nom.toLowerCase() }}</p>
+        </div>
+        <div class="flex items-center gap-3 w-fit">
+          <a
+            routerLink="/dashboard"
+            class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors font-medium flex items-center gap-2"
+          >
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            Retour
+          </a>
+          <button
+            (click)="openCreateModal()"
+            class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium flex items-center gap-2"
+          >
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            Nouvelle actualité
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    @if (error()) {
+      <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 mb-6 flex items-center gap-3">
+        <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
+        <div>
+          <p class="font-medium">Erreur</p>
+          <p class="text-sm">{{ error() }}</p>
+        </div>
+      </div>
+    }
+
+    @if (successMessage()) {
+      <div class="bg-green-50 border border-green-200 text-green-800 rounded-lg p-4 mb-6 flex items-center gap-3">
+        <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0"></i>
+        <p>{{ successMessage() }}</p>
+      </div>
+    }
+
+    <div class="grid grid-cols-1 gap-y-6">
+  @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <span class="ml-3 text-slate-600">Chargement des actualités...</span>
+    </div>
+  }
+
+  <!-- Liste des actualités -->
+  @if (!loading() && actualites().length > 0) {
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="min-w-full divide-y divide-slate-200">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Titre</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Statut</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date de création</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Valide jusqu'à</th>
+            <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-slate-200">
+          @for (actualite of actualites(); track actualite.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-6 py-4">
+                <div class="text-sm font-medium text-slate-900">{{ actualite.titre }}</div>
+                <div class="text-xs text-slate-500 mt-1">{{ actualite.description | slice: 0: 100 }}...</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span [class]="'px-2.5 py-0.5 inline-flex items-center gap-1.5 text-xs font-medium rounded-lg ' + getStatusBadgeClass(actualite.statut)">
+                  <i [attr.data-lucide]="actualite.statut === 'PUBLIE' ? 'check-circle' : 'clock'" class="w-3 h-3"></i>
+                  {{ getStatusText(actualite.statut) }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                {{ formatDate(actualite.createdAt) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                @if (actualite.dateValidite) {
+                  {{ formatDate(actualite.dateValidite) }}
+                } @else {
+                  <span class="text-slate-400 italic">Non défini</span>
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="flex items-center justify-end gap-2">
+                  <button
+                    (click)="openViewModal(actualite)"
+                    class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800"
+                    title="Voir détails"
+                  >
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                  @if (actualite.statut === 'BROUILLON' || actualite.statut === 'SOUMIS') {
+                    <button
+                      (click)="openDetailModal(actualite)"
+                      class="inline-flex items-center gap-1 text-primary hover:text-primary-dark"
+                      title="Modifier"
+                    >
+                      <i data-lucide="edit" class="w-4 h-4"></i>
+                    </button>
+                  }
+                  @if (actualite.statut === 'BROUILLON') {
+                    <button
+                      (click)="publishActualite(actualite)"
+                      class="inline-flex items-center gap-1 text-green-600 hover:text-green-800"
+                      title="Soumettre"
+                    >
+                      <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                  }
+                  @if (actualite.statut !== 'ARCHIVE') {
+                    <button
+                      (click)="archiveActualite(actualite)"
+                      class="inline-flex items-center gap-1 text-orange-600 hover:text-orange-800"
+                      title="Archiver"
+                    >
+                      <i data-lucide="archive" class="w-4 h-4"></i>
+                    </button>
+                  }
+                  <button
+                    (click)="deleteActualite(actualite)"
+                    class="inline-flex items-center gap-1 text-red-600 hover:text-red-800"
+                    title="Supprimer"
+                  >
+                    <i data-lucide="trash" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-slate-200 sm:px-6">
+        <div class="flex-1 flex justify-between sm:hidden">
+          <button
+            (click)="goToPage(currentPage() - 1)"
+            [disabled]="currentPage() === 0"
+            class="relative inline-flex items-center px-4 py-2 border border-slate-300 text-sm font-medium rounded-md text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Précédent
+          </button>
+          <button
+            (click)="goToPage(currentPage() + 1)"
+            [disabled]="currentPage() === totalPages() - 1"
+            class="ml-3 relative inline-flex items-center px-4 py-2 border border-slate-300 text-sm font-medium rounded-md text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Suivant
+          </button>
+        </div>
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-slate-700">
+              Affichage de <span class="font-medium">{{ (currentPage() * pageSize()) + 1 }}</span> à
+              <span class="font-medium">{{ Math.min(((currentPage() + 1) * pageSize()), totalElements()) }}</span> sur
+              <span class="font-medium">{{ totalElements() }}</span> actualités
+            </p>
+          </div>
+          <div>
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <button
+                (click)="goToPage(currentPage() - 1)"
+                [disabled]="currentPage() === 0"
+                class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span class="sr-only">Précédent</span>
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              @for (page of [].constructor(totalPages()); track $index) {
+                <button
+                  (click)="goToPage($index)"
+                  [class.bg-primary]="$index === currentPage()"
+                  [class.text-white]="$index === currentPage()"
+                  [class.border-primary]="$index === currentPage()"
+                  [class.bg-white]="$index !== currentPage()"
+                  [class.text-slate-700]="$index !== currentPage()"
+                  [class.border-slate-300]="$index !== currentPage()"
+                  class="relative inline-flex items-center px-4 py-2 border text-sm font-medium hover:bg-slate-100 hover:text-slate-900"
+                  [attr.aria-current]="$index === currentPage() ? 'page' : null"
+                >
+                  {{ $index + 1 }}
+                </button>
+              }
+              <button
+                (click)="goToPage(currentPage() + 1)"
+                [disabled]="currentPage() === totalPages() - 1"
+                class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span class="sr-only">Suivant</span>
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Aucune actualité -->
+  @if (!loading() && actualites().length === 0) {
+    <div class="bg-white rounded-lg shadow overflow-hidden p-8 text-center">
+      <i data-lucide="inbox" class="w-12 h-12 text-slate-400 mx-auto mb-4"></i>
+      <p class="text-slate-500 text-lg">Aucune actualité trouvée</p>
+      <p class="text-sm text-slate-400 mt-2">Commencez par créer votre première actualité</p>
+    </div>
+  }
+
+  <!-- Modal Visualisation Détails -->
+  @if (showViewModal() && selectedActualite()) {
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 pt-20">
+      <div class="bg-white rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="sticky top-0 bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <h2 class="text-2xl font-bold mb-2">{{ selectedActualite()!.titre }}</h2>
+              <div class="flex items-center gap-4 text-sm opacity-90">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="calendar" class="w-4 h-4"></i>
+                  <span>Créée le {{ formatDate(selectedActualite()!.createdAt) }}</span>
+                </div>
+                @if (selectedActualite()!.dateValidite) {
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                    <span>Valide jusqu'au {{ formatDate($any(selectedActualite()!.dateValidite)) }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <button
+              (click)="closeModals()"
+              class="ml-4 text-white/80 hover:text-white hover:bg-white/10 rounded-lg p-2 transition-colors"
+            >
+              <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-8 space-y-6">
+          <!-- Image -->
+          @if (selectedActualite()!.image) {
+            <div class="relative group">
+              <div class="aspect-video rounded-xl overflow-hidden bg-slate-100 border-2 border-slate-200 shadow-lg">
+                <img
+                  [src]="getImageUrl(selectedActualite()!.image)"
+                  [alt]="selectedActualite()!.titre"
+                  class="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
+                />
+              </div>
+              <div class="absolute top-4 right-4">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-white/90 backdrop-blur-sm rounded-full text-sm font-medium text-slate-700 shadow-lg">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                  Image
+                </span>
+              </div>
+            </div>
+          }
+
+          <!-- Statut -->
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-slate-700">Statut:</span>
+              <span [class]="'px-3 py-1.5 inline-flex items-center gap-1.5 text-sm font-medium rounded-lg ' + getStatusBadgeClass(selectedActualite()!.statut)">
+                <i [attr.data-lucide]="selectedActualite()!.statut === 'PUBLIE' ? 'check-circle' : 'clock'" class="w-4 h-4"></i>
+                {{ getStatusText(selectedActualite()!.statut) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <h3 class="text-sm font-medium text-slate-700 mb-2">Description</h3>
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-slate-700 leading-relaxed whitespace-pre-wrap">{{ selectedActualite()!.description }}</p>
+            </div>
+          </div>
+
+          <!-- Motif du rejet (si applicable) -->
+          @if (selectedActualite()!.motifRejet) {
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <h3 class="font-medium text-red-900 mb-2 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                Motif du rejet
+              </h3>
+              <p class="text-sm text-red-800">{{ selectedActualite()!.motifRejet }}</p>
+            </div>
+          }
+
+          <!-- Date de création -->
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2">Date de création</p>
+            <p class="text-sm text-slate-700">{{ formatDate(selectedActualite()!.createdAt) }}</p>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50">
+          <button
+            (click)="closeModals()"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Création -->
+  @if (showCreateModal()) {
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-6 border-b border-slate-200">
+          <h2 class="text-lg font-semibold text-slate-900">Créer une actualité</h2>
+          <button
+            (click)="closeModals()"
+            class="text-slate-400 hover:text-slate-600"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-4">
+          <!-- Titre -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Titre <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formData().titre"
+              placeholder="Titre de l'actualité (3-200 caractères)"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              maxlength="200"
+            />
+            <p class="text-xs text-slate-500 mt-1">{{ formData().titre.length }}/200</p>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Description <span class="text-red-600">*</span>
+            </label>
+            <textarea
+              [(ngModel)]="formData().description"
+              placeholder="Description détaillée (10-5000 caractères)"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              rows="6"
+              maxlength="5000"
+            ></textarea>
+            <p class="text-xs text-slate-500 mt-1">{{ formData().description.length }}/5000</p>
+          </div>
+
+          <!-- Image -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Image
+            </label>
+
+            <!-- Upload Zone -->
+            @if (!imageFile()) {
+              <div
+                (drop)="onImageDrop($event)"
+                (dragover)="$event.preventDefault(); imageDragActive.set(true)"
+                (dragleave)="imageDragActive.set(false)"
+                [class.border-primary]="imageDragActive()"
+                [class.bg-primary/5]="imageDragActive()"
+                class="relative border-2 border-dashed border-slate-300 rounded-lg p-6 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5"
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onImageSelected($event)"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+                <div class="flex flex-col items-center gap-2">
+                  <i data-lucide="image" class="w-8 h-8 text-slate-400"></i>
+                  <div>
+                    <p class="text-sm font-medium text-slate-900">
+                      Déposez une image ici ou cliquez pour sélectionner
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, GIF, WebP jusqu'à 5MB</p>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Erreur validation -->
+            @if (imageError()) {
+              <div class="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0"></i>
+                <p class="text-sm text-red-700">{{ imageError() }}</p>
+              </div>
+            }
+
+            <!-- Aperçu image -->
+            @if (imageFile()) {
+              <div class="mt-4 bg-slate-50 rounded-lg p-4 border border-slate-200">
+                <div class="flex gap-4">
+                  <!-- Miniature -->
+                  <div class="flex-shrink-0">
+                    @if (imagePreview()) {
+                      <img
+                        [src]="imagePreview()"
+                        alt="Aperçu"
+                        class="w-24 h-24 object-cover rounded-lg border border-slate-300"
+                      />
+                    }
+                  </div>
+
+                  <!-- Détails fichier -->
+                  <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                      <p class="font-medium text-slate-900 text-sm">{{ imageFile()?.name }}</p>
+                      <p class="text-xs text-slate-600 mt-1">
+                        {{ formatFileSize(imageFile()?.size || 0) }}
+                      </p>
+                    </div>
+
+                    <!-- Bouton supprimer -->
+                    <button
+                      type="button"
+                      (click)="removeImage()"
+                      class="inline-flex items-center gap-1.5 w-fit text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-2.5 py-1.5 rounded-md transition-colors"
+                    >
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      Supprimer
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (!imageFile()) {
+              <p class="text-xs text-slate-500 mt-2">Optionnel</p>
+            }
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-6 border-t border-slate-200">
+          <button
+            (click)="closeModals()"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            (click)="createActualite()"
+            class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
+          >
+            Créer
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Édition -->
+  @if (showDetailModal() && selectedActualite()) {
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-6 border-b border-slate-200">
+          <h2 class="text-lg font-semibold text-slate-900">Modifier l'actualité</h2>
+          <button
+            (click)="closeModals()"
+            class="text-slate-400 hover:text-slate-600"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-4">
+          <!-- Titre -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Titre <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formData().titre"
+              placeholder="Titre de l'actualité (3-200 caractères)"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              maxlength="200"
+            />
+            <p class="text-xs text-slate-500 mt-1">{{ formData().titre.length }}/200</p>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Description <span class="text-red-600">*</span>
+            </label>
+            <textarea
+              [(ngModel)]="formData().description"
+              placeholder="Description détaillée (10-5000 caractères)"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+              rows="6"
+              maxlength="5000"
+            ></textarea>
+            <p class="text-xs text-slate-500 mt-1">{{ formData().description.length }}/5000</p>
+          </div>
+
+          <!-- Image -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              Image
+            </label>
+
+            <!-- Upload Zone -->
+            @if (!imageFile()) {
+              <div
+                (drop)="onImageDrop($event)"
+                (dragover)="$event.preventDefault(); imageDragActive.set(true)"
+                (dragleave)="imageDragActive.set(false)"
+                [class.border-primary]="imageDragActive()"
+                [class.bg-primary/5]="imageDragActive()"
+                class="relative border-2 border-dashed border-slate-300 rounded-lg p-6 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5"
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onImageSelected($event)"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+                <div class="flex flex-col items-center gap-2">
+                  <i data-lucide="image" class="w-8 h-8 text-slate-400"></i>
+                  <div>
+                    <p class="text-sm font-medium text-slate-900">
+                      Déposez une image ici ou cliquez pour sélectionner
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, GIF, WebP jusqu'à 5MB</p>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Erreur validation -->
+            @if (imageError()) {
+              <div class="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0"></i>
+                <p class="text-sm text-red-700">{{ imageError() }}</p>
+              </div>
+            }
+
+            <!-- Aperçu image -->
+            @if (imageFile()) {
+              <div class="mt-4 bg-slate-50 rounded-lg p-4 border border-slate-200">
+                <div class="flex gap-4">
+                  <!-- Miniature -->
+                  <div class="flex-shrink-0">
+                    @if (imagePreview()) {
+                      <img
+                        [src]="imagePreview()"
+                        alt="Aperçu"
+                        class="w-24 h-24 object-cover rounded-lg border border-slate-300"
+                      />
+                    }
+                  </div>
+
+                  <!-- Détails fichier -->
+                  <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                      <p class="font-medium text-slate-900 text-sm">{{ imageFile()?.name }}</p>
+                      <p class="text-xs text-slate-600 mt-1">
+                        {{ formatFileSize(imageFile()?.size || 0) }}
+                      </p>
+                    </div>
+
+                    <!-- Bouton supprimer -->
+                    <button
+                      type="button"
+                      (click)="removeImage()"
+                      class="inline-flex items-center gap-1.5 w-fit text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-2.5 py-1.5 rounded-md transition-colors"
+                    >
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      Supprimer
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (!imageFile()) {
+              <p class="text-xs text-slate-500 mt-2">Optionnel</p>
+            }
+          </div>
+
+          <!-- Image actuelle (édition) -->
+          @if (selectedActualite()?.image) {
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-medium text-slate-700 mb-2">Image actuelle:</p>
+              <img
+                [src]="getImageUrl(selectedActualite()!.image)"
+                alt="Image actuelle"
+                class="w-32 h-32 object-cover rounded-lg border border-slate-300"
+              />
+            </div>
+          }
+
+          <!-- Info -->
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <p class="text-xs text-blue-700">
+              <strong>Statut actuel:</strong> {{ getStatusText(selectedActualite()!.statut) }}
+            </p>
+            @if (selectedActualite()?.motifRejet) {
+              <p class="text-xs text-red-700 mt-2">
+                <strong>Motif du rejet:</strong> {{ selectedActualite()?.motifRejet }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-6 border-t border-slate-200">
+          <button
+            (click)="closeModals()"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            (click)="updateActualite()"
+            class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
+          >
+            Mettre à jour
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Confirmation Soumettre -->
+  @if (showPublishModal() && selectedActualite()) {
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg shadow-2xl max-w-md w-full overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white p-6">
+          <div class="flex items-center gap-3">
+            <div class="bg-white/20 rounded-lg p-2">
+              <i data-lucide="send" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-semibold">Soumettre l'actualité</h3>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+          <p class="text-slate-700">
+            Êtes-vous sûr de vouloir soumettre l'actualité <strong>"{{ selectedActualite()!.titre }}"</strong> ?
+          </p>
+          <p class="text-sm text-slate-600 mt-3">
+            Celle-ci sera envoyée pour validation par un administrateur.
+          </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50">
+          <button
+            (click)="closeModals()"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            (click)="confirmPublish()"
+            class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors flex items-center gap-2"
+          >
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            Confirmer
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Confirmation Archiver -->
+  @if (showArchiveModal() && selectedActualite()) {
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg shadow-2xl max-w-md w-full overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6">
+          <div class="flex items-center gap-3">
+            <div class="bg-white/20 rounded-lg p-2">
+              <i data-lucide="archive" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-semibold">Archiver l'actualité</h3>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+          <p class="text-slate-700">
+            Êtes-vous sûr de vouloir archiver l'actualité <strong>"{{ selectedActualite()!.titre }}"</strong> ?
+          </p>
+          <p class="text-sm text-slate-600 mt-3">
+            Elle ne sera plus visible auprès de vos utilisateurs.
+          </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50">
+          <button
+            (click)="closeModals()"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            (click)="confirmArchive()"
+            class="px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors flex items-center gap-2"
+          >
+            <i data-lucide="archive" class="w-4 h-4"></i>
+            Archiver
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Confirmation Supprimer -->
+  @if (showDeleteModal() && selectedActualite()) {
+    <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-lg shadow-2xl max-w-md w-full overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-red-500 to-red-600 text-white p-6">
+          <div class="flex items-center gap-3">
+            <div class="bg-white/20 rounded-lg p-2">
+              <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-semibold">Supprimer l'actualité</h3>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+          <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+            <p class="text-sm text-red-800 font-medium flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              Cette action est irréversible
+            </p>
+          </div>
+          <p class="text-slate-700">
+            Êtes-vous sûr de vouloir supprimer l'actualité <strong>"{{ selectedActualite()!.titre }}"</strong> ?
+          </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 p-6 border-t border-slate-200 bg-slate-50">
+          <button
+            (click)="closeModals()"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            (click)="confirmDelete()"
+            class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-2"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+  </div>
+  </div>
+</div>

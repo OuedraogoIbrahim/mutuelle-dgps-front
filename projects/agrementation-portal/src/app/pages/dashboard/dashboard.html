@@ -1,0 +1,265 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-800">Tableau de bord COTEMS</h1>
+        <p class="text-sm text-slate-500 mt-2">Vue d'ensemble des demandes d'agrément</p>
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {
+        <div class="flex items-center justify-center py-20">
+            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-amber-600"></div>
+            <span class="ml-3 text-slate-600">Chargement du tableau de bord...</span>
+        </div>
+    }
+
+    <!-- Error -->
+    @if (error()) {
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <p class="text-sm text-red-800">{{ error() }}</p>
+            </div>
+            <button (click)="loadDashboardData()" 
+                    class="mt-3 text-sm text-red-700 underline hover:text-red-900">
+                Réessayer
+            </button>
+        </div>
+    }
+
+    <!-- Dashboard Content -->
+    @if (!loading() && !error() && stats()) {
+        <!-- Statistiques Globales -->
+        <div class="mb-10">
+            <h2 class="text-xl font-bold text-slate-800 mb-4">Statistiques Globales</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Total Demandes -->
+                <div class="bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl shadow-lg border border-slate-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Total Demandes</p>
+                            <p class="text-4xl font-extrabold text-slate-800 mt-2">{{ stats()!.globales.nombreTotal }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-slate-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="file-text" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- En Attente -->
+                <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl shadow-lg border border-amber-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">En Attente</p>
+                            <p class="text-4xl font-extrabold text-amber-600 mt-2">{{ stats()!.globales.nombreEnAttente }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="clock" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approbation -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl shadow-lg border border-green-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-green-700 uppercase tracking-wider mb-1">Approbation</p>
+                            <p class="text-4xl font-extrabold text-green-600 mt-2">{{ stats()!.globales.nombreApprobation }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="check-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rejetées -->
+                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl shadow-lg border border-red-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-red-700 uppercase tracking-wider mb-1">Rejetées</p>
+                            <p class="text-4xl font-extrabold text-red-600 mt-2">{{ stats()!.globales.nombreRejetees }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-red-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="x-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques par Type -->
+        <!-- Mutuelles Sociales -->
+        <div class="mb-10">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
+                Mutuelles Sociales
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Total -->
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl shadow-lg border border-blue-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-1">Total</p>
+                            <p class="text-4xl font-extrabold text-blue-600 mt-2">{{ stats()!.mutuelles.nombreTotal }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-blue-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="file-text" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- En Attente -->
+                <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl shadow-lg border border-amber-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">En Attente</p>
+                            <p class="text-4xl font-extrabold text-amber-600 mt-2">{{ stats()!.mutuelles.nombreEnAttente }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="clock" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Approbation -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl shadow-lg border border-green-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-green-700 uppercase tracking-wider mb-1">Approbation</p>
+                            <p class="text-4xl font-extrabold text-green-600 mt-2">{{ stats()!.mutuelles.nombreApprobation }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="check-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Rejetées -->
+                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl shadow-lg border border-red-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-red-700 uppercase tracking-wider mb-1">Rejetées</p>
+                            <p class="text-4xl font-extrabold text-red-600 mt-2">{{ stats()!.mutuelles.nombreRejetees }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-red-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="x-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fédérations -->
+        <div class="mb-10">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="network" class="w-5 h-5 text-purple-600"></i>
+                Fédérations
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Total -->
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl shadow-lg border border-purple-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-purple-700 uppercase tracking-wider mb-1">Total</p>
+                            <p class="text-4xl font-extrabold text-purple-600 mt-2">{{ stats()!.federations.nombreTotal }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-purple-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="file-text" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- En Attente -->
+                <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl shadow-lg border border-amber-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">En Attente</p>
+                            <p class="text-4xl font-extrabold text-amber-600 mt-2">{{ stats()!.federations.nombreEnAttente }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="clock" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Approbation -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl shadow-lg border border-green-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-green-700 uppercase tracking-wider mb-1">Approbation</p>
+                            <p class="text-4xl font-extrabold text-green-600 mt-2">{{ stats()!.federations.nombreApprobation }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="check-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Rejetées -->
+                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl shadow-lg border border-red-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-red-700 uppercase tracking-wider mb-1">Rejetées</p>
+                            <p class="text-4xl font-extrabold text-red-600 mt-2">{{ stats()!.federations.nombreRejetees }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-red-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="x-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unions -->
+        <div>
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-orange-600"></i>
+                Unions
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Total -->
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl shadow-lg border border-orange-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-orange-700 uppercase tracking-wider mb-1">Total</p>
+                            <p class="text-4xl font-extrabold text-orange-600 mt-2">{{ stats()!.unions.nombreTotal }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-orange-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="file-text" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- En Attente -->
+                <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl shadow-lg border border-amber-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">En Attente</p>
+                            <p class="text-4xl font-extrabold text-amber-600 mt-2">{{ stats()!.unions.nombreEnAttente }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="clock" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Approbation -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl shadow-lg border border-green-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-green-700 uppercase tracking-wider mb-1">Approbation</p>
+                            <p class="text-4xl font-extrabold text-green-600 mt-2">{{ stats()!.unions.nombreApprobation }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-green-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="check-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Rejetées -->
+                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl shadow-lg border border-red-200 p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-red-700 uppercase tracking-wider mb-1">Rejetées</p>
+                            <p class="text-4xl font-extrabold text-red-600 mt-2">{{ stats()!.unions.nombreRejetees }}</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-xl bg-red-600 flex items-center justify-center shadow-md">
+                            <i data-lucide="x-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

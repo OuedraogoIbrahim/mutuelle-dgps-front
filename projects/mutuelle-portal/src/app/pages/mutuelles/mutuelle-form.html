@@ -1,0 +1,245 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex items-center gap-4 mb-8">
+    <button (click)="goBack()" class="text-gray-600 hover:text-gray-900 p-2 rounded hover:bg-gray-100">
+      <i data-lucide="arrow-left" class="w-6 h-6"></i>
+    </button>
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">{{ isEditing ? 'Modifier' : 'Créer' }} une Mutuelle Sociale</h1>
+      <p class="text-gray-600 mt-2">Remplissez les informations de la mutuelle sociale</p>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="bg-white rounded-lg shadow">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6">
+      <!-- Informations Générales -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-200">Informations Générales</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Code -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Code *</label>
+            <input 
+              type="text" 
+              formControlName="code"
+              placeholder="ex: MUT-001"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <p class="text-red-500 text-sm mt-1" *ngIf="form.get('code')?.hasError('required') && form.get('code')?.touched">Code requis</p>
+          </div>
+
+          <!-- Nom -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
+            <input 
+              type="text" 
+              formControlName="nom"
+              placeholder="Nom complet de la mutuelle sociale"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <p class="text-red-500 text-sm mt-1" *ngIf="form.get('nom')?.hasError('required') && form.get('nom')?.touched">Nom requis</p>
+          </div>
+
+          <!-- Sigle -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Sigle</label>
+            <input 
+              type="text" 
+              formControlName="sigle"
+              placeholder="ex: MF"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Type Mutuelle -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Type de Mutuelle Sociale *</label>
+            <select 
+              formControlName="typeMutuelle"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option *ngFor="let type of typeMutuelles" [value]="type">{{ type }}</option>
+            </select>
+          </div>
+
+          <!-- Union -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Union</label>
+            <select 
+              formControlName="unionId"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Sélectionner une union</option>
+              <option *ngFor="let union of (unions$ | async)" [value]="union.id">{{ union.nom }}</option>
+            </select>
+          </div>
+
+          <!-- Mutuelle Parente -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Mutuelle Sociale Parente</label>
+            <input 
+              type="text" 
+              formControlName="mutuelleParenteId"
+              placeholder="ID de la mutuelle sociale parente"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations de Contact -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-200">Informations de Contact</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Adresse -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Adresse</label>
+            <input 
+              type="text" 
+              formControlName="adresse"
+              placeholder="Adresse complète"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Siège -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Siège</label>
+            <input 
+              type="text" 
+              formControlName="siege"
+              placeholder="Localisation du siège"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Téléphone -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
+            <input 
+              type="tel" 
+              formControlName="telephone"
+              placeholder="+226 XX XX XX XX"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+            <input 
+              type="email" 
+              formControlName="email"
+              placeholder="email@exemple.com"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Site Web -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Site Web</label>
+            <input 
+              type="url" 
+              formControlName="siteWeb"
+              placeholder="https://exemple.com"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations Administratives -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-200">Informations Administratives</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Statut -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Statut *</label>
+            <select 
+              formControlName="statut"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option *ngFor="let statut of statuts" [value]="statut">{{ statut }}</option>
+            </select>
+          </div>
+
+          <!-- Date Création -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Date de Création *</label>
+            <input 
+              type="date" 
+              formControlName="dateCreation"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Date Agrément -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Date d'Agrément</label>
+            <input 
+              type="date" 
+              formControlName="dateAgrement"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Numéro Agrément -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Numéro d'Agrément</label>
+            <input 
+              type="text" 
+              formControlName="numeroAgrement"
+              placeholder="ex: AGR-2025-001"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-8">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+        <textarea 
+          formControlName="description"
+          rows="4"
+          placeholder="Décrivez la mutuelle sociale..."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        ></textarea>
+      </div>
+
+      <!-- Population Cible -->
+      <div class="mb-8">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Population Cible</label>
+        <input 
+          type="text" 
+          formControlName="populationCible"
+          placeholder="ex: Fonctionnaires, Indépendants, etc."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+      </div>
+
+      <!-- Form Actions -->
+      <div class="flex justify-end gap-4 pt-6 border-t border-gray-200">
+        <button 
+          type="button"
+          (click)="goBack()"
+          class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50"
+        >
+          Annuler
+        </button>
+        <button 
+          type="submit"
+          [disabled]="loading || form.invalid"
+          class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+        >
+          <span *ngIf="!loading">{{ isEditing ? 'Mettre à jour' : 'Créer' }}</span>
+          <span *ngIf="loading">En cours...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,222 @@
+<div
+    class="dagger before:content-[''] before:bg-gradient-to-br before:from-slate-50 before:via-blue-50/30 before:to-slate-50 before:fixed before:inset-0 before:z-[-1]">
+
+    <!-- Global Page Loader -->
+    @if (loaderService.loading$ | async) {
+    <div
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-white/80 backdrop-blur-sm transition-opacity duration-300">
+        <div class="flex flex-col items-center gap-4">
+            <div class="relative">
+                <div class="w-16 h-16 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+            </div>
+            <p class="text-slate-600 font-medium">Chargement...</p>
+        </div>
+    </div>
+    }
+
+    <!-- Toast Notifications -->
+    <ui-toast-container></ui-toast-container>
+
+
+    <div
+        class="[&.loading-page--before-hide]:h-screen [&.loading-page--before-hide]:relative loading-page loading-page--before-hide">
+    
+    <!-- Mobile Menu Overlay -->
+    <div *ngIf="mobileMenuOpen" 
+         class="fixed inset-0 bg-black/50 z-40 xl:hidden transition-opacity" 
+         (click)="toggleMobileMenu()">
+    </div>
+
+    <!-- BEGIN: Side Menu -->
+    <div class="fixed top-0 left-0 z-50 h-screen side-menu group side-menu--collapsed"
+            [ngClass]="{ 'side-menu--collapsed': isCollapsed, 'side-menu--on-hover': isHovered, 'side-menu--mobile-menu-open': mobileMenuOpen }">
+
+            <!-- BEGIN: Top Bar (inside sidebar container) -->
+            <div class="box fixed inset-x-0 top-0 z-10 flex h-[65px] rounded-none border-x-0 border-t-0">
+                <!-- Logo Section -->
+                <div
+                    class="side-menu__content bg-white flex-none flex items-center z-10 px-5 h-full xl:w-[275px] overflow-hidden relative duration-300 group-[.side-menu--collapsed]:xl:w-[91px] group-[.side-menu--collapsed.side-menu--on-hover]:xl:w-[275px] group-[.side-menu--collapsed.side-menu--on-hover]:xl:shadow-[6px_0_12px_-4px_#0000001f] before:content-[''] before:hidden before:xl:block before:absolute before:right-0 before:border-r before:border-dashed before:border-slate-300/70 before:h-4/6 before:group-[.side-menu--collapsed.side-menu--on-hover]:xl:border-solid before:group-[.side-menu--collapsed.side-menu--on-hover]:xl:h-full">
+                    <a class="hidden items-center transition-[margin] xl:flex group-[.side-menu--collapsed.side-menu--on-hover]:xl:ml-0 group-[.side-menu--collapsed]:xl:ml-2"
+                        href="https://dgps.teeritech.bf/" target="_blank">
+                        <img src="assets/images/logo/armoirie.png" class="w-8" alt="Logo">
+                        <span
+                            class="ml-3.5 font-medium transition-opacity group-[.side-menu--collapsed.side-menu--on-hover]:xl:opacity-100 group-[.side-menu--collapsed]:xl:opacity-0">
+                            MINISTERE DES SERVITEURS DU PEUPLE/DGPS
+                        </span>
+                    </a>
+                    <a class="toggle-compact-menu ml-auto hidden h-[20px] w-[20px] items-center justify-center rounded-full border border-slate-600/40 transition-[opacity,transform] hover:bg-slate-600/5 group-[.side-menu--collapsed]:xl:rotate-180 group-[.side-menu--collapsed.side-menu--on-hover]:xl:opacity-100 group-[.side-menu--collapsed]:xl:opacity-0 3xl:flex"
+                        (click)="toggleSidebar()" href="javascript:;">
+                        <i data-lucide="arrow-left" class="h-3.5 w-3.5 stroke-[1.3]"></i>
+                    </a>
+                    <div class="flex items-center gap-1 xl:hidden">
+                        <a class="open-mobile-menu rounded-full p-2 hover:bg-slate-100" (click)="toggleMobileMenu()"
+                            href="javascript:;">
+                            <i data-lucide="align-justify" class="stroke-[1] h-[18px] w-[18px]"></i>
+                        </a>
+                        <!-- Bouton fermer visible uniquement quand le menu mobile est ouvert -->
+                        <a *ngIf="mobileMenuOpen" class="close-mobile-menu rounded-full p-2 hover:bg-red-50" (click)="toggleMobileMenu()"
+                            href="javascript:;">
+                            <i data-lucide="x" class="stroke-[1.5] h-[18px] w-[18px] text-red-600"></i>
+                        </a>
+                        <a class="rounded-full p-2 hover:bg-slate-100" (click)="toggleQuickSearch()"
+                            href="javascript:;">
+                            <i data-lucide="search" class="stroke-[1] h-[18px] w-[18px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Breadcrumb & Actions (offset by sidebar width) -->
+                <div
+                    class="absolute inset-x-0 h-full transition-[padding] duration-100 xl:pl-[275px] group-[.side-menu--collapsed]:xl:pl-[91px]">
+                    <div class="flex h-full w-full items-center px-5">
+                        <!-- BEGIN: Breadcrumb -->
+                        <app-breadcrumb class="flex hidden flex-1 xl:block"></app-breadcrumb>
+                        <!-- END: Breadcrumb -->
+
+
+
+                        <!-- BEGIN: Notification & User Menu -->
+                        <div class="flex flex-1 items-center">
+                            <div class="ml-auto flex items-center gap-1">
+                                <!-- <a class="rounded-full p-2 hover:bg-slate-100" (click)="toggleActivities()"
+                                    href="javascript:;">
+                                    <i data-lucide="layout-grid" class="stroke-[1] h-[18px] w-[18px]"></i>
+                                </a>
+
+                                <a class="rounded-full p-2 hover:bg-slate-100" (click)="toggleNotifications()"
+                                    href="javascript:;">
+                                    <i data-lucide="bell" class="stroke-[1] h-[18px] w-[18px]"></i>
+                                </a> -->
+                            </div>
+                            <div class="relative ml-5">
+                                <button (click)="toggleUserMenu()"
+                                    class="cursor-pointer image-fit h-[36px] w-[36px] overflow-hidden rounded-full border-[3px] border-slate-200/70">
+                                    @if (currentUser$ | async; as user) {
+                                    <div
+                                        class="w-full h-full rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium text-sm">
+                                        {{ user.prenom.charAt(0) || '' }}{{ user.nom.charAt(0) || '' }}
+                                    </div>
+                                    } @else {
+                                    <div
+                                        class="w-full h-full rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-medium text-sm">
+                                        ?
+                                    </div>
+                                    }
+                                </button>
+
+                                <!-- User Dropdown Menu -->
+                                <div *ngIf="userMenuOpen" class="absolute right-0 z-[9999] mt-1 w-56">
+                                    <div
+                                        class="dropdown-content rounded-md border-transparent bg-white p-2 shadow-[0px_3px_10px_#00000017] dark:border-transparent dark:bg-darkmode-600">
+                                        @if (currentUser$ | async; as user) {
+                                        <div class="p-2 border-b border-slate-200/60 dark:border-darkmode-400 mb-2">
+                                            <div class="font-medium">{{ user.prenom }} {{ user.nom }}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">{{ user.email }}</div>
+                                            <div class="text-xs text-primary mt-0.5">{{ user.role.nom }}</div>
+                                        </div>
+                                        }
+                                        <a (click)="viewProfile()"
+                                            class="cursor-pointer flex items-center p-2 transition duration-300 ease-in-out rounded-md hover:bg-slate-200/60 dark:bg-darkmode-600 dark:hover:bg-darkmode-400 dropdown-item">
+                                            <i data-lucide="user" class="stroke-[1] mr-2 h-4 w-4"></i>
+                                            Mon Profil
+                                        </a>
+                                        <a [routerLink]="['/configuration']"
+                                            class="cursor-pointer flex items-center p-2 transition duration-300 ease-in-out rounded-md hover:bg-slate-200/60 dark:bg-darkmode-600 dark:hover:bg-darkmode-400 dropdown-item">
+                                            <i data-lucide="settings" class="stroke-[1] mr-2 h-4 w-4"></i>
+                                            Configuration
+                                        </a>
+                                        <div class="h-px my-2 -mx-2 bg-slate-200/60 dark:bg-darkmode-400"></div>
+                                        <a (click)="logout()"
+                                            class="cursor-pointer flex items-center p-2 transition duration-300 ease-in-out rounded-md hover:bg-slate-200/60 dark:bg-darkmode-600 dark:hover:bg-darkmode-400 dropdown-item text-red-600">
+                                            <i data-lucide="log-out" class="stroke-[1] mr-2 h-4 w-4"></i>
+                                            Déconnexion
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- END: Notification & User Menu -->
+                    </div>
+                </div>
+            </div>
+            <!-- END: Top Bar -->
+
+            <!-- BEGIN: Side Menu Content -->
+            <div class="side-menu__content absolute inset-y-0 z-10 xl:top-[65px] xl:z-0" (mouseenter)="setHover(true)"
+                (mouseleave)="setHover(false)">
+                <div class="box xl:ml-0 border-y-0 border-l-0 rounded-none w-[275px] duration-300 transition-[width,margin] group-[.side-menu--collapsed]:xl:w-[91px] group-[.side-menu--collapsed.side-menu--on-hover]:xl:shadow-[6px_0_12px_-4px_#0000000f] group-[.side-menu--collapsed.side-menu--on-hover]:xl:w-[275px] relative overflow-hidden h-full flex flex-col after:content-[''] after:fixed after:inset-0 after:bg-black/80 after:z-[-1] after:xl:hidden group-[.side-menu--mobile-menu-open]:ml-0 group-[.side-menu--mobile-menu-open]:after:block -ml-[275px] after:hidden">
+
+                    <!-- Bouton fermer mobile dans la sidebar -->
+                    <div *ngIf="mobileMenuOpen" class="xl:hidden flex items-center justify-between px-5 py-4 border-b border-slate-200">
+                        <span class="font-semibold text-slate-700">Menu</span>
+                        <button (click)="toggleMobileMenu()" class="flex items-center justify-center w-8 h-8 rounded-full hover:bg-red-50 transition-colors">
+                            <i data-lucide="x" class="stroke-[2] h-5 w-5 text-red-600"></i>
+                        </button>
+                    </div>
+
+                    <div
+                        class="scrollable-ref w-full h-full z-20 px-5 overflow-y-auto overflow-x-hidden pb-3 [-webkit-mask-image:-webkit-linear-gradient(top,rgba(0,0,0,0),black_30px)] [\&:-webkit-scrollbar]:w-0 [\&:-webkit-scrollbar]:bg-transparent">
+                        <ul class="scrollable">
+                            <ng-container *ngFor="let item of menuItems">
+                                <li *ngIf="item.type === 'divider'" class="side-menu__divider">
+                                    {{ item.title }}
+                                </li>
+                                <li *ngIf="item.type === 'item'">
+                                    <a (click)="navigateTo(item.link)" 
+                                       [class.side-menu__link--active]="isActiveRoute(item.link)"
+                                       class="side-menu__link cursor-pointer">
+                                        <i [attr.data-lucide]="item.icon"
+                                            class="stroke-[1] w-5 h-5 side-menu__link__icon"></i>
+                                        <div class="side-menu__link__title">{{ item.title }}</div>
+                                    </a>
+                                </li>
+                                <li *ngIf="item.type === 'group'">
+                                    <a (click)="toggleGroup(item.title)" 
+                                       [class.side-menu__link--active]="isGroupActive(item)"
+                                       class="side-menu__link cursor-pointer">
+                                        <i [attr.data-lucide]="item.icon"
+                                            class="stroke-[1] w-5 h-5 side-menu__link__icon"></i>
+                                        <div class="side-menu__link__title">{{ item.title }}</div>
+                                        <i [attr.data-lucide]="isGroupExpanded(item.title) ? 'chevron-down' : 'chevron-right'"
+                                            class="stroke-[1.5] w-4 h-4 ml-auto transition-transform"></i>
+                                    </a>
+                                    <ul *ngIf="isGroupExpanded(item.title)" class="pl-6 mt-1 space-y-1">
+                                        <li *ngFor="let child of item.children">
+                                            <a (click)="navigateTo(child.link)" 
+                                               [class.side-menu__link--active]="isActiveRoute(child.link)"
+                                               class="side-menu__link cursor-pointer text-sm">
+                                                <i [attr.data-lucide]="child.icon"
+                                                    class="stroke-[1] w-4 h-4 side-menu__link__icon"></i>
+                                                <div class="side-menu__link__title">{{ child.title }}</div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li *ngIf="item.type === 'action'">
+                                    <a [routerLink]="item.link"
+                                        class="side-menu__link bg-primary/10 hover:bg-primary/20 border border-primary/20">
+                                        <i [attr.data-lucide]="item.icon"
+                                            class="stroke-[1] w-5 h-5 side-menu__link__icon text-primary"></i>
+                                        <div class="side-menu__link__title text-primary font-medium">{{ item.title }}
+                                        </div>
+                                    </a>
+                                </li>
+                            </ng-container>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- END: Side Menu Content -->
+        </div>
+        <!-- END: Side Menu -->
+
+        <!-- BEGIN: Content -->
+        <div class="content transition-[margin,width] duration-100 px-5 mt-[65px] pt-[31px] pb-16 relative z-10 content--compact xl:ml-[275px] [&.content--compact]:xl:ml-[91px]"
+            [ngClass]="{ 'content--compact': isCollapsed }">
+            <div class="container">
+                <router-outlet></router-outlet>
+            </div>
+        </div>
+        <!-- END: Content -->
+    </div>
+</div>

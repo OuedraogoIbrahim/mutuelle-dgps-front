@@ -1,0 +1,123 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Gestion des Fédérations</h1>
+        <p class="text-gray-600 mt-2">Gérez les structures fédératives et leurs unions</p>
+      </div>
+      <button (click)="createNew()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+        Nouvelle Fédération
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Search -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
+          <div class="flex">
+            <input 
+              type="text" 
+              [(ngModel)]="searchQuery"
+              placeholder="Nom, code ou email..."
+              class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              (keyup)="onSearch()"
+            />
+            <button (click)="onSearch()" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700">
+              <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+          <div class="flex gap-2">
+            <button 
+              (click)="onStatusFilter('ALL')"
+              [class.bg-blue-600]="selectedStatut === 'ALL'"
+              [class.text-white]="selectedStatut === 'ALL'"
+              [class.bg-gray-200]="selectedStatut !== 'ALL'"
+              class="px-4 py-2 rounded-lg transition"
+            >
+              Tous
+            </button>
+            <button 
+              (click)="onStatusFilter('ACTIVE')"
+              [class.bg-green-600]="selectedStatut === 'ACTIVE'"
+              [class.text-white]="selectedStatut === 'ACTIVE'"
+              [class.bg-gray-200]="selectedStatut !== 'ACTIVE'"
+              class="px-4 py-2 rounded-lg transition"
+            >
+              Actives
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Federations Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div *ngFor="let federation of filteredFederations" class="bg-white rounded-lg shadow hover:shadow-lg transition cursor-pointer" (click)="viewDetails(federation.id)">
+      <div class="p-6">
+        <!-- Header -->
+        <div class="flex justify-between items-start mb-4">
+          <div class="flex-1">
+            <h3 class="text-lg font-semibold text-gray-900">{{ federation.nom }}</h3>
+            <p class="text-sm text-gray-600 mt-1">{{ federation.code }}</p>
+          </div>
+          <span [ngClass]="getStatutBadgeClass(federation.statut)" class="px-2 py-1 rounded text-xs font-medium">
+            {{ getStatutLabel(federation.statut) }}
+          </span>
+        </div>
+
+        <!-- Details -->
+        <div class="space-y-2 mb-4">
+          <p *ngIf="federation.sigle" class="text-sm text-gray-600">
+            <span class="font-medium">Sigle:</span> {{ federation.sigle }}
+          </p>
+          <p *ngIf="federation.telephone" class="text-sm text-gray-600">
+            <span class="font-medium">Tél:</span> {{ federation.telephone }}
+          </p>
+          <p *ngIf="federation.email" class="text-sm text-gray-600">
+            <span class="font-medium">Email:</span> {{ federation.email }}
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
+          <button 
+            (click)="editFederation(federation.id, $event)"
+            class="text-blue-600 hover:text-blue-800 p-2 rounded hover:bg-blue-50"
+            title="Modifier"
+          >
+            <i data-lucide="edit" class="w-4 h-4"></i>
+          </button>
+          <button 
+            (click)="deleteFederation(federation.id, $event)"
+            class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50"
+            title="Supprimer"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Data -->
+    <div *ngIf="filteredFederations.length === 0" class="col-span-full">
+      <div class="flex flex-col items-center justify-center py-12 bg-white rounded-lg shadow">
+        <i data-lucide="inbox" class="w-12 h-12 text-gray-400 mb-4"></i>
+        <p class="text-gray-500 text-lg">Aucune fédération trouvée</p>
+        <button (click)="createNew()" class="mt-4 text-blue-600 hover:text-blue-800 flex items-center gap-2">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+          Créer une fédération
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,229 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <nav class="flex mb-4" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a routerLink="/" class="text-slate-500 hover:text-slate-900">Accueil</a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-3 h-3 text-slate-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <a routerLink="/federations" class="text-slate-500 hover:text-slate-900">Fédérations</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-3 h-3 text-slate-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="text-slate-700 font-medium">Détails</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">{{ federation?.nom }}</h1>
+                <p class="text-slate-500 mt-1">Détails de la fédération</p>
+            </div>
+            @if (federation) {
+            <div class="flex items-center gap-3">
+                <button (click)="editFederation()"
+                    class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-2">
+                    <i data-lucide="edit" class="w-4 h-4"></i>
+                    Modifier
+                </button>
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error }}
+    </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Details Content -->
+    @if (!loading && federation) {
+    <div class="bg-white rounded-lg shadow">
+        <!-- Informations de base -->
+        <div class="p-6 border-b border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Informations de base</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Code</label>
+                    <p class="text-slate-900 font-medium">{{ federation.code }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Nom</label>
+                    <p class="text-slate-900 font-medium">{{ federation.nom }}</p>
+                </div>
+                @if (federation.sigle) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Sigle</label>
+                    <p class="text-slate-900">{{ federation.sigle }}</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Coordonnées -->
+        <div class="p-6 border-b border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Coordonnées</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (federation.adresse) {
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Adresse</label>
+                    <p class="text-slate-900">{{ federation.adresse }}</p>
+                </div>
+                }
+                @if (federation.siege) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Siège</label>
+                    <p class="text-slate-900">{{ federation.siege }}</p>
+                </div>
+                }
+                @if (federation.telephone) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Téléphone</label>
+                    <p class="text-slate-900">{{ federation.telephone }}</p>
+                </div>
+                }
+                @if (federation.email) {
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Email</label>
+                    <p class="text-slate-900">{{ federation.email }}</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Informations du Président -->
+        @if (federation.nomPresident || federation.prenomPresident || federation.telephonePresident) {
+        <div class="p-6 border-b border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Informations du Président</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (federation.nomPresident) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Nom du Président</label>
+                    <p class="text-slate-900">{{ federation.nomPresident }}</p>
+                </div>
+                }
+                @if (federation.prenomPresident) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Prénom du Président</label>
+                    <p class="text-slate-900">{{ federation.prenomPresident }}</p>
+                </div>
+                }
+                @if (federation.telephonePresident) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Téléphone du Président</label>
+                    <p class="text-slate-900">{{ federation.telephonePresident }}</p>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Statut d'Agrément -->
+        <div class="p-6 border-b border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Statut d'Agrément</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Agréée</label>
+                    <div class="flex items-center gap-2">
+                        @if (federation.numeroImmatriculation || federation.numeroArrete) {
+                            <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                Oui
+                            </span>
+                        } @else {
+                            <span class="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                Non
+                            </span>
+                        }
+                    </div>
+                </div>
+                @if (federation.numeroImmatriculation) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Numéro d'Immatriculation</label>
+                    <p class="text-slate-900">{{ federation.numeroImmatriculation }}</p>
+                </div>
+                }
+                @if (federation.numeroArrete) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Numéro d'Arrêté</label>
+                    <p class="text-slate-900">{{ federation.numeroArrete }}</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Dates et informations complémentaires -->
+        <div class="p-6 border-b border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Dates et informations complémentaires</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Date de création</label>
+                    <p class="text-slate-900">{{ federation.dateCreation }}</p>
+                </div>
+                @if (federation.description) {
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Description</label>
+                    <p class="text-slate-900">{{ federation.description }}</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="p-6 flex items-center justify-end">
+            <button (click)="openDeleteModal()"
+                class="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                Supprimer
+            </button>
+        </div>
+    </div>
+    }
+
+    <!-- Delete Confirmation Modal -->
+    @if (showDeleteModal) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" (click)="closeDeleteModal()">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4" (click)="$event.stopPropagation()">
+            <div class="flex items-center gap-3 text-red-600 mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 class="text-lg font-semibold">Confirmer la suppression</h3>
+            </div>
+            <p class="text-slate-600 mb-6">
+                Êtes-vous sûr de vouloir supprimer cette fédération ? Cette action est irréversible.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button (click)="closeDeleteModal()"
+                    class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                    Annuler
+                </button>
+                <button (click)="confirmDelete()"
+                    class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                    Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

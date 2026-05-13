@@ -1,0 +1,174 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Structures d'appui</h1>
+            <p class="text-slate-500 mt-1">Gérez les structures d'appuis des mutuelles sociales</p>
+        </div>
+        <a [routerLink]="['new']"
+            class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-2">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Ajouter une structure
+        </a>
+    </div>
+
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+        {{ error }}
+    </div>
+    }
+
+    <!-- Filtres -->
+    <div class="mb-6">
+        <div class="flex gap-4">
+            <div class="flex-1">
+                <input
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    (ngModelChange)="filterStructures()"
+                    placeholder="Rechercher par raison sociale, sigle, email..."
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500">
+            </div>
+            <div class="w-48">
+                <select
+                    [(ngModel)]="statutFilter"
+                    (ngModelChange)="filterStructures()"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    <option value="">Tous les statuts</option>
+                    <option value="ACTIVE">Actives</option>
+                    <option value="INACTIVE">Inactives</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+        @if (loading) {
+        <div class="flex items-center justify-center p-12">
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-8 h-8 border-3 border-slate-300 border-t-slate-900 rounded-full animate-spin"></div>
+                <p class="text-slate-500">Chargement...</p>
+            </div>
+        </div>
+        } @else if (filteredStructures.length === 0) {
+        <div class="text-center p-12">
+            <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-slate-900">Aucune structure</h3>
+            <p class="mt-1 text-sm text-slate-500">Commencez par créer une nouvelle structure.</p>
+        </div>
+        } @else {
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Sigle</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Raison Sociale</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Contact</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Statut</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                @for (item of filteredStructures; track item.id) {
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-slate-900">{{ item.sigle }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-slate-900">{{ item.raisonSociale }}</div>
+                        <div class="text-sm text-slate-500">{{ item.adresse }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-slate-900">{{ item.telephone }}</div>
+                        <div class="text-sm text-slate-500">{{ item.mail }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @if (item.statut === 'ACTIVE') {
+                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                            Active
+                        </span>
+                        } @else {
+                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+                            Inactive
+                        </span>
+                        }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div class="flex items-center justify-end gap-3">
+                            <a [routerLink]="[item.id]"
+                                class="text-slate-600 hover:text-slate-900 transition-colors"
+                                title="Voir les détails">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </a>
+                            <a [routerLink]="[item.id, 'edit']"
+                                class="text-blue-600 hover:text-blue-900 transition-colors"
+                                title="Modifier">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                                </svg>
+                            </a>
+                            <button (click)="openToggleModal(item)"
+                                [class]="item.statut === 'ACTIVE' ? 'text-orange-600 hover:text-orange-900' : 'text-green-600 hover:text-green-900'"
+                                class="transition-colors"
+                                [title]="item.statut === 'ACTIVE' ? 'Désactiver' : 'Activer'">
+                                @if (item.statut === 'ACTIVE') {
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                </svg>
+                                } @else {
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                }
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        }
+    </div>
+</div>
+
+<!-- Modal de confirmation de changement de statut -->
+@if (showToggleModal && structureToToggle) {
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black bg-opacity-20" (click)="closeToggleModal()"></div>
+
+    <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-xl font-semibold text-slate-900 mb-4">Confirmer le changement de statut</h3>
+        <p class="text-slate-600 mb-6">
+            Voulez-vous vraiment 
+            <strong class="text-slate-900">
+                {{ structureToToggle.statut === 'ACTIVE' ? 'désactiver' : 'activer' }}
+            </strong> 
+            la structure 
+            <strong class="text-slate-900">{{ structureToToggle.raisonSociale }}</strong> ?
+        </p>
+        <div class="flex justify-end gap-3">
+            <button (click)="closeToggleModal()"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50">
+                Annuler
+            </button>
+            <button (click)="confirmToggleStatut()"
+                [class]="structureToToggle.statut === 'ACTIVE' ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'"
+                class="px-4 py-2 text-white rounded-lg">
+                {{ structureToToggle.statut === 'ACTIVE' ? 'Désactiver' : 'Activer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

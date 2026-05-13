@@ -1,0 +1,187 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-slate-800">Détail de l'acte médical</h1>
+            <p class="text-sm text-slate-500">
+                Feuille de soins N° {{ acteMedical()?.id }}
+            </p>
+        </div>
+        <button (click)="goBack()"
+            class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+            <i data-lucide="arrow-left" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+            Retour
+        </button>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+            <div class="flex-1 text-sm text-red-600">{{ errorMessage() }}</div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <span class="ml-3 text-slate-600">Chargement...</span>
+    </div>
+    }
+
+    <!-- Content -->
+    @if (!isLoading() && acteMedical()) {
+    
+    <!-- Statut et Date -->
+    <div class="box box--stacked p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="text-sm text-slate-500 mb-1">Date de l'acte</div>
+                <div class="text-lg font-semibold text-slate-900">{{ acteMedical()!.dateActe | date:'dd/MM/yyyy' }}</div>
+            </div>
+            @if (acteMedical()!.statut) {
+            <div>
+                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium"
+                    [ngClass]="{
+                        'bg-amber-100 text-amber-800': getStatutColor(acteMedical()!.statut) === 'warning',
+                        'bg-green-100 text-green-800': getStatutColor(acteMedical()!.statut) === 'success',
+                        'bg-red-100 text-red-800': getStatutColor(acteMedical()!.statut) === 'danger',
+                        'bg-blue-100 text-blue-800': getStatutColor(acteMedical()!.statut) === 'primary'
+                    }">
+                    {{ getStatutLabel(acteMedical()!.statut) }}
+                </span>
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- Informations bénéficiaire et mutuelle sociale -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Bénéficiaire -->
+        <div class="box box--stacked p-5">
+            <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
+                    <i data-lucide="user" class="h-5 w-5 text-blue-600"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-700">Bénéficiaire</h3>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <div class="text-xs text-slate-500">Nom complet</div>
+                    <div class="text-sm font-medium text-slate-900">{{ acteMedical()!.beneficiaire.nom }} {{ acteMedical()!.beneficiaire.prenom }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500">Numéro de carte</div>
+                    <div class="text-sm font-medium text-slate-900">{{ acteMedical()!.beneficiaire.numeroCarteAdherent }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mutuelle Sociale et Convention -->
+        <div class="box box--stacked p-5">
+            <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100">
+                    <i data-lucide="building-2" class="h-5 w-5 text-green-600"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-700">Mutuelle Sociale</h3>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <div class="text-xs text-slate-500">Nom de la mutuelle sociale</div>
+                    <div class="text-sm font-medium text-slate-900">{{ acteMedical()!.mutuelle.nom }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500">Code mutuelle sociale</div>
+                    <div class="text-sm font-medium text-slate-900">{{ acteMedical()!.mutuelle.code }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500">Convention</div>
+                    <div class="text-sm font-medium text-slate-900">{{ acteMedical()!.convention.reference }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500">Taux de couverture</div>
+                    <div class="text-sm font-semibold text-green-600">{{ acteMedical()!.convention.tauxCouverture }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des actes -->
+    <div class="box box--stacked p-5">
+        <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                <i data-lucide="file-text" class="h-5 w-5 text-primary"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-700">Actes médicaux réalisés</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-slate-200">
+                        <th class="pb-3 text-xs font-medium text-slate-600 uppercase tracking-wider">Type de soins</th>
+                        <th class="pb-3 text-xs font-medium text-slate-600 uppercase tracking-wider">Service</th>
+                        <th class="pb-3 text-xs font-medium text-slate-600 uppercase tracking-wider text-right">Montant</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (ligne of acteMedical()!.lignes; track ligne.id) {
+                    <tr class="border-b border-slate-100">
+                        <td class="py-3 text-sm text-slate-900">{{ getTypeSoinsLabel(ligne.typeSoins) }}</td>
+                        <td class="py-3 text-sm text-slate-900">{{ ligne.serviceSoins || ligne.service?.nom || '-' }}</td>
+                        <td class="py-3 text-sm font-medium text-slate-900 text-right">{{ ligne.montant | number:'1.0-0' }} XOF</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Récapitulatif financier -->
+    <div class="box box--stacked p-5">
+        <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100">
+                <i data-lucide="calculator" class="h-5 w-5 text-amber-600"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-700">Récapitulatif financier</h3>
+        </div>
+
+        <div class="space-y-3">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+                <span class="text-sm text-slate-600">Montant total des soins</span>
+                <span class="text-lg font-semibold text-slate-900">{{ acteMedical()!.montantTotal | number:'1.0-0' }} XOF</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-sm text-slate-600">Part prise en charge par la mutuelle sociale ({{ acteMedical()!.convention.tauxCouverture }}%)</span>
+                <span class="text-lg font-semibold text-green-600">{{ acteMedical()!.partMutuelle | number:'1.0-0' }} XOF</span>
+            </div>
+            <div class="flex justify-between items-center pt-3 border-t-2 border-slate-300">
+                <span class="text-sm font-medium text-slate-900">Part à payer par le bénéficiaire</span>
+                <span class="text-xl font-bold text-amber-600">{{ acteMedical()!.partBeneficiaire | number:'1.0-0' }} XOF</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Métadonnées -->
+    @if (acteMedical()!.createdAt) {
+    <div class="box box--stacked p-5">
+        <div class="grid grid-cols-2 gap-4 text-sm">
+            <div>
+                <div class="text-xs text-slate-500">Créé le</div>
+                <div class="text-sm text-slate-900">{{ acteMedical()!.createdAt | date:'dd/MM/yyyy à HH:mm' }}</div>
+            </div>
+            @if (acteMedical()!.updatedAt && acteMedical()!.updatedAt !== acteMedical()!.createdAt) {
+            <div>
+                <div class="text-xs text-slate-500">Dernière modification</div>
+                <div class="text-sm text-slate-900">{{ acteMedical()!.updatedAt | date:'dd/MM/yyyy à HH:mm' }}</div>
+            </div>
+            }
+        </div>
+    </div>
+    }
+
+    }
+</div>

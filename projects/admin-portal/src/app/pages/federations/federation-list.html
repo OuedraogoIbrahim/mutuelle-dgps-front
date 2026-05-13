@@ -1,0 +1,216 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Gestion des Fédérations</h1>
+            <p class="text-gray-600 mt-1">Gérez les fédérations et leurs informations</p>
+        </div>
+        <button (click)="createFederation()"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nouvelle fédération
+        </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white border border-gray-200 rounded-lg shadow p-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Filtre Code -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Code</label>
+                <input type="text" [(ngModel)]="filterCode"
+                    placeholder="Code de la fédération..."
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+            </div>
+            
+            <!-- Filtre Nom -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Nom</label>
+                <input type="text" [(ngModel)]="filterNom"
+                    placeholder="Nom de la fédération..."
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+            </div>
+            
+            <!-- Bouton Rechercher -->
+            <div class="flex items-end">
+                <button (click)="search()"
+                    class="w-full px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Rechercher
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error }}
+    </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Table -->
+    @if (!loading && filteredFederations.length > 0) {
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Fédération
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Contact
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Date création
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                @for (federation of filteredFederations; track federation.id) {
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div>
+                            <div class="text-sm font-medium text-slate-900">{{ federation.nom }}</div>
+                            <div class="text-sm text-slate-500">
+                                <span class="font-medium">Code:</span> {{ federation.code }}
+                                @if (federation.sigle) {
+                                <span class="ml-2">• <span class="font-medium">Sigle:</span> {{ federation.sigle }}</span>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-slate-900">
+                            @if (federation.email) {
+                            <div>{{ federation.email }}</div>
+                            }
+                            @if (federation.telephone) {
+                            <div class="text-slate-500">{{ federation.telephone }}</div>
+                            }
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                        {{ federation.dateCreation | date:'dd/MM/yyyy' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div class="flex items-center justify-end gap-2">
+                            <a [routerLink]="['/federations', federation.id]"
+                                class="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                                title="Voir détails">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </a>
+                            <a [routerLink]="['/federations', federation.id, 'edit']"
+                                class="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded-lg transition-colors"
+                                title="Modifier">
+                                <i data-lucide="edit" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination and Results Count -->
+    <div class="mt-4 flex items-center justify-between">
+        <div class="text-sm text-slate-500">
+            {{ totalElements }} fédération(s) au total
+        </div>
+        
+        @if (totalPages > 1) {
+        <div class="flex items-center gap-2">
+            <button
+                (click)="previousPage()"
+                [disabled]="currentPage === 0"
+                [class.opacity-50]="currentPage === 0"
+                [class.cursor-not-allowed]="currentPage === 0"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors disabled:hover:bg-white">
+                Précédent
+            </button>
+            
+            <span class="text-sm text-slate-600">
+                Page {{ currentPage + 1 }} sur {{ totalPages }}
+            </span>
+            
+            <button
+                (click)="nextPage()"
+                [disabled]="currentPage >= totalPages - 1"
+                [class.opacity-50]="currentPage >= totalPages - 1"
+                [class.cursor-not-allowed]="currentPage >= totalPages - 1"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors disabled:hover:bg-white">
+                Suivant
+            </button>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!loading && federations.length === 0) {
+    <div class="text-center py-12 bg-white rounded-lg shadow">
+        <i data-lucide="building-2" class="w-16 h-16 mx-auto text-slate-300 mb-4"></i>
+        <h3 class="text-lg font-medium text-slate-900 mb-2">Aucune fédération trouvée</h3>
+        <p class="text-slate-500 mb-4">{{ searchQuery ? 'Essayez de modifier vos filtres' : 'Commencez par créer une fédération' }}</p>
+        @if (!searchQuery) {
+        <button (click)="createFederation()" class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800">
+            Créer la première fédération
+        </button>
+        }
+    </div>
+    }
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteModal && federationToDelete) {
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" (click)="closeDeleteModal()">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4" (click)="$event.stopPropagation()">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="flex-shrink-0 w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-6 h-6 text-red-600"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900">Confirmer la suppression</h3>
+                <p class="text-sm text-slate-500">Cette action est irréversible</p>
+            </div>
+        </div>
+
+        <div class="mb-6 p-4 bg-slate-50 rounded-lg">
+            <p class="text-sm text-slate-700">
+                Êtes-vous sûr de vouloir supprimer la fédération <strong>{{ federationToDelete.nom }}</strong> ?
+            </p>
+            <p class="text-sm text-slate-500 mt-2">
+                Code: {{ federationToDelete.code }}
+            </p>
+        </div>
+
+        <div class="flex gap-3 justify-end">
+            <button (click)="closeDeleteModal()"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                Annuler
+            </button>
+            <button (click)="confirmDelete()"
+                class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+}

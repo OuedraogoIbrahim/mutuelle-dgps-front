@@ -1,0 +1,213 @@
+<div class="container mx-auto px-4 py-6 max-w-2xl">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Nouvelle Opération Comptable</h1>
+            <p class="text-sm text-slate-500 mt-1">Créez une nouvelle opération de recette ou dépense</p>
+        </div>
+        <a [routerLink]="['/comptabilite']"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Retour
+        </a>
+    </div>
+
+    <!-- Message de succès -->
+    @if (successMessage()) {
+    <div class="mb-5 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3">
+        <i data-lucide="check-circle" class="h-5 w-5 text-success mt-0.5"></i>
+        <div class="flex-1 text-sm text-success">{{ successMessage() }}</div>
+    </div>
+    }
+
+    <!-- Message d'erreur -->
+    @if (errorMessage()) {
+    <div class="mb-5 p-4 bg-danger/10 border border-danger/30 rounded-lg flex items-start gap-3">
+        <i data-lucide="alert-circle" class="h-5 w-5 text-danger mt-0.5"></i>
+        <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+    </div>
+    }
+
+    <!-- Formulaire -->
+    <form [formGroup]="operationForm" (ngSubmit)="onSubmit()">
+        <div class="box box--stacked p-6 mb-6">
+            <!-- Section: Date & Informations générales -->
+            <div class="mb-6">
+                <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                        <i data-lucide="calendar" class="h-5 w-5 text-primary"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">Informations générales</h3>
+                </div>
+
+                <!-- Date Operation -->
+                <div class="mb-4">
+                    <label for="dateOperation" class="block text-sm font-medium text-slate-700 mb-2">
+                        Date de l'opération <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        id="dateOperation"
+                        type="date"
+                        formControlName="dateOperation"
+                        class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        [ngClass]="isFieldInvalid('dateOperation') ? 'border-danger' : ''"
+                    />
+                    @if (isFieldInvalid('dateOperation')) {
+                    <p class="mt-1 text-xs text-danger">{{ getFieldError('dateOperation') }}</p>
+                    }
+                </div>
+
+                <!-- Libellé -->
+                <div class="mb-4">
+                    <label for="libelle" class="block text-sm font-medium text-slate-700 mb-2">
+                        Libellé <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        id="libelle"
+                        type="text"
+                        placeholder="Ex: Achat de fournitures médicales"
+                        formControlName="libelle"
+                        class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        [ngClass]="isFieldInvalid('libelle') ? 'border-danger' : ''"
+                    />
+                    @if (isFieldInvalid('libelle')) {
+                    <p class="mt-1 text-xs text-danger">{{ getFieldError('libelle') }}</p>
+                    }
+                </div>
+
+                <!-- Référence Externe -->
+                <div class="mb-4">
+                    <label for="referenceExterne" class="block text-sm font-medium text-slate-700 mb-2">
+                        Référence externe
+                    </label>
+                    <input
+                        id="referenceExterne"
+                        type="text"
+                        placeholder="Ex: FACT-2026-001"
+                        formControlName="referenceExterne"
+                        class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        [ngClass]="isFieldInvalid('referenceExterne') ? 'border-danger' : ''"
+                    />
+                    @if (isFieldInvalid('referenceExterne')) {
+                    <p class="mt-1 text-xs text-danger">{{ getFieldError('referenceExterne') }}</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Section: Opération -->
+            <div class="mb-6">
+                <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                        <i data-lucide="file-text" class="h-5 w-5 text-primary"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">Détails de l'opération</h3>
+                </div>
+
+                <!-- Nature Operation -->
+                <div class="mb-4">
+                    <label for="natureId" class="block text-sm font-medium text-slate-700 mb-2">
+                        Nature d'opération <span class="text-danger">*</span>
+                    </label>
+                    <div class="relative">
+                        <select
+                            id="natureId"
+                            formControlName="natureId"
+                            class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none"
+                            [ngClass]="isFieldInvalid('natureId') ? 'border-danger' : ''"
+                        >
+                            <option value="">-- Sélectionnez une nature --</option>
+                            @for (nature of getFilteredNatures(); track nature.id) {
+                                <option [value]="nature.id">
+                                    {{ nature.intitule }} ({{ nature.sens === 'RECETTE' ? '↑ RECETTE' : '↓ DÉPENSE' }})
+                                </option>
+                            }
+                        </select>
+                        <i data-lucide="chevron-down" class="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"></i>
+                    </div>
+                    @if (isFieldInvalid('natureId')) {
+                    <p class="mt-1 text-xs text-danger">{{ getFieldError('natureId') }}</p>
+                    }
+                </div>
+
+                <!-- Montant -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="montant" class="block text-sm font-medium text-slate-700 mb-2">
+                            Montant (FCFA) <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            id="montant"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            placeholder="0.00"
+                            formControlName="montant"
+                            (input)="updateMontant()"
+                            class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
+                            [ngClass]="isFieldInvalid('montant') ? 'border-danger' : ''"
+                        />
+                        @if (isFieldInvalid('montant')) {
+                        <p class="mt-1 text-xs text-danger">{{ getFieldError('montant') }}</p>
+                        }
+                    </div>
+
+                    <!-- Montant affiché formaté -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Montant formaté</label>
+                        <div class="flex items-center px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm text-slate-600 font-medium">
+                            {{ getFormattedAmount(montantOperation()) }} FCFA
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Description -->
+            <div class="mb-6">
+                <div class="mb-4 flex items-center gap-3 border-b border-slate-200 pb-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                        <i data-lucide="file-text" class="h-5 w-5 text-primary"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">Informations supplémentaires</h3>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="description" class="block text-sm font-medium text-slate-700 mb-2">
+                        Description
+                    </label>
+                    <textarea
+                        id="description"
+                        placeholder="Détails supplémentaires sur cette opération..."
+                        formControlName="description"
+                        rows="4"
+                        class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                    ></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3">
+            <button
+                type="submit"
+                [disabled]="isSaving()"
+                class="flex-1 px-6 py-2.5 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+                @if (isSaving()) {
+                <i data-lucide="loader" class="inline h-4 w-4 mr-2 animate-spin"></i>
+                Enregistrement...
+                } @else {
+                Enregistrer l'opération
+                }
+            </button>
+            <button
+                type="button"
+                (click)="resetForm()"
+                class="px-6 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
+            >
+                <i data-lucide="rotate-ccw" class="inline h-4 w-4 mr-2"></i>
+                Réinitialiser
+            </button>
+        </div>
+    </form>
+</div>

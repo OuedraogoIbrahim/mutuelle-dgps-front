@@ -1,0 +1,91 @@
+/* Initiative Mutuelle Details Component Styles */
+
+:host {
+  display: block;
+}
+
+.container {
+  max-width: 1200px;
+}
+
+/* Section styling */
+.section-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+}
+
+/* Header styling */
+.header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.header-title {
+  font-size: 1.875rem;
+  font-weight: bold;
+  color: #0f172a;
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  border-radius: 9999px;
+}
+
+.status-badge.mutuelle {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge.federation {
+  background-color: #e9d5ff;
+  color: #6d28d9;
+}
+
+.status-badge.union {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+/* Links */
+a {
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Form elements */
+input,
+select,
+textarea {
+  background-color: white;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  ring: 2px solid #3b82f6;
+}
+
+/* Buttons */
+button {
+  transition: all 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

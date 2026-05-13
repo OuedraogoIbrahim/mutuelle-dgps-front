@@ -1,0 +1,220 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <!-- Header with Back Button -->
+    <div class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <a routerLink="/dashboard"
+                class="inline-flex items-center gap-2 px-4 py-2 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors mb-4">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Retour au dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+        <div class="flex items-center justify-center py-20">
+            <div class="text-center">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
+                <p class="mt-4 text-slate-600">Chargement des détails...</p>
+            </div>
+        </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !loading()) {
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-red-50 border-2 border-red-200 rounded-lg p-6 text-center">
+                <p class="text-red-700 font-semibold">{{ error() }}</p>
+                <a routerLink="/dashboard"
+                    class="mt-4 inline-block px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors">
+                    Retour au dashboard
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Content -->
+    @if (!loading() && mutuelle()) {
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <!-- Header Section -->
+            <div class="bg-white rounded-xl border-2 border-slate-100 overflow-hidden mb-8">
+                <div class="bg-gradient-to-r from-teal-500 to-teal-600 px-8 py-8">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h1 class="text-4xl font-bold text-white">{{ mutuelle()!.nom }}</h1>
+                            <p class="text-teal-100 text-lg mt-2">{{ mutuelle()!.abbreviation }}</p>
+                        </div>
+                        @if (mutuelle()!.estAgreee) {
+                            <span class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold">Agréée</span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Info Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-8">
+                    <!-- Code -->
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <p class="text-sm text-slate-600 font-semibold">Code</p>
+                        <p class="text-xl font-bold text-slate-900 mt-2">{{ mutuelle()!.code }}</p>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <p class="text-sm text-slate-600 font-semibold">Type</p>
+                        <p class="text-xl font-bold text-slate-900 mt-2">{{ mutuelle()!.type }}</p>
+                    </div>
+
+                    <!-- Catégorie -->
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <p class="text-sm text-slate-600 font-semibold">Catégorie</p>
+                        <p class="text-xl font-bold text-slate-900 mt-2">{{ mutuelle()!.categorie }}</p>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <p class="text-sm text-slate-600 font-semibold">Statut</p>
+                        <p class="text-xl font-bold text-green-600 mt-2">{{ mutuelle()!.statut }}</p>
+                    </div>
+
+                    <!-- Durée Observation -->
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <p class="text-sm text-slate-600 font-semibold">Durée observation</p>
+                        <p class="text-xl font-bold text-slate-900 mt-2">{{ mutuelle()!.dureeObservationMois }} mois</p>
+                    </div>
+
+                    <!-- Cotisation -->
+                    <div class="bg-slate-50 rounded-lg p-4 border-2 border-teal-200">
+                        <p class="text-sm text-slate-600 font-semibold">Montant cotisation</p>
+                        <p class="text-xl font-bold text-teal-600 mt-2">{{ mutuelle()!.montantCotisation | number:'1.0-0' }} F CFA</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact & Location Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Contact Info -->
+                <div class="bg-white rounded-xl border-2 border-slate-100 p-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6">Informations de contact</h2>
+                    <div class="space-y-4">
+                        <!-- Email -->
+                        <div>
+                            <p class="text-sm text-slate-600 font-semibold">Email</p>
+                            <a [href]="'mailto:' + mutuelle()!.mail"
+                                class="text-lg text-teal-600 hover:text-teal-700 break-words">{{ mutuelle()!.mail }}</a>
+                        </div>
+
+                        <!-- Téléphone -->
+                        <div>
+                            <p class="text-sm text-slate-600 font-semibold">Téléphone</p>
+                            <a [href]="'tel:' + mutuelle()!.telephone"
+                                class="text-lg text-teal-600 hover:text-teal-700">{{ mutuelle()!.telephone }}</a>
+                        </div>
+
+                        <!-- Site Web -->
+                        @if (mutuelle()!.siteWeb) {
+                            <div>
+                                <p class="text-sm text-slate-600 font-semibold">Site web</p>
+                                <a [href]="mutuelle()!.siteWeb" target="_blank"
+                                    class="text-lg text-teal-600 hover:text-teal-700 break-words">{{ mutuelle()!.siteWeb }}</a>
+                            </div>
+                        }
+
+                        <!-- Adresse -->
+                        <div>
+                            <p class="text-sm text-slate-600 font-semibold">Adresse</p>
+                            <p class="text-lg text-slate-900">{{ mutuelle()!.adresse }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Info -->
+                <div class="bg-white rounded-xl border-2 border-slate-100 p-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6">Localisation</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-sm text-slate-600 font-semibold">Région</p>
+                            <p class="text-lg text-slate-900">{{ mutuelle()!.regionNom }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-600 font-semibold">Province</p>
+                            <p class="text-lg text-slate-900">{{ mutuelle()!.provinceName }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-600 font-semibold">Commune</p>
+                            <p class="text-lg text-slate-900">{{ mutuelle()!.communeName }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            @if (!loading() && mutuelle()) {
+                <div class="bg-white rounded-xl border-2 border-slate-100 p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-8">Statistiques</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Total Adhérents -->
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border-l-4 border-blue-500">
+                            <p class="text-sm text-blue-600 font-semibold">Total Adhérents</p>
+                            <p class="text-3xl font-bold text-blue-700 mt-2">{{ mutuelle()!.totalAdherents | number }}</p>
+                        </div>
+
+                        <!-- Personnes à Charge -->
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border-l-4 border-purple-500">
+                            <p class="text-sm text-purple-600 font-semibold">Personnes à charge</p>
+                            <p class="text-3xl font-bold text-purple-700 mt-2">{{ mutuelle()!.totalPersonnesACharge | number }}</p>
+                        </div>
+
+                        <!-- Total Bénéficiaires -->
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border-l-4 border-green-500">
+                            <p class="text-sm text-green-600 font-semibold">Total Bénéficiaires</p>
+                            <p class="text-3xl font-bold text-green-700 mt-2">{{ mutuelle()!.totalBeneficiaires | number }}</p>
+                        </div>
+
+                        <!-- Bénéficiaires à jour -->
+                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-6 border-l-4 border-yellow-500">
+                            <p class="text-sm text-yellow-600 font-semibold">Bénéficiaires à jour</p>
+                            <p class="text-3xl font-bold text-yellow-700 mt-2">{{ mutuelle()!.totalBeneficiairesAJour | number }}</p>
+                        </div>
+
+                        <!-- Total Packs -->
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-6 border-l-4 border-indigo-500">
+                            <p class="text-sm text-indigo-600 font-semibold">Packs disponibles</p>
+                            <p class="text-3xl font-bold text-indigo-700 mt-2">{{ mutuelle()!.totalPacks | number }}</p>
+                        </div>
+
+                        <!-- Centres de Santé -->
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-6 border-l-4 border-red-500">
+                            <p class="text-sm text-red-600 font-semibold">Centres de santé</p>
+                            <p class="text-3xl font-bold text-red-700 mt-2">{{ mutuelle()!.totalCentresSante | number }}</p>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Packs Section -->
+            @if (!loading() && mutuelle() && mutuelle()!.packs && mutuelle()!.packs.length > 0) {
+                <div class="bg-white rounded-xl border-2 border-slate-100 p-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-8">Packs disponibles</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        @for (pack of mutuelle()!.packs; track pack.id) {
+                            <div class="border-2 border-slate-200 rounded-lg p-6 hover:border-teal-300 transition-colors">
+                                <div class="flex items-start justify-between mb-4">
+                                    <h3 class="text-lg font-bold text-slate-900">{{ pack.libelle }}</h3>
+                                    @if (pack.statut === 'ACTIVE') {
+                                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">Actif</span>
+                                    } @else {
+                                        <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-semibold">Inactif</span>
+                                    }
+                                </div>
+                                <p class="text-slate-600 mb-4">{{ pack.description }}</p>
+                                <p class="text-2xl font-bold text-teal-600">{{ pack.prix | number:'1.0-0' }} F CFA</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

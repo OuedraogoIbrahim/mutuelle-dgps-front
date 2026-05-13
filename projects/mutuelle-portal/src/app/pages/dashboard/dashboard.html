@@ -1,0 +1,187 @@
+﻿<div class="space-y-6">
+    <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-green-700">Tableau de bord</h1>
+            @if (nomMutuelle()) {
+                <p class="text-sm text-slate-500 mt-1">{{ nomMutuelle() }}</p>
+            }
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="flex items-center justify-center py-16">
+        <div class="flex flex-col items-center gap-3 text-slate-500">
+            <div class="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-green-600"></div>
+            <span>Chargement des données du dashboard...</span>
+        </div>
+    </div>
+    }
+    @else if (errorMessage()) {
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+            <p class="text-sm text-red-800">{{ errorMessage() }}</p>
+        </div>
+    </div>
+    }
+    @else {
+               <p class="text-sm text-slate-500">Effectifs</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mr-4">
+                    <i data-lucide="users" class="stroke-[1] h-6 w-6 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Adhérents</div>
+                    <div class="text-2xl font-medium mt-0.5">{{ totalAdherents() }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-pink-600">Femmes:</span>
+                            <span>{{ adherentsFemmes() }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-blue-600">Hommes:</span>
+                            <span>{{ adherentsHommes() }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-info/10 mr-4">
+                    <i data-lucide="user-plus" class="stroke-[1] h-6 w-6 text-info"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Personnes prises en charge</div>
+                    <div class="text-2xl font-medium mt-0.5 text-info">{{ totalPersonnesACharge() }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-pink-600">Femmes:</span>
+                            <span>{{ personnesAChargeFemmes() }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-blue-600">Hommes:</span>
+                            <span>{{ personnesAChargeHommes() }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mr-4">
+                    <i data-lucide="users" class="stroke-[1] h-6 w-6 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Bénéficiaires</div>
+                    <div class="text-2xl font-medium mt-0.5 text-primary">{{ totalBeneficiaires() }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-pink-600">Femmes:</span>
+                            <span>{{ totalFemmes() }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-blue-600">Hommes:</span>
+                            <span>{{ totalHommes() }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+          <p class="text-sm text-slate-500">Finance</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-warning/10 mr-4">
+                    <i data-lucide="wallet" class="stroke-[1] h-6 w-6 text-warning"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Adhésions (année en cours)</div>
+                    <div class="text-2xl font-medium mt-0.5 text-warning">
+                        {{ montantAdhesionsAnneeEnCours() > 0 ? (montantAdhesionsAnneeEnCours() | number:'1.0-0') + ' XOF' : '0 XOF' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-info/10 mr-4">
+                    <i data-lucide="piggy-bank" class="stroke-[1] h-6 w-6 text-info"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Cotisations (année en cours)</div>
+                    <div class="text-2xl font-medium mt-0.5 text-info">
+                        {{ montantCotisationsAnneeEnCours() > 0 ? (montantCotisationsAnneeEnCours() | number:'1.0-0') + ' XOF' : '0 XOF' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+    </div>
+
+
+    <p class="text-sm text-slate-500">Paiement de prestations</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 mr-4">
+                    <i data-lucide="banknote" class="stroke-[1] h-6 w-6 text-purple-600"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Montant total</div>
+                    <div class="text-2xl font-medium mt-0.5 text-purple-600">
+                        {{ montantTotalRemboursements() > 0 ? (montantTotalRemboursements() | number:'1.0-0') + ' XOF' : '0 XOF' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mr-4">
+                    <i data-lucide="check-circle" class="stroke-[1] h-6 w-6 text-green-600"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Déjà remboursé</div>
+                    <div class="text-2xl font-medium mt-0.5 text-green-600">
+                        {{ montantDejaRembourse() > 0 ? (montantDejaRembourse() | number:'1.0-0') + ' XOF' : '0 XOF' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 mr-4">
+                    <i data-lucide="clock" class="stroke-[1] h-6 w-6 text-orange-600"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Restant à payer</div>
+                    <div class="text-2xl font-medium mt-0.5 text-orange-600">
+                        {{ montantRestantAPayer() > 0 ? (montantRestantAPayer() | number:'1.0-0') + ' XOF' : '0 XOF' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+    </div>
+    }
+</div>

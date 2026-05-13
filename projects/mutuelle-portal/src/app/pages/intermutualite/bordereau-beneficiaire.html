@@ -1,0 +1,538 @@
+<div class="p-6 bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-900 mb-2">Factures à Valider</h1>
+    <p class="text-slate-600">Approuvez et enregistrez les paiements des factures reçues</p>
+  </div>
+
+  <!-- Filtres -->
+  <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+    <div class="grid grid-cols-4 gap-4 mb-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Statut</label>
+        <select [(ngModel)]="filtreStatut" 
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500">
+          <option value="">Tous les statuts</option>
+          <option value="SOUMIS">Soumis</option>
+          <option value="ENVOYE">En attente</option>
+          <option value="VALIDE">Validé</option>
+          <option value="PARTIELLEMENT_PAYE">Partiellement payé</option>
+          <option value="REMBOURSE">Remboursé</option>
+          <option value="REJETE">Rejeté</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Date début</label>
+        <input type="date" [(ngModel)]="filtreDebut" 
+               class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Date fin</label>
+        <input type="date" [(ngModel)]="filtreFin" 
+               class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500">
+      </div>
+      <div class="flex items-end gap-2">
+        <button (click)="applyFilters()" 
+                class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Filtrer</button>
+        <button (click)="resetFilters()" 
+                class="flex-1 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table des bordereaux -->
+  <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+    @if (isLoading()) {
+      <div class="p-8 text-center text-slate-500">
+        Chargement des bordereaux...
+      </div>
+    } @else if (bordereaux().length === 0) {
+      <div class="p-8 text-center text-slate-500">
+        Aucune facture à traiter
+      </div>
+    } @else {
+      <table class="w-full">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="px-6 py-4 text-left text-sm font-medium text-slate-700">Référence</th>
+            <th class="px-6 py-4 text-left text-sm font-medium text-slate-700">Mutuelle Prestataire</th>
+            <th class="px-6 py-4 text-left text-sm font-medium text-slate-700">Période</th>
+            <th class="px-6 py-4 text-left text-sm font-medium text-slate-700">Actes</th>
+            <th class="px-6 py-4 text-right text-sm font-medium text-slate-700">Montant Total</th>
+            <th class="px-6 py-4 text-right text-sm font-medium text-slate-700">Montant Payé</th>
+            <th class="px-6 py-4 text-center text-sm font-medium text-slate-700">Statut</th>
+            <th class="px-6 py-4 text-center text-sm font-medium text-slate-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @for (bordereau of bordereaux(); track bordereau.id) {
+            <tr class="hover:bg-slate-50 transition">
+              <td class="px-6 py-4 text-sm font-medium text-slate-900">{{ bordereau.reference }}</td>
+              <td class="px-6 py-4 text-sm text-slate-600">{{ bordereau.mutuelleCreancierNom }}</td>
+              <td class="px-6 py-4 text-sm text-slate-600">
+                {{ bordereau.dateDebut | date:'dd/MM/yyyy' }} - {{ bordereau.dateFin | date:'dd/MM/yyyy' }}
+              </td>
+              <td class="px-6 py-4 text-sm text-center text-slate-600">{{ bordereau.nombreActes }}</td>
+              <td class="px-6 py-4 text-sm font-semibold text-right text-slate-900">
+                {{ bordereau.montantTotal | formatAmount }}
+              </td>
+              <td class="px-6 py-4 text-sm font-semibold text-right" 
+                  [ngClass]="bordereau.montantPaye >= bordereau.montantTotal ? 'text-green-600' : 'text-orange-600'">
+                {{ bordereau.montantPaye | formatAmount }}
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span [ngClass]="getStatutColor(bordereau.statut)" 
+                      class="px-3 py-1 rounded-full text-xs font-medium">
+                  {{ getStatutLabel(bordereau.statut) }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center text-sm">
+                <button (click)="openDetailModal(bordereau)" 
+                        class="text-green-600 hover:text-green-800 font-medium mr-3">
+                  Détails
+                </button>
+                @if (canApprove(bordereau)) {
+                  <button (click)="openApprovalModal(bordereau)" 
+                          class="text-green-600 hover:text-green-800 font-medium mr-3">
+                    Approuver
+                  </button>
+                }
+                @if (canReject(bordereau)) {
+                  <button (click)="openRejectModal(bordereau)" 
+                          class="text-red-600 hover:text-red-800 font-medium mr-3">
+                    Rejeter
+                  </button>
+                }
+                @if (canPay(bordereau)) {
+                  <button (click)="openPaymentModal(bordereau)" 
+                          class="text-purple-600 hover:text-purple-800 font-medium">
+                    Payer
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <!-- Pagination -->
+    @if (!isLoading() && bordereaux().length > 0) {
+      <div class="flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50">
+        <div class="text-sm text-slate-600">
+          Affichage {{ currentPage() * pageSize() + 1 }} à {{ Math.min((currentPage() + 1) * pageSize(), totalElements()) }} sur {{ totalElements() }} bordereaux
+        </div>
+        <div class="flex items-center gap-2">
+          <button (click)="previousPage()" [disabled]="currentPage() === 0"
+              class="inline-flex items-center px-3 py-2 rounded-md text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+
+          @for (page of [0, 1, 2, 3, 4]; track page) {
+          @if (page < totalPages()) {
+          <button (click)="goToPage(page)" 
+              [ngClass]="currentPage() === page ? 'bg-green-600 text-white border-green-600' : 'border-slate-200 text-slate-600 hover:bg-slate-100'"
+              class="inline-flex items-center justify-center w-10 h-10 rounded-md text-sm font-medium border transition">
+              {{ page + 1 }}
+          </button>
+          }
+          }
+
+          <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1"
+              class="inline-flex items-center px-3 py-2 rounded-md text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Modale Détail -->
+  @if (showDetailModal() && selectedBordereau()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="sticky top-0 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200 p-6">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h2 class="text-3xl font-bold text-green-900 mb-1">{{ selectedBordereau()!.reference }}</h2>
+              <p class="text-sm text-green-700">Facture inter-mutuelle - Bénéficiaire</p>
+            </div>
+            <span [ngClass]="getStatutColor(selectedBordereau()!.statut)" 
+                  class="px-4 py-2 rounded-full text-sm font-bold">
+              {{ getStatutLabel(selectedBordereau()!.statut) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-6 space-y-6">
+          <!-- Section Mutuelles -->
+          <div class="grid grid-cols-2 gap-6">
+            <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+              <p class="text-xs font-semibold text-blue-700 mb-2">MUTUELLE CRÉANCIÈRE</p>
+              <p class="text-lg font-bold text-blue-900">{{ selectedBordereau()!.mutuelleCreancierNom }}</p>
+            </div>
+            <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
+              <p class="text-xs font-semibold text-orange-700 mb-2">MUTUELLE DÉBITRICE</p>
+              <p class="text-lg font-bold text-orange-900">{{ selectedBordereau()!.mutuelleDebictriceNom }}</p>
+            </div>
+          </div>
+
+          <!-- Section Dates et Periode -->
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <p class="text-xs font-semibold text-slate-600 mb-3">PÉRIODE</p>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-slate-600">Début</p>
+                <p class="text-lg font-semibold text-slate-900">{{ selectedBordereau()!.dateDebut | date:'dd/MM/yyyy' }}</p>
+              </div>
+              <div class="text-2xl text-slate-400">→</div>
+              <div>
+                <p class="text-sm text-slate-600">Fin</p>
+                <p class="text-lg font-semibold text-slate-900">{{ selectedBordereau()!.dateFin | date:'dd/MM/yyyy' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Montants -->
+          <div class="grid grid-cols-3 gap-4">
+            <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+              <p class="text-xs font-semibold text-green-700 mb-2">MONTANT TOTAL</p>
+              <p class="text-2xl font-bold text-green-900">{{ selectedBordereau()!.montantTotal | formatAmount }}</p>
+            </div>
+            <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+              <p class="text-xs font-semibold text-purple-700 mb-2">MONTANT PAYÉ</p>
+              <p class="text-2xl font-bold text-purple-900">{{ selectedBordereau()!.montantPaye | formatAmount }}</p>
+            </div>
+            <div class="bg-indigo-50 rounded-lg p-4 border border-indigo-200">
+              <p class="text-xs font-semibold text-indigo-700 mb-2">SOLDE RESTANT</p>
+              <p class="text-2xl font-bold text-indigo-900">{{ (selectedBordereau()!.montantTotal - selectedBordereau()!.montantPaye) | formatAmount }}</p>
+            </div>
+          </div>
+
+          <!-- Section Informations -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">NOMBRE D'ACTES</p>
+              <p class="text-2xl font-bold text-slate-900">{{ selectedBordereau()!.nombreActes }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">DATE CRÉATION</p>
+              <p class="text-sm font-semibold text-slate-900">{{ selectedBordereau()!.dateCreation | date:'dd/MM/yyyy' }}</p>
+            </div>
+          </div>
+
+          <!-- Historique des paiements -->
+          @if (isLoadingPayments() === false && getPaymentHistoryForBordereau(selectedBordereau()!.id).length > 0) {
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-4">📋 HISTORIQUE DES PAIEMENTS</h3>
+              <div class="space-y-3">
+                @for (paiement of getPaymentHistoryForBordereau(selectedBordereau()!.id); track paiement.id) {
+                  <div class="bg-white rounded-lg p-3 border border-slate-200">
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <p class="font-bold text-green-600">{{ paiement.montant }}</p>
+                        <p class="text-xs text-slate-500">{{ paiement.datePaiement | date:'dd/MM/yyyy HH:mm' }}</p>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-xs font-semibold text-slate-700">{{ paiement.modePaiement }}</p>
+                        @if (paiement.referencePaiement) {
+                          <p class="text-xs text-slate-500">{{ paiement.referencePaiement }}</p>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Observations si exists -->
+          @if (selectedBordereau()!.observations) {
+            <div class="bg-amber-50 rounded-lg p-4 border border-amber-200">
+              <p class="text-xs font-semibold text-amber-700 mb-2">OBSERVATIONS</p>
+              <p class="text-sm text-amber-900">{{ selectedBordereau()!.observations }}</p>
+            </div>
+          }
+        </div>
+
+        <!-- Footer -->
+        <div class="sticky bottom-0 bg-slate-50 border-t border-slate-200 p-6 flex gap-3">
+          <button (click)="closeDetailModal()" 
+                  class="flex-1 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition">
+            Fermer
+          </button>
+          @if (canApprove(selectedBordereau()!)) {
+            <button (click)="openApprovalModal(selectedBordereau()!)" 
+                    class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition">
+              Approuver
+            </button>
+          }
+          @if (canReject(selectedBordereau()!)) {
+            <button (click)="openRejectModal(selectedBordereau()!)" 
+                    class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium transition">
+              Rejeter
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modale Approbation -->
+  @if (showApprovalModal() && approvalBordereau()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200 p-6">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="text-3xl font-bold text-green-900 mb-1">✓ Approuver le Bordereau</h2>
+              <p class="text-sm text-green-700">{{ approvalBordereau()!.reference }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-6 space-y-6">
+          <!-- Avertissement -->
+          <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+            <p class="text-sm font-semibold text-green-800 mb-2">✓ Action d'approbation</p>
+            <p class="text-sm text-green-700">
+              Vous confirmez que les actes médicaux de ce bordereau ont été vérifiés et sont conformes.
+            </p>
+          </div>
+
+          <!-- Récapitulatif -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">MONTANT TOTAL</p>
+              <p class="text-2xl font-bold text-slate-900">{{ approvalBordereau()!.montantTotal | formatAmount }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">NOMBRE D'ACTES</p>
+              <p class="text-2xl font-bold text-slate-900">{{ approvalBordereau()!.nombreActes }}</p>
+            </div>
+          </div>
+
+          <!-- Détails -->
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200 space-y-3">
+            <div class="flex justify-between">
+              <p class="text-sm text-slate-600">Référence</p>
+              <p class="font-semibold text-slate-900">{{ approvalBordereau()!.reference }}</p>
+            </div>
+            <div class="flex justify-between">
+              <p class="text-sm text-slate-600">Période</p>
+              <p class="font-semibold text-slate-900">
+                {{ approvalBordereau()!.dateDebut | date:'dd/MM/yyyy' }} - 
+                {{ approvalBordereau()!.dateFin | date:'dd/MM/yyyy' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 p-6 flex gap-3">
+          <button (click)="closeApprovalModal()" 
+                  class="flex-1 px-4 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition">
+            Annuler
+          </button>
+          <button (click)="approveBordereau()" 
+                  [disabled]="isSubmittingAction()"
+                  class="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition">
+            {{ isSubmittingAction() ? '⏳ Approbation...' : '✓ Confirmer l\'Approbation' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modale Rejet -->
+  @if (showRejectModal() && rejectBordereau()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="sticky top-0 bg-gradient-to-r from-red-50 to-red-100 border-b border-red-200 p-6">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="text-3xl font-bold text-red-900 mb-1">⛔ Rejeter le Bordereau</h2>
+              <p class="text-sm text-red-700">{{ rejectBordereau()!.reference }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-6 space-y-6">
+          <!-- Informations du bordereau -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">MONTANT CONCERNÉ</p>
+              <p class="text-2xl font-bold text-slate-900">{{ rejectBordereau()!.montantTotal | formatAmount }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">NOMBRE D'ACTES</p>
+              <p class="text-2xl font-bold text-slate-900">{{ rejectBordereau()!.nombreActes }}</p>
+            </div>
+          </div>
+
+          <!-- Avertissement -->
+          <div class="bg-red-50 rounded-lg p-4 border border-red-200">
+            <p class="text-sm font-semibold text-red-800 mb-2">⚠️ Attention</p>
+            <p class="text-sm text-red-700">
+              Le rejet de ce bordereau va marquer tous les actes comme refusés. Cette action ne peut pas être annulée.
+            </p>
+          </div>
+
+          <!-- Motif du rejet -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">📋 Motif du rejet</label>
+            <textarea [(ngModel)]="rejectMotif" 
+                      placeholder="Entrez le motif du rejet (ex: Actes invalides, dates incorrectes, factures manquantes...)"
+                      rows="4"
+                      class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none">
+            </textarea>
+            <div class="flex justify-between items-center mt-2">
+              <p class="text-xs text-slate-500">Obligatoire - Expliquez les raisons du rejet</p>
+              <p class="text-xs font-medium" 
+                 [ngClass]="rejectMotif().length > 500 ? 'text-red-600' : 'text-slate-500'">
+                {{ rejectMotif().length || 0 }}/500
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="sticky bottom-0 bg-slate-50 border-t border-slate-200 p-6 flex gap-3">
+          <button (click)="closeRejectModal()" 
+                  class="flex-1 px-4 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition">
+            Annuler
+          </button>
+          <button (click)="rejectBordereauConfirm()" 
+                  [disabled]="isSubmittingAction() || !rejectMotif() || rejectMotif().trim().length === 0"
+                  class="flex-1 px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition">
+            {{ isSubmittingAction() ? '⏳ Rejet en cours...' : '✓ Confirmer le Rejet' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modale Paiement -->
+  @if (showPaymentModal() && paymentBordereau()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="sticky top-0 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200 p-6">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="text-3xl font-bold text-green-900 mb-1">💳 Enregistrer un Paiement</h2>
+              <p class="text-sm text-green-700">{{ paymentBordereau()!.reference }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="p-6 space-y-6">
+          <!-- Section Synthèse des montants -->
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <p class="text-xs font-semibold text-slate-600 mb-4">SYNTHÈSE FINANCIÈRE</p>
+            <div class="grid grid-cols-3 gap-4">
+              <div class="bg-white rounded-lg p-3 border border-slate-200">
+                <p class="text-xs text-slate-600 font-medium">Montant Total</p>
+                <p class="text-xl font-bold text-slate-900 mt-1">{{ paymentBordereau()!.montantTotal | formatAmount }}</p>
+              </div>
+              <div class="bg-green-50 rounded-lg p-3 border border-green-200">
+                <p class="text-xs text-green-700 font-medium">Montant Payé</p>
+                <p class="text-xl font-bold text-green-600 mt-1">{{ paymentBordereau()!.montantPaye | formatAmount }}</p>
+              </div>
+              <div class="bg-orange-50 rounded-lg p-3 border border-orange-200">
+                <p class="text-xs text-orange-700 font-medium">À Payer</p>
+                <p class="text-xl font-bold text-orange-600 mt-1">
+                  {{ (paymentBordereau()!.montantTotal - paymentBordereau()!.montantPaye) | formatAmount }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barre de progression -->
+          <div class="bg-white rounded-lg p-4 border border-slate-200">
+            <div class="flex justify-between items-center mb-2">
+              <p class="text-sm font-semibold text-slate-700">Progression du paiement</p>
+              <p class="text-sm font-bold text-green-600">
+                {{ Math.round((paymentBordereau()!.montantPaye / paymentBordereau()!.montantTotal) * 100) }}%
+              </p>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2">
+              <div class="bg-green-600 h-2 rounded-full transition-all duration-300" 
+                   [style.width.%]="(paymentBordereau()!.montantPaye / paymentBordereau()!.montantTotal) * 100">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Saisie du paiement -->
+          <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+            <p class="text-xs font-semibold text-blue-700 mb-4">NOUVEAU PAIEMENT</p>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">💰 Montant à payer</label>
+                <div class="relative">
+                  <input type="number" 
+                         [(ngModel)]="paymentMontant" 
+                         step="0.01"
+                         placeholder="Entrez le montant"
+                         class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                  <span class="absolute right-4 top-3 text-slate-500 text-sm">FCFA</span>
+                </div>
+                @if (paymentMontant() > (paymentBordereau()!.montantTotal - paymentBordereau()!.montantPaye)) {
+                  <p class="text-xs text-red-600 mt-1">⚠️ Le montant dépasse le solde restant</p>
+                }
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">🏦 Mode de paiement</label>
+                <select [(ngModel)]="paymentMode" 
+                        class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                  @for (mode of modesPaiement; track mode.value) {
+                    <option [value]="mode.value">{{ mode.label }}</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">📋 Référence du paiement</label>
+                <input type="text" 
+                       [(ngModel)]="paymentReference" 
+                       placeholder="Ex: VIR-2026-03-30-001"
+                       class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm">
+                <p class="text-xs text-slate-500 mt-1">Optionnel - Numéro de référence du virement ou chèque</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">📝 Observations</label>
+                <textarea [(ngModel)]="paymentObservations" 
+                          placeholder="Ajoutez des notes sur ce paiement..."
+                          rows="2"
+                          class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm">
+                </textarea>
+                <p class="text-xs text-slate-500 mt-1">Optionnel</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="sticky bottom-0 bg-slate-50 border-t border-slate-200 p-6 flex gap-3">
+          <button (click)="closePaymentModal()" 
+                  class="flex-1 px-4 py-3 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition">
+            Annuler
+          </button>
+          <button (click)="recordPayment()" 
+                  [disabled]="isSubmittingAction() || !paymentMontant() || paymentMontant() <= 0"
+                  class="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition">
+            {{ isSubmittingAction() ? '⏳ Enregistrement...' : '✓ Enregistrer le Paiement' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }

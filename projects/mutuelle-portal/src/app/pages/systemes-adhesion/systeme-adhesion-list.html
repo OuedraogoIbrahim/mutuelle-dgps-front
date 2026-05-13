@@ -1,0 +1,234 @@
+<div class="space-y-6">
+    <div class="rounded-3xl border border-slate-200/70 bg-gradient-to-br from-slate-50 via-white to-white p-6 shadow-sm">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center">
+            <div class="flex-1">
+                <h1 class="text-2xl font-semibold text-slate-800">Système d'Adhésion</h1>
+                <p class="text-sm text-slate-500">Gérez les différents systèmes d'adhésion de votre mutuelle sociale</p>
+            </div>
+            <div class="flex items-center gap-2 md:ml-auto">
+                <button type="button" class="btn btn-primary flex items-center gap-2" (click)="resetForm()">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    Ajouter un système
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200/70 p-5">
+            <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
+                <div class="relative">
+                    <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-3 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        placeholder="Rechercher un système..." (input)="onSearch($event.target.value)">
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" class="btn btn-outline-secondary flex items-center gap-2" disabled>
+                        <i data-lucide="filter" class="h-4 w-4"></i>
+                        Filtres
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-b-3xl">
+            <!-- Loader -->
+            <div *ngIf="isLoading()" class="flex items-center justify-center py-12">
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+            </div>
+
+            <!-- Message d'erreur -->
+            <div *ngIf="errorMessage()" class="px-5 py-6 text-center text-red-600">
+                {{ errorMessage() }}
+                <button class="ml-2 text-sm underline" (click)="loadSystemes()">Réessayer</button>
+            </div>
+
+            <!-- Table -->
+            <table *ngIf="!isLoading() && !errorMessage()" class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <th class="px-5 py-3">Code</th>
+                        <th class="px-5 py-3">Libellé</th>
+                        <th class="px-5 py-3 text-center">Membres max</th>
+                        <th class="px-5 py-3 text-center">Montant</th>
+                        <th class="px-5 py-3 text-center">Statut</th>
+                        <th class="px-5 py-3 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let systeme of filteredSystemes()" class="border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
+                        <td class="px-5 py-4 font-medium text-slate-700">{{ systeme.code }}</td>
+                        <td class="px-5 py-4">
+                            <div class="font-semibold text-slate-800">{{ systeme.libelle }}</div>
+                        </td>
+                        <td class="px-5 py-4 text-center text-slate-700">{{ formatMaxMembres(systeme.nombreMaxMembres) }}</td>
+                        <td class="px-5 py-4 text-center text-slate-700">
+                            <div class="flex flex-col items-center gap-1 text-xs font-medium text-slate-500">
+                                <span class="text-slate-500">Adhésion</span>
+                                <span class="text-slate-800">{{ formatMontant(systeme.montantAdhesion) }}</span>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                                [ngClass]="systeme.statut === 'ACTIF' ? 'bg-green-100 text-green-600' : 'bg-slate-200 text-slate-600'">
+                                {{ statusLabel(systeme) }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex justify-center gap-2">
+                                <button type="button"
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-blue-600 transition hover:bg-blue-100"
+                                    (click)="edit(systeme)">
+                                    <i data-lucide="pencil" class="h-4 w-4"></i>
+                                </button>
+                                <button type="button"
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100"
+                                    (click)="remove(systeme.id)">
+                                    <i data-lucide="trash" class="h-4 w-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="filteredSystemes().length === 0 && !isLoading()">
+                        <td colspan="6" class="px-5 py-6 text-center text-slate-400">Aucun système ne correspond à votre recherche</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div *ngIf="!isLoading() && totalPages() > 1" class="border-t border-slate-100 px-5 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-slate-600">
+                        Page {{ currentPage() + 1 }} sur {{ totalPages() }} · {{ totalElements() }} systèmes au total
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button"
+                            class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            [disabled]="currentPage() === 0"
+                            (click)="previousPage()">
+                            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                            Précédent
+                        </button>
+                        <button type="button"
+                            class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            [disabled]="currentPage() === totalPages() - 1"
+                            (click)="nextPage()">
+                            Suivant
+                            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="grid gap-5 md:grid-cols-2">
+            <div class="md:col-span-2">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">
+                    {{ editId() ? 'Modifier le système' : 'Nouveau système d\'adhésion' }}
+                </h3>
+            </div>
+            
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-600">Libellé <span class="text-red-600">*</span></label>
+                <input type="text" formControlName="libelle"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    placeholder="Ex: Adhésion Individuelle">
+                <div *ngIf="form.get('libelle')?.invalid && form.get('libelle')?.touched" class="mt-1 text-xs text-red-600">
+                    Le libellé est requis
+                </div>
+            </div>
+            
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-600">Statut</label>
+                <select formControlName="statut"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100">
+                    <option value="ACTIF">Actif</option>
+                    <option value="INACTIF">Inactif</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-600">Nombre max de membres <span class="text-red-600">*</span></label>
+                <input type="number" formControlName="nombreMaxMembres" min="1"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    placeholder="Ex: 1 (individuel) ou 6 (familial)">
+                <div *ngIf="form.get('nombreMaxMembres')?.invalid && form.get('nombreMaxMembres')?.touched" class="mt-1 text-xs text-red-600">
+                    Le nombre de membres est requis et doit être supérieur à 0
+                </div>
+            </div>
+            
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-600">Montant d'adhésion <span class="text-red-600">*</span></label>
+                <input type="number" formControlName="montantAdhesion" min="0"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    placeholder="Montant d'adhésion en XOF">
+                <div *ngIf="form.get('montantAdhesion')?.invalid && form.get('montantAdhesion')?.touched" class="mt-1 text-xs text-red-600">
+                    Le montant d'adhésion est requis
+                </div>
+            </div>
+            
+            <!-- Temporairement désactivé - Montant de cotisation
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-600">Montant de cotisation <span class="text-red-600">*</span></label>
+                <input type="number" formControlName="montantCotisation" min="0"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    placeholder="Montant de cotisation en XOF">
+                <div *ngIf="form.get('montantCotisation')?.invalid && form.get('montantCotisation')?.touched" class="mt-1 text-xs text-red-600">
+                    Le montant de cotisation est requis
+                </div>
+            </div>
+            -->
+            
+            <div class="md:col-span-2 flex flex-col gap-2 md:flex-row md:justify-end">
+                <button type="submit" 
+                    class="btn btn-primary min-w-[150px]"
+                    [disabled]="form.invalid || isLoading()">
+                    {{ editId() ? 'Mettre à jour' : 'Créer le système' }}
+                </button>
+                <button type="button" 
+                    class="btn btn-outline-secondary min-w-[130px]" 
+                    (click)="resetForm()"
+                    [disabled]="isLoading()">
+                    {{ editId() ? 'Annuler' : 'Réinitialiser' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<lib-modal [(isOpen)]="showDeleteModal">
+    <div class="space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-4">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                <i data-lucide="trash-2" class="h-6 w-6 text-red-600"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-slate-800">Confirmer la désactivation</h3>
+                <p class="text-sm text-slate-500">Cette action désactivera le système d'adhésion</p>
+            </div>
+        </div>
+        
+        <p class="text-sm text-slate-600">
+            Êtes-vous sûr de vouloir désactiver ce système d'adhésion ? 
+            Il ne sera plus disponible pour de nouvelles adhésions.
+        </p>
+        
+        <div class="flex justify-end gap-3 pt-2">
+            <button type="button" 
+                class="btn btn-outline-secondary"
+                (click)="cancelDelete()">
+                Annuler
+            </button>
+            <button type="button" 
+                class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                (click)="confirmDelete()">
+                Désactiver
+            </button>
+        </div>
+    </div>
+</lib-modal>

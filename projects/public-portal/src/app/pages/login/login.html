@@ -1,0 +1,254 @@
+<div class="min-h-screen flex relative overflow-hidden">
+    <!-- Background Video Full Screen -->
+    <video 
+        autoplay 
+        muted 
+        loop 
+        playsinline 
+        preload="auto"
+        class="absolute inset-0 object-cover z-0">
+        <source src="assets/images/slide1.mp4" type="video/mp4">
+    </video>
+    
+    <!-- Left Section - Login Form with gradient overlay -->
+    <div class="w-full lg:w-[45%] flex items-start justify-start px-4 sm:px-6 md:px-12 lg:px-16 py-8 relative z-20 min-h-screen max-w-full overflow-y-auto">
+        <!-- Gradient overlay - opaque white on left, transparent on right -->
+        <div class="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-transparent z-0"></div>
+        <div class="w-full sm:max-w-md space-y-8 relative z-10">
+
+            <div class="text-center mb-10">
+                <div class="flex justify-center mb-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-teal-400 blur-2xl opacity-20 rounded-full"></div>
+                        <img src="assets/images/logo/armoirie.png" alt="Armoiries du Burkina Faso"
+                            class="relative h-24 object-contain drop-shadow-lg">
+                    </div>
+                </div>
+                <h2 class="text-3xl font-black text-slate-900 tracking-tight">Portail Public</h2>
+                <p class="text-slate-600 mt-3 text-base font-medium">Connexion sécurisée à votre espace de gestion</p>
+            </div>
+
+            <!-- STEP 1: Sélection du type d'authentification -->
+            @if (!selectedAuthType()) {
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-bold text-slate-900">
+                            Sélectionnez votre type de connexion
+                        </h3>
+                        <button routerLink="/"
+                           type="button"
+                           class="p-2 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+                            <svg class="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Bouton Fédération -->
+                    <button (click)="selectAuthType('federation')"
+                        class="w-full p-4 border-2 border-slate-200 rounded-xl hover:border-teal-500 hover:bg-teal-50 transition-all duration-200 text-left group">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0">
+                                <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-teal-100 group-hover:bg-teal-200 transition-colors">
+                                    <svg class="h-6 w-6 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10h.01M11 10h.01M7 10h.01M6 7a2 2 0 11-4 0 2 2 0 014 0zM12 5a2 2 0 11-4 0 2 2 0 014 0zM18 5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-900 group-hover:text-teal-600 transition-colors truncate">
+                                    Fédération
+                                </h4>
+                                <p class="text-sm text-slate-600 mt-1 line-clamp-2">
+                                    Connectez-vous en tant que responsable de fédération
+                                </p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-slate-400 group-hover:text-teal-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Bouton Union -->
+                    <button (click)="selectAuthType('union')"
+                        class="w-full p-4 border-2 border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 text-left group">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0">
+                                <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-blue-100 group-hover:bg-blue-200 transition-colors">
+                                    <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 8.646 4 4 0 010-8.646M19 12a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                                    Union
+                                </h4>
+                                <p class="text-sm text-slate-600 mt-1 line-clamp-2">
+                                    Connectez-vous en tant que responsable d'union
+                                </p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Bouton Structure d'Appui -->
+                    <button (click)="selectAuthType('structure')"
+                        class="w-full p-4 border-2 border-slate-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-200 text-left group">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0">
+                                <div class="flex items-center justify-center h-12 w-12 rounded-lg bg-purple-100 group-hover:bg-purple-200 transition-colors">
+                                    <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-bold text-slate-900 group-hover:text-purple-600 transition-colors truncate">
+                                    Structure d'Appui
+                                </h4>
+                                <p class="text-sm text-slate-600 mt-1 line-clamp-2">
+                                    Connectez-vous en tant que responsable de structure
+                                </p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-slate-400 group-hover:text-purple-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            }
+
+            <!-- STEP 2: Formulaire de connexion -->
+            @if (selectedAuthType()) {
+                <div class="space-y-6">
+                    <!-- En-tête avec bouton retour -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900">
+                                Connexion {{ getAuthTypeLabel(selectedAuthType()!) }}
+                            </h3>
+                            <p class="text-sm text-slate-600 mt-1">Veuillez saisir vos identifiants</p>
+                        </div>
+                        <button type="button" (click)="goBack()"
+                            class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                            <svg class="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Error Alert -->
+                    @if (error()) {
+                        <div class="mb-6 rounded-2xl bg-red-50 p-4 border-l-4 border-red-500">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-bold text-red-800">Erreur de connexion</h3>
+                                    <div class="mt-1 text-sm text-red-700">
+                                        {{ error() }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6">
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Adresse email</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                    </svg>
+                                </div>
+                                <input type="email" formControlName="email"
+                                    class="block w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-xl leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 ease-in-out sm:text-sm font-medium"
+                                    placeholder="votre.email@exemple.bf">
+                            </div>
+                            @if (f['email'].touched && f['email'].invalid) {
+                                <p class="mt-2 text-sm text-red-600 font-medium">Veuillez saisir une adresse email valide</p>
+                            }
+                        </div>
+
+                        <!-- Password -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Mot de passe</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                </div>
+                                <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                                    class="block w-full pl-12 pr-12 py-3 border-2 border-slate-200 rounded-xl leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 ease-in-out sm:text-sm font-medium"
+                                    placeholder="••••••••">
+                                <button type="button" (click)="togglePasswordVisibility()"
+                                    class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                    <svg class="h-5 w-5 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        @if (showPassword()) {
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                        } @else {
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        }
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div>
+                            <button type="submit" [disabled]="loading()"
+                                class="w-full flex justify-center items-center py-4 px-6 border border-transparent rounded-xl shadow-lg text-base font-bold text-white bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 ease-in-out transform hover:scale-[1.02] active:scale-[0.98]">
+                                @if (loading()) {
+                                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                                        </circle>
+                                        <path class="opacity-75" fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                        </path>
+                                    </svg>
+                                    Connexion en cours...
+                                } @else {
+                                    <span>Se connecter</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                }
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            }
+
+            <div class="mt-10 text-center space-y-2">
+                <p class="text-xs text-slate-500 font-medium">&copy; {{ 2026 }} Ministère de la Santé - Burkina Faso</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Section - Transparent to show video (Hidden on mobile) -->
+    <div class="hidden lg:block lg:w-[55%] relative h-screen"></div>
+</div>

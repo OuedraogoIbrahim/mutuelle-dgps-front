@@ -1,0 +1,462 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Bouton retour -->
+    <div class="mb-6">
+        <a routerLink="/mes-dossiers" class="inline-flex items-center text-blue-600 hover:text-blue-800">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+            Retour à mes dossiers
+        </a>
+    </div>
+
+    <!-- Message d'erreur global -->
+    @if (error()) {
+        <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 mb-6 flex items-center">
+            <i data-lucide="alert-circle" class="w-5 h-5 mr-3 flex-shrink-0"></i>
+            <p>{{ error() }}</p>
+        </div>
+    }
+
+    <!-- Loading -->
+    @if (loading()) {
+        <div class="flex justify-center items-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+    }
+
+    <!-- Contenu principal -->
+    @if (!loading() && demande()) {
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Colonne de gauche : Documents (1/3) -->
+            <div class="md:col-span-1">
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-lg p-6 sticky top-6 border border-blue-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i data-lucide="folder-open" class="w-6 h-6 mr-3 text-blue-600"></i>
+                            Mes Documents
+                        </h2>
+                        <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                            {{ documents().length }}
+                        </span>
+                    </div>
+
+                    @if (documents().length > 0) {
+                        <div class="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                            @for (doc of documents(); track doc.id) {
+                                <div class="bg-white rounded-xl p-4 shadow-md hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-blue-400 group">
+                                    <div class="flex items-start gap-3 mb-3">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                            <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-bold text-gray-900 mb-1 line-clamp-2">
+                                                {{ doc.typeDocument }}
+                                            </p>
+                                            <p class="text-xs text-gray-500 truncate flex items-center">
+                                                <i data-lucide="file" class="w-3 h-3 mr-1"></i>
+                                                {{ doc.nomFichier }}
+                                            </p>
+                                            <p class="text-xs text-gray-400 mt-1">
+                                                {{ (doc.tailleFichier / 1024).toFixed(0) }} KB
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button
+                                            (click)="viewDocument(doc)"
+                                            class="flex-1 inline-flex items-center justify-center px-3 py-2 text-sm font-medium bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all"
+                                        >
+                                            <i data-lucide="eye" class="w-4 h-4 mr-1.5"></i>
+                                            Aperçu
+                                        </button>
+                                        <button
+                                            (click)="downloadDocument(doc)"
+                                            class="px-3 py-2 text-sm font-medium bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 shadow-md hover:shadow-lg transition-all"
+                                        >
+                                            <i data-lucide="download" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="folder-x" class="w-10 h-10 text-gray-400"></i>
+                            </div>
+                            <p class="text-sm font-medium text-gray-500">Aucun document autorisé</p>
+                            <p class="text-xs text-gray-400 mt-1">Contactez l'administrateur</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Colonne de droite : Informations et commentaires (2/3) -->
+            <div class="md:col-span-2 space-y-6">
+                <!-- En-tête du dossier -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900 mb-2">
+                                {{ demande()!.nom }}
+                            </h1>
+                            <p class="text-gray-600">
+                                Dossier {{ demande()!.code }}
+                            </p>
+                        </div>
+                        <span [class]="'px-3 py-1 text-sm font-semibold rounded-full ' + getStatutBadgeClass(demande()!.statut)">
+                            {{ getStatutLibelle(demande()!.statut) }}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">Type :</span>
+                            <span class="ml-2 font-medium">{{ demande()!.type }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Date de dépôt :</span>
+                            <span class="ml-2 font-medium">{{ demande()!.dateSoumission | date: 'dd/MM/yyyy' }}</span>
+                        </div>
+                        <div class="col-span-2">
+                            <span class="text-gray-500">Mon rôle :</span>
+                            @if (isResponsable()) {
+                                <span class="ml-2 inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                    <i data-lucide="star" class="w-3 h-3 mr-1"></i>
+                                    Responsable de synthèse
+                                </span>
+                            } @else {
+                                <span class="ml-2 text-gray-700">Contributeur</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Synthèse (visible pour tous, modifiable par le responsable) -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold flex items-center">
+                            <i data-lucide="file-text" class="w-5 h-5 mr-2"></i>
+                            Synthèse du dossier
+                        </h2>
+                        @if (isResponsable() && demande()!.statut !== 'APPROUVEE' && demande()!.statut !== 'REJETEE') {
+                            <button
+                                (click)="openSyntheseForm()"
+                                class="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+                            >
+                                @if (synthese()) {
+                                    <i data-lucide="edit" class="w-4 h-4 inline mr-1"></i>
+                                    Modifier
+                                } @else {
+                                    <i data-lucide="plus" class="w-4 h-4 inline mr-1"></i>
+                                    Créer
+                                }
+                            </button>
+                        }
+                    </div>
+
+                    @if (synthese()) {
+                        <div class="bg-purple-50 rounded-lg p-4">
+                            <p class="text-gray-800 whitespace-pre-wrap">{{ synthese()!.contenu }}</p>
+                            <div class="mt-3 text-xs text-gray-500">
+                                Par {{ synthese()!.auteur.prenom }} {{ synthese()!.auteur.nom }} 
+                                le {{ synthese()!.dateCreation | date: 'dd/MM/yyyy à HH:mm' }}
+                                @if (synthese()!.dateModification) {
+                                    <span>(modifié le {{ synthese()!.dateModification | date: 'dd/MM/yyyy à HH:mm' }})</span>
+                                }
+                            </div>
+                        </div>
+                    } @else {
+                        <p class="text-sm text-gray-500 text-center py-4">
+                            Aucune synthèse disponible
+                        </p>
+                    }
+
+                    <!-- Formulaire de synthèse -->
+                    @if (showSyntheseForm()) {
+                        <div class="mt-4 border-t pt-4">
+                            <textarea
+                                [(ngModel)]="syntheseForm().contenu"
+                                rows="6"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                placeholder="Rédigez la synthèse du dossier..."
+                            ></textarea>
+                            <div class="flex gap-2 mt-3">
+                                <button
+                                    (click)="saveSynthese()"
+                                    [disabled]="savingSynthese() || !syntheseForm().contenu.trim()"
+                                    class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    @if (savingSynthese()) {
+                                        <i data-lucide="loader-2" class="w-4 h-4 inline mr-1 animate-spin"></i>
+                                        Enregistrement...
+                                    } @else {
+                                        Enregistrer
+                                    }
+                                </button>
+                                <button
+                                    (click)="cancelSynthese()"
+                                    [disabled]="savingSynthese()"
+                                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                                >
+                                    Annuler
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Boutons de décision (responsable uniquement) -->
+                @if (peutPrendreDecision()) {
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-3 text-amber-900">Prendre une décision</h3>
+                        <p class="text-sm text-amber-800 mb-4">
+                            En tant que responsable de synthèse, vous pouvez approuver ou rejeter ce dossier.
+                        </p>
+                        <div class="flex gap-3">
+                            <button
+                                (click)="openDecisionModal('APPROUVEE')"
+                                class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+                            >
+                                <i data-lucide="check-circle" class="w-4 h-4 inline mr-1"></i>
+                                Approuver
+                            </button>
+                            <button
+                                (click)="openDecisionModal('REJETEE')"
+                                class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+                            >
+                                <i data-lucide="x-circle" class="w-4 h-4 inline mr-1"></i>
+                                Rejeter
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <!-- Commentaires -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold flex items-center">
+                            <i data-lucide="message-square" class="w-5 h-5 mr-2"></i>
+                            Commentaires ({{ commentaires().length }})
+                        </h2>
+                        @if (!showCommentForm() && demande()!.statut !== 'APPROUVEE' && demande()!.statut !== 'REJETEE') {
+                            <button
+                                (click)="openCommentForm()"
+                                class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                            >
+                                <i data-lucide="plus" class="w-4 h-4 inline mr-1"></i>
+                                Ajouter
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Formulaire de commentaire -->
+                    @if (showCommentForm()) {
+                        <div class="bg-blue-50 rounded-lg p-4 mb-4">
+                            <h3 class="text-sm font-medium mb-2">
+                                @if (editingComment()) {
+                                    Modifier le commentaire
+                                } @else {
+                                    Nouveau commentaire
+                                }
+                            </h3>
+                            <textarea
+                                [(ngModel)]="commentForm().contenu"
+                                rows="4"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Votre commentaire..."
+                            ></textarea>
+                            <div class="flex gap-2 mt-3">
+                                <button
+                                    (click)="saveComment()"
+                                    [disabled]="savingComment() || !commentForm().contenu.trim()"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    @if (savingComment()) {
+                                        <i data-lucide="loader-2" class="w-4 h-4 inline mr-1 animate-spin"></i>
+                                        Enregistrement...
+                                    } @else {
+                                        Enregistrer
+                                    }
+                                </button>
+                                <button
+                                    (click)="cancelComment()"
+                                    [disabled]="savingComment()"
+                                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                                >
+                                    Annuler
+                                </button>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Liste des commentaires -->
+                    @if (commentaires().length > 0) {
+                        <div class="space-y-4">
+                            @for (comment of commentaires(); track comment.id) {
+                                <div class="border border-gray-200 rounded-lg p-4">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <div>
+                                            <p class="font-medium text-gray-900">
+                                                {{ comment.auteur.prenom }} {{ comment.auteur.nom }}
+                                            </p>
+                                            <p class="text-xs text-gray-500">
+                                                {{ comment.dateCreation | date: 'dd/MM/yyyy à HH:mm' }}
+                                                @if (comment.dateModification) {
+                                                    <span>(modifié)</span>
+                                                }
+                                            </p>
+                                        </div>
+                                        @if (canEditComment(comment) && demande()!.statut !== 'APPROUVEE' && demande()!.statut !== 'REJETEE') {
+                                            <div class="flex gap-2">
+                                                <button
+                                                    (click)="editComment(comment)"
+                                                    class="text-blue-600 hover:text-blue-800"
+                                                    title="Modifier"
+                                                >
+                                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                                </button>
+                                                <button
+                                                    (click)="deleteComment(comment)"
+                                                    class="text-red-600 hover:text-red-800"
+                                                    title="Supprimer"
+                                                >
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                    <p class="text-gray-700 whitespace-pre-wrap">{{ comment.contenu }}</p>
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <p class="text-sm text-gray-500 text-center py-4">
+                            Aucun commentaire pour le moment
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal de décision -->
+@if (showDecisionModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">
+                @if (decisionForm().decision === 'APPROUVEE') {
+                    Approuver le dossier
+                } @else {
+                    Rejeter le dossier
+                }
+            </h3>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Motif @if (decisionForm().decision === 'REJETEE') {<span class="text-red-500">*</span>}
+                </label>
+                <textarea
+                    [(ngModel)]="decisionForm().motif"
+                    rows="4"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    [placeholder]="decisionForm().decision === 'APPROUVEE' ? 'Motif optionnel...' : 'Indiquez le motif du rejet...'"
+                ></textarea>
+            </div>
+
+            <div class="flex gap-3">
+                <button
+                    (click)="submitDecision()"
+                    [disabled]="savingDecision() || (decisionForm().decision === 'REJETEE' && !decisionForm().motif.trim())"
+                    [class]="decisionForm().decision === 'APPROUVEE' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'"
+                    class="flex-1 px-4 py-2 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    @if (savingDecision()) {
+                        <i data-lucide="loader-2" class="w-4 h-4 inline mr-1 animate-spin"></i>
+                        Enregistrement...
+                    } @else {
+                        Confirmer
+                    }
+                </button>
+                <button
+                    (click)="cancelDecision()"
+                    [disabled]="savingDecision()"
+                    class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                >
+                    Annuler
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modale de prévisualisation document (plein écran) -->
+@if (selectedDocument()) {
+    <div class="fixed inset-0 z-50 overflow-hidden bg-black bg-opacity-90 backdrop-blur-sm" (click)="selectedDocument.set(null)">
+        <div class="h-full flex flex-col">
+            <!-- Header de la modale -->
+            <div class="bg-gradient-to-r from-gray-900 to-gray-800 px-6 py-4 shadow-xl border-b border-gray-700" (click)="$event.stopPropagation()">
+                <div class="max-w-7xl mx-auto flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">{{ selectedDocument()!.typeDocument }}</h3>
+                            <p class="text-sm text-gray-400">{{ selectedDocument()!.nomFichier }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            (click)="downloadDocument(selectedDocument()!); $event.stopPropagation()"
+                            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-all shadow-lg flex items-center gap-2"
+                        >
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Télécharger
+                        </button>
+                        <button
+                            (click)="selectedDocument.set(null); $event.stopPropagation()"
+                            class="w-10 h-10 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold transition-all shadow-lg flex items-center justify-center"
+                            title="Fermer"
+                        >
+                            <i data-lucide="x" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenu de la prévisualisation -->
+            <div class="flex-1 overflow-hidden p-4" (click)="$event.stopPropagation()">
+                <div class="h-full max-w-7xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
+                    @if (loadingDocument()) {
+                        <div class="h-full flex flex-col items-center justify-center bg-gray-50">
+                            <div class="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mb-4"></div>
+                            <p class="text-gray-600 font-medium">Chargement du document...</p>
+                        </div>
+                    }
+                    @if (documentUrl() && !loadingDocument()) {
+                        <iframe
+                            [src]="(documentUrl() || '') | sanitizer:'resourceUrl'"
+                            class="w-full h-full"
+                        ></iframe>
+                    }
+                </div>
+            </div>
+
+            <!-- Footer avec raccourcis -->
+            <div class="bg-gradient-to-r from-gray-900 to-gray-800 px-6 py-3 shadow-xl border-t border-gray-700" (click)="$event.stopPropagation()">
+                <div class="max-w-7xl mx-auto flex items-center justify-center gap-6 text-xs text-gray-400">
+                    <span class="flex items-center gap-1">
+                        <kbd class="px-2 py-1 bg-gray-700 rounded">Echap</kbd>
+                        <span>Fermer</span>
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <kbd class="px-2 py-1 bg-gray-700 rounded">Ctrl</kbd>
+                        <span>+</span>
+                        <kbd class="px-2 py-1 bg-gray-700 rounded">P</kbd>
+                        <span>Imprimer</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+}

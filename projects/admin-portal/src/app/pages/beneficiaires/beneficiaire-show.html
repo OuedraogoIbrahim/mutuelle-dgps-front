@@ -1,0 +1,155 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <button (click)="goBack()"
+                class="inline-flex items-center justify-center rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="arrow-left" class="stroke-[1.3] h-4 w-4"></i>
+            </button>
+            <div>
+                <h1 class="text-lg font-semibold text-primary">Détails du Bénéficiaire</h1>
+                <p class="text-sm text-slate-500">Informations complètes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="rounded-md border border-danger/20 bg-danger/5 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-danger"></i>
+            <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading()) {
+    <div class="box box--stacked p-12">
+        <div class="flex flex-col items-center gap-3">
+            <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary"></div>
+            <span class="text-sm text-slate-500">Chargement...</span>
+        </div>
+    </div>
+    }
+
+    <!-- Content -->
+    @if (beneficiaire() && !isLoading()) {
+    <div class="box box--stacked p-6">
+        <!-- Type et Statut -->
+        <div class="flex items-center gap-3 mb-6 pb-6 border-b border-slate-200">
+            <div class="flex-1">
+                @if (beneficiaire()!.type === 'ADHERENT') {
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium bg-blue-100 text-blue-800">
+                    <i data-lucide="user" class="w-4 h-4 mr-2"></i>
+                    Adhérent
+                </span>
+                } @else {
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium bg-purple-100 text-purple-800">
+                    <i data-lucide="users" class="w-4 h-4 mr-2"></i>
+                    Personne à charge
+                </span>
+                }
+            </div>
+            <span [ngClass]="getStatutCotisanteBadgeClass(beneficiaire()!.statutCotisante || '')"
+                class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium">
+                {{ beneficiaire()!.statutCotisante || '—' }}
+            </span>
+        </div>
+
+        <!-- Informations Personnelles -->
+        <div class="mb-6">
+            <h3 class="text-base font-semibold text-slate-700 mb-4">Informations Personnelles</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (beneficiaire()!.matricule) {
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Matricule</label>
+                    <div class="text-sm font-medium text-slate-700">{{ beneficiaire()!.matricule }}</div>
+                </div>
+                }
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Nom</label>
+                    <div class="text-sm font-medium text-slate-700">{{ beneficiaire()!.nom }}</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Prénom</label>
+                    <div class="text-sm font-medium text-slate-700">{{ beneficiaire()!.prenom }}</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Date de Naissance</label>
+                    <div class="text-sm text-slate-700">{{ formatDate(beneficiaire()!.dateNaissance) }}</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Sexe</label>
+                    <div class="text-sm text-slate-700">{{ beneficiaire()!.sexe === 'M' ? 'Masculin' : 'Féminin' }}</div>
+                </div>
+                @if (beneficiaire()!.lienParente) {
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Lien de Parenté</label>
+                    <div class="text-sm text-slate-700">{{ beneficiaire()!.lienParente }}</div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Adhérent Principal (pour personnes à charge) -->
+        @if (beneficiaire()!.type === 'PERSONNE_A_CHARGE' && beneficiaire()!.adherentNom) {
+        <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+            <h3 class="text-sm font-semibold text-blue-900 mb-3">Adhérent Principal</h3>
+            <div class="text-sm text-blue-800">
+                {{ beneficiaire()!.adherentNom }} {{ beneficiaire()!.adherentPrenom }}
+            </div>
+        </div>
+        }
+
+        <!-- Coordonnées -->
+        <div class="mb-6">
+            <h3 class="text-base font-semibold text-slate-700 mb-4">Coordonnées</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Téléphone</label>
+                    <div class="text-sm text-slate-700">{{ beneficiaire()!.telephone || '—' }}</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Email</label>
+                    <div class="text-sm text-slate-700">{{ beneficiaire()!.email || '—' }}</div>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Adresse</label>
+                    <div class="text-sm text-slate-700">{{ beneficiaire()!.adresse || '—' }}</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Localité</label>
+                    <div class="text-sm text-slate-700">{{ beneficiaire()!.localiteNom || '—' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Affiliation -->
+        <div class="mb-6">
+            <h3 class="text-base font-semibold text-slate-700 mb-4">Affiliation</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Mutuelle</label>
+                    <div class="text-sm font-medium text-slate-700">{{ beneficiaire()!.mutuelleNom }}</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Date d'Adhésion</label>
+                    <div class="text-sm text-slate-700">{{ formatDate(beneficiaire()!.dateAdhesion) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations Système -->
+        <div class="pt-6 border-t border-slate-200">
+            <h3 class="text-base font-semibold text-slate-700 mb-4">Informations Système</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Date de Création</label>
+                    <div class="text-sm text-slate-700">{{ formatDate(beneficiaire()!.createdAt) }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,487 @@
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-primary">Tableau de Bord Administrateur</h1>
+            <p class="text-sm text-slate-500 mt-1">Vue d'ensemble des statistiques globales</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <label for="year-select" class="text-sm font-medium text-slate-600">Année:</label>
+            <select 
+                id="year-select"
+                [ngModel]="selectedYear()"
+                (ngModelChange)="onYearChange($event)"
+                class="px-3 py-2 border border-slate-300 rounded-md bg-white text-sm font-medium text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+                @for (year of availableYears; track year) {
+                    <option [value]="year">{{ year }}</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="flex items-center justify-center py-16">
+        <div class="flex flex-col items-center gap-3 text-slate-500">
+            <div class="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-primary"></div>
+            <span>Chargement des données du dashboard...</span>
+        </div>
+    </div>
+    }
+    @else if (error()) {
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+            <p class="text-sm text-red-800">{{ error() }}</p>
+        </div>
+    </div>
+    }
+    @else if (dashboardData()) {
+    
+    <!-- Organisations -->
+    <p class="text-sm text-slate-500">Mutuelles sociales, structures faîtières et initiatives mutualistes</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    
+        <!-- Mutuelles Sociales Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mr-4">
+                    <i data-lucide="building-2" class="stroke-[1] h-6 w-6 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Mutuelles Sociales</div>
+                    <div class="text-2xl font-medium mt-0.5">{{ dashboardData()!.statistiquesGlobales.totalMutuelles }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-success">Agréées:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalMutuellesAgrees }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-warning">Non Agréées:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalMutuellesNonAgrees }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mutuelles par Catégories Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-warning/10 mr-4">
+                    <i data-lucide="layers" class="stroke-[1] h-6 w-6 text-warning"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Mutuelles par Catégories</div>
+                    <div class="text-2xl font-medium mt-0.5 text-warning">{{ getTotalMutuellesParCategories() }}</div>
+                    <div class="flex flex-col gap-1 text-xs text-slate-500 mt-2">
+                        @for (category of getMutuellesParCategories(); track category.label) {
+                            <div class="flex items-center gap-2">
+                                <span class="h-2 w-2 rounded-full" [style.background-color]="category.color"></span>
+                                <span class="text-slate-600">{{ category.label }}: <span class="font-semibold">{{ category.value }}</span></span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Structures Faîtières Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-info/10 mr-4">
+                    <i data-lucide="network" class="stroke-[1] h-6 w-6 text-info"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Structures Faîtières</div>
+                    <div class="text-2xl font-medium mt-0.5 text-info">{{ (dashboardData()!.statistiquesGlobales.totalFederations || 0) + (dashboardData()!.statistiquesGlobales.totalUnions || 0) }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-blue-600">Fédérations:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalFederations }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-purple-600">Unions:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalUnions || 0 }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-info/10 mr-4">
+                    <i data-lucide="hand-helping" class="stroke-[1] h-6 w-6 text-info"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Structures d'Appuis</div>
+                    <div class="text-2xl font-medium mt-0.5 text-info">{{ dashboardData()!.statistiquesGlobales.totalStructuresAccompagnement }}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Effectifs -->
+    <p class="text-sm text-slate-500">Effectifs</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    
+        <!-- Bénéficiaires Card (Adhérents + Personnes à charge) -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mr-4">
+                    <i data-lucide="users" class="stroke-[1] h-6 w-6 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Bénéficiaires</div>
+                    <div class="text-2xl font-medium mt-0.5">{{ (dashboardData()!.statistiquesGlobales.totalAdherents || 0) + (dashboardData()!.statistiquesGlobales.totalPersonnesACharge || 0) }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-blue-600">Adhérents:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalAdherents }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-pink-600">Pers. à charge:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalPersonnesACharge }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parrains Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-success/10 mr-4">
+                    <i data-lucide="heart-handshake" class="stroke-[1] h-6 w-6 text-success"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Parrains</div>
+                    <div class="text-2xl font-medium mt-0.5 text-success">{{ dashboardData()!.statistiquesGlobales.totalParrains }}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Géographie -->
+    <!-- <p class="text-sm text-slate-500">Géographie</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mr-4">
+                    <i data-lucide="map-pin" class="stroke-[1] h-6 w-6 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Localités</div>
+                    <div class="text-2xl font-medium mt-0.5">{{ (dashboardData()!.statistiquesGlobales.totalRegions || 0) + (dashboardData()!.statistiquesGlobales.totalProvinces || 0) + (dashboardData()!.statistiquesGlobales.totalCommunes || 0) }}</div>
+                    <div class="text-xs text-slate-500 mt-1 space-y-1">
+                        <div class="flex items-center gap-1">
+                            <span class="font-semibold text-orange-600">Régions:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalRegions }}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="font-semibold text-blue-600">Provinces:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalProvinces }}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="font-semibold text-green-600">Communes:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.totalCommunes }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+      
+
+    </div> -->
+
+    <!-- Gestion -->
+    <p class="text-sm text-slate-500">Gestion</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-1">
+    
+        <!-- Utilisateurs Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mr-4">
+                    <i data-lucide="shield-check" class="stroke-[1] h-6 w-6 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Utilisateurs</div>
+                    <div class="text-2xl font-medium mt-0.5">{{ dashboardData()!.statistiquesGlobales.utilisateurs.total }}</div>
+                    <div class="text-xs text-slate-500 mt-2 space-y-1">
+                        <div class="flex items-center gap-1">
+                            <span class="text-success font-semibold">{{ dashboardData()!.statistiquesGlobales.utilisateurs.actifs }}</span>
+                            <span>actifs</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-warning font-semibold">{{ dashboardData()!.statistiquesGlobales.utilisateurs.inactifs }}</span>
+                            <span>inactifs</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-info font-semibold">+{{ dashboardData()!.statistiquesGlobales.utilisateurs.nouveauxCeMois }}</span>
+                            <span>ce mois</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-slate-200">
+                        <div class="text-xs font-semibold text-slate-600 mb-2">Par rôle:</div>
+                        <div class="space-y-2">
+                            @for (role of getUtilisateurRoles(); track role.key) {
+                                <div class="flex items-center justify-between bg-slate-50 px-2 py-1.5 rounded-md">
+                                    <span class="text-xs font-medium text-slate-700">{{ getRoleLabel(role.key) }}</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/20 text-primary">
+                                        {{ role.value }}
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Ressources -->
+    <p class="text-sm text-slate-500">Ressources</p>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    
+        <!-- Centres de Santé Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-success/10 mr-4">
+                    <i data-lucide="hospital" class="stroke-[1] h-6 w-6 text-success"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Centres de Santé</div>
+                    <div class="text-2xl font-medium mt-0.5 text-success">{{ dashboardData()!.statistiquesGlobales.centresSante.total }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-success">Actifs:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.centresSante.actifs }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-warning">Inactifs:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.centresSante.inactifs }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conventions Card -->
+        <div class="box p-5">
+            <div class="flex items-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-info/10 mr-4">
+                    <i data-lucide="file-text" class="stroke-[1] h-6 w-6 text-info"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="text-slate-500 text-xs">Conventions</div>
+                    <div class="text-2xl font-medium mt-0.5 text-info">{{ dashboardData()!.statistiquesGlobales.conventions.total }}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-success">Actives:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.conventions.actives }}</span>
+                        </span>
+                        <span class="text-slate-300">/</span>
+                        <span class="flex items-center gap-1">
+                            <span class="font-semibold text-slate-400">Inactives:</span>
+                            <span>{{ dashboardData()!.statistiquesGlobales.conventions.inactives }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filtres Prestations -->
+    <div class="w-1/2 bg-white border border-slate-200 rounded-lg shadow p-2">
+        <h3 class="text-xs font-semibold text-slate-700 mb-1.5">Filtrer les Prestations</h3>
+        <div class="grid grid-cols-1 gap-2">
+            <!-- Filtre Mutuelle -->
+            <div class="relative">
+                <label class="block text-xs font-medium text-slate-700 mb-1">Mutuelle</label>
+                <div class="relative">
+                    <input
+                        type="text"
+                        [value]="getSelectedMutuelleName()"
+                        (input)="searchMutuelles.set($any($event.target).value)"
+                        placeholder="Sélectionner..."
+                        class="w-full px-4 py-2 pr-10 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                    />
+                    @if (selectedMutuelleId()) {
+                    <button
+                        type="button"
+                        (click)="clearMutuelle()"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 hover:bg-slate-100 rounded">
+                        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    } @else {
+                    <button
+                        type="button"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 hover:bg-slate-100 rounded">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    }
+                </div>
+                @if (searchMutuelles() && filteredMutuelles().length > 0) {
+                <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg max-h-40 overflow-auto">
+                    @for (mutuelle of filteredMutuelles(); track mutuelle.id) {
+                    <div
+                        (click)="selectMutuelle(mutuelle)"
+                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer border-b border-slate-200 last:border-b-0">
+                        <div class="font-medium text-xs text-slate-900">{{ mutuelle.nom }}</div>
+                        <div class="text-xs text-slate-500">{{ mutuelle.code }}</div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Filtre Centre de Santé -->
+            <div class="relative">
+                <label class="block text-xs font-medium text-slate-700 mb-1">Centre de Santé</label>
+                <div class="relative">
+                    <input
+                        type="text"
+                        [value]="getSelectedCentreName()"
+                        (input)="searchCentres.set($any($event.target).value)"
+                        placeholder="Sélectionner..."
+                        class="w-full px-4 py-2 pr-10 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none"
+                    />
+                    @if (selectedCentreSanteId()) {
+                    <button
+                        type="button"
+                        (click)="clearCentre()"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 hover:bg-slate-100 rounded">
+                        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    } @else {
+                    <button
+                        type="button"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 hover:bg-slate-100 rounded">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    }
+                </div>
+                @if (searchCentres() && filteredCentres().length > 0) {
+                <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg max-h-40 overflow-auto">
+                    @for (centre of filteredCentres(); track centre.id) {
+                    <div
+                        (click)="selectCentre(centre)"
+                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer border-b border-slate-200 last:border-b-0">
+                        <div class="font-medium text-xs text-slate-900">{{ centre.nom }}</div>
+                        <div class="text-xs text-slate-500">{{ centre.code }}</div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Bouton Rechercher -->
+            <div class="flex items-end">
+                <button
+                    (click)="filtrerPrestations()"
+                    class="w-full px-4 py-2 bg-slate-900 text-white text-xs font-medium rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Rechercher
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="grid grid-cols-1 gap-5 mt-6 md:grid-cols-2">
+        
+        <!-- Factures et Prestations -->
+        <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Prestations
+            </h3>
+            <div class="h-64">
+                <canvas id="facturesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Évolution des Adhérents et Bénéficiaires -->
+        <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Évolution des Adhérents et Bénéficiaires (6 derniers mois)
+            </h3>
+            <div class="h-64">
+                <canvas id="adherentsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Cotisations par Mois -->
+        <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Cotisations perçues
+            </h3>
+            <div class="h-64">
+                <canvas id="cotisationsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Mutuelles par Catégorie -->
+        <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Répartition des Mutuelles sociales par Catégorie
+            </h3>
+            <div class="h-64">
+                <canvas id="categoriesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Régions avec le Plus de Mutuelles -->
+        <!-- <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Mutuelles par Région
+            </h3>
+            <div class="h-64">
+                <canvas id="regionsChart"></canvas>
+            </div>
+        </div> -->
+
+        <!-- Top Mutuelles par Bénéficiaires -->
+        <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Top Mutuelles par Bénéficiaires
+            </h3>
+            <div class="h-64">
+                <canvas id="topMutuellesBeneficiairesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Mutuelles par Cotisations -->
+        <div class="box box--stacked p-5">
+            <h3 class="text-base font-semibold text-slate-800 mb-4">
+                Top Mutuelles par Cotisations Payées
+            </h3>
+            <div class="h-64">
+                <canvas id="topMutellesCotisationsChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    }
+</div>

@@ -1,0 +1,291 @@
+<div class="grid grid-cols-12 gap-6">
+    <div class="col-span-12">
+        <!-- En-tête -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Conventions</h2>
+                <p class="text-slate-500 mt-1">Gestion des conventions entre mutuelles sociales et centres de santé</p>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="box p-5 mb-6">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="filter" class="h-5 w-5 text-primary"></i>
+                <h3 class="font-medium text-slate-700">Filtres de recherche</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <!-- Filtre Mutuelle -->
+                <div class="relative">
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Mutuelle</label>
+                    <div class="relative">
+                        <button
+                            type="button"
+                            (click)="toggleMutuelleDropdown()"
+                            class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-10 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none text-left">
+                            <span [class.text-slate-400]="!getSelectedMutuelle()">
+                                {{ getSelectedMutuelle() || 'Choisir la mutuelle...' }}
+                            </span>
+                        </button>
+                        <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+                    @if (showMutuelleDropdown()) {
+                    <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                        <!-- Input de recherche dans le dropdown -->
+                        <div class="p-2 border-b border-slate-200">
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    [(ngModel)]="searchMutuelle"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 pl-8 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                                />
+                                <svg class="w-4 h-4 text-slate-400 absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <!-- Liste des options -->
+                        <div class="max-h-60 overflow-auto">
+                            @if (filteredMutuelles().length > 0) {
+                                @for (mutuelle of filteredMutuelles(); track mutuelle.id) {
+                                <div
+                                    (click)="selectMutuelle(mutuelle)"
+                                    class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                    {{ mutuelle.nom }}
+                                </div>
+                                }
+                            } @else {
+                                <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                    Aucune mutuelle trouvée
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <!-- Filtre Centre de Santé -->
+                <div class="relative">
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Centre de santé</label>
+                    <div class="relative">
+                        <button
+                            type="button"
+                            (click)="toggleCentreSanteDropdown()"
+                            class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-10 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none text-left">
+                            <span [class.text-slate-400]="!getSelectedCentreSante()">
+                                {{ getSelectedCentreSante() || 'Sélectionner un centre...' }}
+                            </span>
+                        </button>
+                        <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+                    @if (showCentreSanteDropdown()) {
+                    <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                        <!-- Input de recherche dans le dropdown -->
+                        <div class="p-2 border-b border-slate-200">
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    [(ngModel)]="searchCentreSante"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 pl-8 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                                />
+                                <svg class="w-4 h-4 text-slate-400 absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <!-- Liste des options -->
+                        <div class="max-h-60 overflow-auto">
+                            @if (filteredCentresSante().length > 0) {
+                                @for (centre of filteredCentresSante(); track centre.id) {
+                                <div
+                                    (click)="selectCentreSante(centre)"
+                                    class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                    {{ centre.nom }}
+                                </div>
+                                }
+                            } @else {
+                                <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                    Aucun centre de santé trouvé
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <!-- Filtre Date Début -->
+                <div class="flex-1">
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Date de début</label>
+                    <input type="date" [(ngModel)]="filterDateDebut" class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+                </div>
+
+                <!-- Boutons actions -->
+                <div class="flex items-end gap-2">
+                    <button (click)="applyFilters()" class="flex-1 transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white hover:bg-primary/90">
+                        <i data-lucide="search" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                        Rechercher
+                    </button>
+                    <button (click)="resetFilters()" class="flex-1 transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+                        <i data-lucide="x" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                        Réinitialiser
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau -->
+        <div class="box box--stacked">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-b border-slate-200/60">
+                    <thead>
+                        <tr>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 cursor-pointer hover:bg-slate-100" (click)="changeSortBy('reference')">
+                                <div class="flex items-center gap-2">
+                                    Référence
+                                    @if (sortBy() === 'reference') {
+                                        <i [attr.data-lucide]="sortDir() === 'asc' ? 'arrow-up' : 'arrow-down'" class="h-3.5 w-3.5"></i>
+                                    }
+                                </div>
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Mutuelle
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 cursor-pointer hover:bg-slate-100" (click)="changeSortBy('dateDebut')">
+                                <div class="flex items-center gap-2">
+                                    Date début
+                                    @if (sortBy() === 'dateDebut') {
+                                        <i [attr.data-lucide]="sortDir() === 'asc' ? 'arrow-up' : 'arrow-down'" class="h-3.5 w-3.5"></i>
+                                    }
+                                </div>
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                Centres de santé
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center cursor-pointer hover:bg-slate-100" (click)="changeSortBy('tauxCouverture')">
+                                <div class="flex items-center justify-center gap-2">
+                                    Taux couverture
+                                    @if (sortBy() === 'tauxCouverture') {
+                                        <i [attr.data-lucide]="sortDir() === 'asc' ? 'arrow-up' : 'arrow-down'" class="h-3.5 w-3.5"></i>
+                                    }
+                                </div>
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center">
+                                Document
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center">
+                                Statut
+                            </th>
+                            <th class="px-5 border-b border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500 text-center w-32">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (isLoading()) {
+                        <tr>
+                            <td colspan="9" class="px-5 py-12 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <div class="w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin"></div>
+                                    <p class="text-slate-500">Chargement des conventions...</p>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else if (conventions().length === 0) {
+                        <tr>
+                            <td colspan="9" class="px-5 py-12 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <i data-lucide="file-text" class="h-12 w-12 text-slate-300"></i>
+                                    <p class="text-slate-500">Aucune convention trouvée</p>
+                                </div>
+                            </td>
+                        </tr>
+                        } @else {
+                        @for (convention of conventions(); track convention.id) {
+                        <tr class="[&_td]:last:border-b-0">
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="font-medium text-primary">{{ convention.reference }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="font-medium">{{ convention.mutuelle.nom }}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">{{ convention.mutuelle.code }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="text-sm">{{ formatDate(convention.dateDebut) }}</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                @if (convention.centresSante && convention.centresSante.length > 0) {
+                                    <div class="space-y-1">
+                                        @for (centre of convention.centresSante; track centre.id) {
+                                            <div class="text-sm">{{ centre.nom }} <span class="text-slate-500">({{ centre.code }})</span></div>
+                                        }
+                                    </div>
+                                } @else {
+                                    <div class="text-sm text-slate-400">-</div>
+                                }
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200 text-center">
+                                <div class="text-sm font-medium">{{ convention.tauxCouverture }}%</div>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200 text-center">
+                                @if (convention.hasDocument) {
+                                    <i data-lucide="check-circle" class="h-4 w-4 text-success inline-block"></i>
+                                } @else {
+                                    <i data-lucide="x-circle" class="h-4 w-4 text-slate-300 inline-block"></i>
+                                }
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200 text-center">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium" [ngClass]="getStatusClass(convention.estActif)">
+                                    <span class="w-1.5 h-1.5 rounded-full" [ngClass]="convention.estActif ? 'bg-success' : 'bg-slate-400'"></span>
+                                    {{ getStatusText(convention.estActif) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3 border-b border-dashed border-slate-200">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button (click)="viewDetails(convention)" class="flex h-8 w-8 items-center justify-center rounded-md border border-info/20 text-info hover:bg-info/10 transition-colors" title="Voir les détails">
+                                        <i data-lucide="eye" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages() > 1) {
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 border-t border-slate-200">
+                <div class="text-sm text-slate-500">
+                    Affichage {{ (currentPage() * pageSize()) + 1 }} à {{ currentPage() * pageSize() + conventions().length }} sur {{ totalElements() }} entrées
+                </div>
+                <div class="flex items-center gap-2">
+                    <button (click)="previousPage()" [disabled]="!hasPrevious()" class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                        <i data-lucide="chevron-left" class="h-4 w-4 mr-1"></i>
+                        Précédent
+                    </button>
+                    <div class="text-sm text-slate-600">
+                        Page {{ currentPage() + 1 }} sur {{ totalPages() }}
+                    </div>
+                    <button (click)="nextPage()" [disabled]="!hasNext()" class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                        Suivant
+                        <i data-lucide="chevron-right" class="h-4 w-4 ml-1"></i>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>

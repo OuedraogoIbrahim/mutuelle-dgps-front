@@ -1,0 +1,775 @@
+<div class="p-2">
+    <!-- Back Button -->
+    <a routerLink="/demandes-agrement" 
+       class="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-amber-700 mb-4">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Retour à la liste
+    </a>
+
+    <!-- Loading -->
+    @if (loading()) {
+        <div class="flex items-center justify-center py-20">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+            <span class="ml-3 text-slate-600">Chargement...</span>
+        </div>
+    }
+
+    <!-- Error -->
+    @if (error()) {
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <p class="text-sm text-red-800">{{ error() }}</p>
+            </div>
+        </div>
+    }
+
+    <!-- Success -->
+    @if (actionSuccess()) {
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                <p class="text-sm text-green-800">{{ actionSuccess() }}</p>
+            </div>
+        </div>
+    }
+
+    @if (!loading() && demande()) {
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">{{ demande()!.nom }}</h1>
+                <div class="flex items-center gap-3 mt-2">
+                    <span class="font-mono text-sm text-slate-500">{{ demande()!.code }}</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                          [ngClass]="getStatutColor(demande()!.statut)">
+                        {{ getStatutLabel(demande()!.statut) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            @if (demande()!.statut === 'EN_ATTENTE' || demande()!.statut === 'EN_COURS_TRAITEMENT') {
+                <div class="flex items-center gap-2">
+                    @if (isSecretariatCotems() && peutAssigner()) {
+                        <button (click)="openAssignationModal()"
+                                class="px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors border border-amber-200">
+                            <i data-lucide="users" class="w-4 h-4 inline-block mr-1"></i>
+                            Assigner ({{ assignations().length }})
+                        </button>
+                    }
+                    <!-- <button (click)="approuver()"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors">
+                        <i data-lucide="check" class="w-4 h-4 inline-block mr-1"></i>
+                        Approuver
+                    </button>
+                    <button (click)="showDocsIncompletsModal.set(true)"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-orange-700 bg-orange-50 rounded-lg hover:bg-orange-100 disabled:opacity-50 transition-colors">
+                        <i data-lucide="file-warning" class="w-4 h-4 inline-block mr-1"></i>
+                        Docs incomplets
+                    </button>
+                    <button (click)="showRejectModal.set(true)"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100 disabled:opacity-50 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4 inline-block mr-1"></i>
+                        Rejeter
+                    </button> -->
+                </div>
+            }
+        </div>
+
+        <!-- Info Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Informations générales -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-amber-600"></i>
+                    Informations générales
+                </h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Intitulé</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.nom }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Abréviation</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.abbreviation }}</dd>
+                    </div>
+                    
+                    <!-- Spécifique Mutuelles: Type -->
+                    @if (demandeType() === 'mutuelle') {
+                        @if (demande()!.type) {
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-slate-500">Type de mutuelle</dt>
+                                <dd class="text-sm font-medium text-slate-800">{{ getTypeLabel(demande()!.type) }}</dd>
+                            </div>
+                        }
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Montant cotisation</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.montantCotisation | number:'1.0-0' }} FCFA</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Durée observation</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.dureeObservationMois }} mois</dd>
+                        </div>
+                    }
+                    
+                    <!-- Spécifique Fédérations: Info Président -->
+                    @if (demandeType() === 'federation') {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Président</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.nomPresident }} {{ demande()!.prenomPresident }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Téléphone Président</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.telephonePresident || '-' }}</dd>
+                        </div>
+                        @if (demande()!.siege) {
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-slate-500">Siège</dt>
+                                <dd class="text-sm font-medium text-slate-800">{{ demande()!.siege || '-' }}</dd>
+                            </div>
+                        }
+                    }
+                    
+                    <!-- Domaine d'activité (tous) -->
+                    @if (demande()!.domaineActivite) {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Domaine d'activité</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ getDomaineActiviteLabelValue(demande()!.domaineActivite) }}</dd>
+                        </div>
+                    }
+                    
+                    <!-- Informations légales -->
+                    @if (demande()!.numeroImmatriculation) {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Numéro d'immatriculation</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.numeroImmatriculation }}</dd>
+                        </div>
+                    }
+                    @if (demande()!.numeroArrete) {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Numéro d'arrêté</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.numeroArrete }}</dd>
+                        </div>
+                    }
+                    @if (demande()!.numeroArticle) {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Numéro d'article</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.numeroArticle }}</dd>
+                        </div>
+                    }
+                    @if (demande()!.dateSignature) {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Date de signature</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.dateSignature | date:'dd/MM/yyyy' }}</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+
+            <!-- Contact & Localisation -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-amber-600"></i>
+                    Contact & Localisation
+                </h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Email</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.emailContact || demande()!.email || '-' }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Téléphone</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.telephone || '-' }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Adresse</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.adresse || '-' }}</dd>
+                    </div>
+                    
+                    <!-- Spécifique Mutuelles: Région, Province, Commune -->
+                    @if (demandeType() === 'mutuelle') {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Région</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.region?.nom || '-' }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Province</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.province?.nom || '-' }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Commune</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ demande()!.commune?.nom || '-' }}</dd>
+                        </div>
+                    }
+                    
+                    <!-- Spécifique Unions: Fédération et Région -->
+                    @if (demandeType() === 'union') {
+                        @if (demande()!.federationNom) {
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-slate-500">Fédération</dt>
+                                <dd class="text-sm font-medium text-slate-800">{{ demande()!.federationNom }}</dd>
+                            </div>
+                        }
+                        @if (demande()!.regionNom) {
+                            <div class="flex justify-between">
+                                <dt class="text-sm text-slate-500">Région</dt>
+                                <dd class="text-sm font-medium text-slate-800">{{ demande()!.regionNom }}</dd>
+                            </div>
+                        }
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <!-- Assignations (visible uniquement pour SECRETARIAT_COTEMS) -->
+        @if (isSecretariatCotems()) {
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-amber-600"></i>
+                        Assignations ({{ assignations().length }})
+                    </h3>
+                    @if (peutAssigner()) {
+                        <button (click)="openAssignationModal()"
+                                class="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors border border-amber-200">
+                            <i data-lucide="edit" class="w-3.5 h-3.5 inline-block mr-1"></i>
+                            Gérer les assignations
+                        </button>
+                    } @else {
+                        <span class="px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-100 rounded-lg">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 inline-block mr-1"></i>
+                            Demande finalisée
+                        </span>
+                    }
+                </div>
+                
+                @if (loadingAssignations()) {
+                    <div class="text-center py-4">
+                        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-amber-600 mx-auto"></div>
+                    </div>
+                } @else if (assignations().length > 0) {
+                    <div class="space-y-3">
+                        @for (assignation of assignations(); track assignation.id) {
+                            <div class="flex items-start justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="flex items-start gap-3 flex-1">
+                                    <div class="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="user" class="w-4 h-4 text-amber-600"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <p class="text-sm font-medium text-slate-800">
+                                                {{ assignation.utilisateurCotems.prenom }} {{ assignation.utilisateurCotems.nom }}
+                                            </p>
+                                            @if (assignation.peutFaireSynthese) {
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
+                                                    <i data-lucide="star" class="w-3 h-3 mr-1"></i>
+                                                    Responsable
+                                                </span>
+                                            }
+                                        </div>
+                                        <p class="text-xs text-slate-500 mt-0.5">{{ assignation.utilisateurCotems.email }}</p>
+                                        <div class="flex items-center gap-3 mt-2">
+                                            @if (assignation.accesTousDocuments) {
+                                                <span class="text-xs text-green-600 flex items-center gap-1">
+                                                    <i data-lucide="check-circle" class="w-3 h-3"></i>
+                                                    Tous les documents
+                                                </span>
+                                            } @else {
+                                                <span class="text-xs text-orange-600 flex items-center gap-1">
+                                                    <i data-lucide="file-lock" class="w-3 h-3"></i>
+                                                    {{ assignation.documentsAutorises?.length || 0 }} document(s) autorisé(s)
+                                                </span>
+                                            }
+                                            <span class="text-xs text-slate-400">•</span>
+                                            <span class="text-xs text-slate-500">
+                                                {{ assignation.dateAssignation | date:'dd/MM/yyyy à HH:mm' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (peutAssigner()) {
+                                    <button (click)="retirerAssignation(assignation.id)"
+                                            class="flex-shrink-0 p-2 text-red-500 hover:text-white hover:bg-red-500 border border-red-200 hover:border-red-500 rounded-lg transition-colors"
+                                            title="Retirer cette assignation">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div class="text-center py-8 text-slate-500">
+                        <i data-lucide="users-x" class="w-12 h-12 mx-auto mb-2 text-slate-300"></i>
+                        <p class="text-sm">Aucune assignation pour le moment</p>
+                        <button (click)="openAssignationModal()"
+                                class="mt-3 text-xs text-amber-600 hover:text-amber-700 font-medium">
+                            Assigner des utilisateurs →
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Documents -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="folder" class="w-5 h-5 text-amber-600"></i>
+                Documents ({{ demande()!.documents.length || 0 }})
+            </h3>
+            @if (demande()!.documents.length) {
+                <div class="grid grid-cols-12 gap-4">
+                    <!-- Liste des documents (sidebar) -->
+                    <div class="col-span-4 space-y-2 max-h-[600px] overflow-y-auto pr-2">
+                        @for (doc of demande()!.documents; track doc.id) {
+                            <div 
+                                (click)="viewDocument(doc.id)"
+                                [class]="'p-4 border-2 rounded-lg cursor-pointer transition-all ' + (selectedDocumentId === doc.id ? 'border-amber-600 bg-amber-50' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                                         [ngClass]="selectedDocumentId === doc.id ? 'bg-amber-100' : 'bg-slate-100'">
+                                        <i data-lucide="file-text" class="w-5 h-5" 
+                                           [ngClass]="selectedDocumentId === doc.id ? 'text-amber-600' : 'text-slate-500'"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p [class]="'font-medium mb-1 text-sm ' + (selectedDocumentId === doc.id ? 'text-amber-900' : 'text-slate-900')">
+                                            {{ getDocTypeLabel(doc.typeDocument) }}
+                                        </p>
+                                        <p class="text-xs text-slate-600 truncate">{{ doc.nomFichier }}</p>
+                                        <p class="text-xs text-slate-500 mt-1">{{ formatFileSize(doc.tailleFichier) }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 mt-3">
+                                    <button 
+                                        (click)="downloadDocument(doc.id, doc.nomFichier); $event.stopPropagation()"
+                                        class="flex-1 px-2 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-white rounded flex items-center justify-center gap-1 border border-slate-200 hover:border-slate-300 transition-colors">
+                                        <i data-lucide="download" class="w-3 h-3"></i>
+                                        Télécharger
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Visualiseur PDF -->
+                    <div class="col-span-8">
+                        @if (pdfUrl) {
+                            <div class="border border-slate-200 rounded-lg overflow-hidden">
+                                <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+                                    <h4 class="font-medium text-slate-700 text-sm">Prévisualisation</h4>
+                                    <button 
+                                        (click)="openPdfInNewTab()"
+                                        class="px-3 py-1.5 text-xs font-medium text-amber-700 hover:text-amber-800 hover:bg-amber-50 rounded flex items-center gap-1.5 border border-amber-200 hover:border-amber-300 transition-colors">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        Ouvrir dans un nouvel onglet
+                                    </button>
+                                </div>
+                                <iframe 
+                                    [src]="pdfUrl | sanitizer: 'resourceUrl'"
+                                    class="w-full"
+                                    style="height: 600px;"
+                                    frameborder="0"
+                                    title="Visualisation du document">
+                                </iframe>
+                            </div>
+                        } @else {
+                            <div class="border border-dashed border-slate-300 rounded-lg h-[600px] flex items-center justify-center bg-slate-50">
+                                <div class="text-center text-slate-400">
+                                    <i data-lucide="file-text" class="w-16 h-16 mx-auto mb-4"></i>
+                                    <p class="text-base font-medium">Sélectionnez un document pour le visualiser</p>
+                                    <p class="text-sm mt-1">Cliquez sur un document dans la liste de gauche</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <p class="text-sm text-slate-500 text-center py-8">Aucun document</p>
+            }
+        </div>
+
+        <!-- Membres du Conseil d'Administration -->
+        @if (demande()!.membresBureau && membresBureauConseil().length > 0) {
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-amber-600"></i>
+                    Membres du Conseil d'Administration ({{ membresBureauConseil().length }})
+                </h3>
+                <div class="space-y-3">
+                    @for (membre of membresBureauConseil(); track membre.id) {
+                        <div class="border border-slate-200 rounded-lg p-4 hover:border-amber-300 transition-colors">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                                            <i data-lucide="user" class="w-5 h-5 text-amber-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-slate-800">
+                                                {{ membre.prenom }} {{ membre.nom }}
+                                            </p>
+                                            <p class="text-sm text-amber-600 font-semibold">{{ membre.fonction }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="ml-13 mt-2 space-y-1">
+                                        <p class="text-sm text-slate-600 flex items-center gap-2">
+                                            <i data-lucide="phone" class="w-4 h-4 text-slate-400"></i>
+                                            {{ membre.telephone }}
+                                        </p>
+                                    </div>
+                                </div>
+                                @if (membre.urlCassierJudiciaire) {
+                                    <div class="flex flex-col gap-2 flex-shrink-0">
+                                        <button 
+                                            (click)="previsualiserCasierMembre(membre.urlCassierJudiciaire)"
+                                            class="px-3 py-1.5 text-xs font-medium text-amber-700 hover:text-amber-800 hover:bg-amber-50 rounded flex items-center gap-1.5 border border-amber-200 hover:border-amber-300 transition-colors">
+                                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                            Visualiser
+                                        </button>
+                                        <button 
+                                            (click)="telechargerCasierMembre(membre.urlCassierJudiciaire, membre.prenom + ' ' + membre.nom)"
+                                            class="px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded flex items-center gap-1.5 border border-slate-200 hover:border-slate-300 transition-colors">
+                                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                            Télécharger
+                                        </button>
+                                    </div>
+                                } @else {
+                                    <div class="text-xs text-slate-400">
+                                        <i data-lucide="file-x" class="w-4 h-4"></i>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Membres de l'Organe de Contrôle -->
+        @if (demande()!.membresBureau && membresBureauOrgane().length > 0) {
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="shield" class="w-5 h-5 text-purple-600"></i>
+                    Membres de l'Organe de Contrôle ({{ membresBureauOrgane().length }})
+                </h3>
+                <div class="space-y-3">
+                    @for (membre of membresBureauOrgane(); track membre.id) {
+                        <div class="border border-slate-200 rounded-lg p-4 hover:border-purple-300 transition-colors">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                                            <i data-lucide="user" class="w-5 h-5 text-purple-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-slate-800">
+                                                {{ membre.prenom }} {{ membre.nom }}
+                                            </p>
+                                            <p class="text-sm text-purple-600 font-semibold">{{ membre.fonction }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="ml-13 mt-2 space-y-1">
+                                        <p class="text-sm text-slate-600 flex items-center gap-2">
+                                            <i data-lucide="phone" class="w-4 h-4 text-slate-400"></i>
+                                            {{ membre.telephone }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <!-- Afficher les boutons uniquement si ce n'est pas une mutuelle (type !== mutuelle) -->
+                                @if (demandeType() !== 'mutuelle') {
+                                    @if (membre.urlCassierJudiciaire) {
+                                        <div class="flex flex-col gap-2 flex-shrink-0">
+                                            <button 
+                                                (click)="previsualiserCasierMembre(membre.urlCassierJudiciaire)"
+                                                class="px-3 py-1.5 text-xs font-medium text-purple-700 hover:text-purple-800 hover:bg-purple-50 rounded flex items-center gap-1.5 border border-purple-200 hover:border-purple-300 transition-colors">
+                                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                                Visualiser
+                                            </button>
+                                            <button 
+                                                (click)="telechargerCasierMembre(membre.urlCassierJudiciaire, membre.prenom + ' ' + membre.nom)"
+                                                class="px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded flex items-center gap-1.5 border border-slate-200 hover:border-slate-300 transition-colors">
+                                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                                Télécharger
+                                            </button>
+                                        </div>
+                                    } @else {
+                                        <div class="text-xs text-slate-400">
+                                            <i data-lucide="file-x" class="w-4 h-4"></i>
+                                        </div>
+                                    }
+                                } @else {
+                                    <!-- Pour Mutuelle: pas de document donc pas de boutons -->
+                                    <div class="text-xs text-slate-400 px-3 py-1.5">
+                                        <i data-lucide="file-x" class="w-4 h-4"></i>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Historique traitement -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
+                Historique du traitement
+            </h3>
+            <dl class="space-y-3">
+                <div class="flex justify-between">
+                    <dt class="text-sm text-slate-500">Date soumission</dt>
+                    <dd class="text-sm font-medium text-slate-800">{{ demande()!.dateSoumission | date:'dd/MM/yyyy à HH:mm' }}</dd>
+                </div>
+                @if (demande()!.dateTraitement) {
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Date traitement</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.dateTraitement | date:'dd/MM/yyyy à HH:mm' }}</dd>
+                    </div>
+                }
+                @if (demande()!.dateApprobation) {
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Date approbation</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.dateApprobation | date:'dd/MM/yyyy à HH:mm' }}</dd>
+                    </div>
+                }
+                @if (demande()!.traitePar) {
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Traité par</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.traitePar }}</dd>
+                    </div>
+                }
+                @if (demande()!.commentaireAdmin) {
+                    <div>
+                        <dt class="text-sm text-slate-500 mb-1">Commentaire admin</dt>
+                        <dd class="text-sm text-slate-800 bg-slate-50 rounded-lg p-3">{{ demande()!.commentaireAdmin }}</dd>
+                    </div>
+                }
+                @if (demande()!.motifRejet) {
+                    <div>
+                        <dt class="text-sm text-red-500 mb-1">Motif de rejet</dt>
+                        <dd class="text-sm text-red-800 bg-red-50 rounded-lg p-3">{{ demande()!.motifRejet }}</dd>
+                    </div>
+                }
+            </dl>
+        </div>
+    }
+
+    <!-- Reject Modal -->
+    @if (showRejectModal()) {
+        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">Rejeter la demande</h3>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Motif du rejet <span class="text-red-500">*</span></label>
+                    <textarea 
+                        [(ngModel)]="motifRejet"
+                        rows="4"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none resize-none"
+                        placeholder="Indiquez le motif du rejet...">
+                    </textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3">
+                    <button (click)="showRejectModal.set(false)"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">
+                        Annuler
+                    </button>
+                    <button (click)="rejeter()"
+                            [disabled]="!motifRejet.trim() || actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors">
+                        Confirmer le rejet
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Docs Incomplets Modal -->
+    @if (showDocsIncompletsModal()) {
+        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">Documents incomplets</h3>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Commentaire <span class="text-red-500">*</span></label>
+                    <textarea 
+                        [(ngModel)]="commentaireDocuments"
+                        rows="4"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none"
+                        placeholder="Précisez les documents manquants...">
+                    </textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3">
+                    <button (click)="showDocsIncompletsModal.set(false)"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">
+                        Annuler
+                    </button>
+                    <button (click)="marquerDocsIncomplets()"
+                            [disabled]="!commentaireDocuments.trim() || actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-white bg-orange-600 rounded-lg hover:bg-orange-700 disabled:opacity-50 transition-colors">
+                        Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Assignation Modal -->
+    @if (showAssignationModal()) {
+        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-white rounded-xl shadow-xl max-w-4xl w-full my-8">
+                <!-- Header -->
+                <div class="flex items-center justify-between p-6 border-b border-slate-200">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-800">Assigner le dossier</h3>
+                        <p class="text-sm text-slate-500 mt-1">{{ demande()!.code }} - {{ demande()!.nom }}</p>
+                    </div>
+                    <button (click)="showAssignationModal.set(false)"
+                            class="text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+                    <!-- Message d'aide -->
+                    <div class="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="info" class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-amber-900 mb-1">Instructions d'assignation</p>
+                                <ul class="text-xs text-amber-800 space-y-1">
+                                    <li>• Sélectionnez au moins un utilisateur COTEMS</li>
+                                    <li>• <strong>Désignez obligatoirement un responsable de synthèse</strong> parmi les utilisateurs sélectionnés</li>
+                                    <li>• Configurez l'accès aux documents pour chaque utilisateur</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (loadingUtilisateurs()) {
+                        <div class="text-center py-8">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600 mx-auto"></div>
+                            <p class="text-sm text-slate-500 mt-2">Chargement des utilisateurs...</p>
+                        </div>
+                    } @else {
+                        <div class="space-y-4">
+                            @for (user of utilisateursCotems(); track user.id) {
+                                <div class="border border-slate-200 rounded-lg p-4 hover:border-amber-300 transition-colors"
+                                     [class.bg-amber-50]="isUserAssigned(user.id)"
+                                     [class.border-amber-400]="isUserAssigned(user.id)">
+                                    <!-- User Header -->
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center gap-3">
+                                            <input 
+                                                type="checkbox"
+                                                [checked]="isUserAssigned(user.id)"
+                                                (change)="toggleUserAssignation(user.id)"
+                                                class="w-5 h-5 text-amber-600 border-slate-300 rounded focus:ring-amber-500"
+                                            />
+                                            <div>
+                                                <p class="font-medium text-slate-800">{{ user.prenom }} {{ user.nom }}</p>
+                                                <p class="text-sm text-slate-500">{{ user.email }}</p>
+                                            </div>
+                                        </div>
+                                        @if (isUserAssigned(user.id)) {
+                                            <label class="flex items-center gap-2 px-3 py-1.5 bg-white border border-amber-300 rounded-lg cursor-pointer hover:bg-amber-50 transition-colors">
+                                                <input 
+                                                    type="radio"
+                                                    [checked]="getResponsableSynthese() === user.id"
+                                                    (change)="toggleResponsableSynthese(user.id)"
+                                                    name="responsableSynthese"
+                                                    class="w-4 h-4 text-amber-600 focus:ring-amber-500"
+                                                />
+                                                <span class="text-xs font-medium text-slate-700">Responsable synthèse</span>
+                                            </label>
+                                        }
+                                    </div>
+
+                                    <!-- Access Options (shown only if user is assigned) -->
+                                    @if (isUserAssigned(user.id)) {
+                                        <div class="ml-8 space-y-3 border-l-2 border-amber-200 pl-4">
+                                            <!-- Full Access Toggle -->
+                                            <label class="flex items-center gap-2 cursor-pointer">
+                                                <input 
+                                                    type="checkbox"
+                                                    [checked]="hasAccesTousDocuments(user.id)"
+                                                    (change)="toggleAccesComplet(user.id)"
+                                                    class="w-4 h-4 text-amber-600 border-slate-300 rounded focus:ring-amber-500"
+                                                />
+                                                <span class="text-sm font-medium text-slate-700">Accès à tous les documents</span>
+                                            </label>
+
+                                            <!-- Selective Document Access -->
+                                            @if (shouldShowDocumentSelection(user.id) && hasDocuments()) {
+                                                <div class="space-y-2">
+                                                    <p class="text-xs font-medium text-slate-600 mb-2">Documents autorisés :</p>
+                                                    @for (doc of demande()!.documents; track doc.id) {
+                                                        <label class="flex items-center gap-2 cursor-pointer pl-2">
+                                                            <input 
+                                                                type="checkbox"
+                                                                [checked]="isDocumentAuthorized(user.id, doc.id)"
+                                                                (change)="toggleDocumentAccess(user.id, doc.id)"
+                                                                class="w-3.5 h-3.5 text-amber-600 border-slate-300 rounded focus:ring-amber-500"
+                                                            />
+                                                            <span class="text-xs text-slate-600">{{ getDocTypeLabel(doc.typeDocument) }}</span>
+                                                        </label>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        @if (!loadingUtilisateurs() && utilisateursCotems().length === 0) {
+                            <div class="text-center py-8 text-slate-500">
+                                <i data-lucide="users-x" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+                                <p class="text-sm">Aucun utilisateur COTEMS disponible</p>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <!-- Footer -->
+                <div class="flex flex-col gap-3 p-6 border-t border-slate-200 bg-slate-50">
+                    <!-- Message d'erreur -->
+                    @if (error()) {
+                        <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="alert-circle" class="w-4 h-4 text-red-600"></i>
+                                <p class="text-sm text-red-800">{{ error() }}</p>
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-slate-600">
+                            <span class="font-medium">{{ selectedAssignations.length }}</span> utilisateur(s) sélectionné(s)
+                            @if (getResponsableSynthese()) {
+                                <span class="ml-2 text-amber-600">• 1 responsable désigné</span>
+                            }
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button (click)="showAssignationModal.set(false)"
+                                    class="px-4 py-2 text-sm font-medium text-slate-700 bg-white rounded-lg hover:bg-slate-100 transition-colors border border-slate-300">
+                                Annuler
+                            </button>
+                            <button (click)="saveAssignations()"
+                                    [disabled]="assignationLoading() || selectedAssignations.length === 0"
+                                    class="px-4 py-2 text-sm font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors">
+                                @if (assignationLoading()) {
+                                    <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></span>
+                                }
+                                Enregistrer les assignations
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

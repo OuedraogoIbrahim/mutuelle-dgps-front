@@ -1,0 +1,199 @@
+<div class="min-h-screen bg-slate-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Loading state -->
+    <div *ngIf="isLoading()" class="flex items-center justify-center py-12">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="errorMessage() && !isLoading()" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+      <div class="flex">
+        <i-lucide name="alert-circle" class="text-red-600 mr-3"></i-lucide>
+        <div>
+          <p class="text-sm font-medium text-red-800">{{ errorMessage() }}</p>
+          <button (click)="goBack()" class="mt-2 text-sm text-red-600 hover:text-red-800 underline">
+            Retour à la liste
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="acteMedical() && !isLoading()" class="space-y-6">
+      <!-- Header -->
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <button (click)="goBack()" 
+                  class="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors">
+            <i-lucide name="arrow-left" class="w-5 h-5"></i-lucide>
+            <span class="font-medium">Retour à la liste</span>
+          </button>
+          <span [class]="'px-3 py-1 rounded-full text-sm font-medium ' + getStatutBadgeClass(acteMedical()!.statut)">
+            {{ getStatutLabel(acteMedical()!.statut) }}
+          </span>
+        </div>
+
+        <h1 class="text-2xl font-bold text-slate-900 mb-2">
+          Acte Médical #{{ acteMedical()!.id }}
+        </h1>
+        <p class="text-sm text-slate-600">
+          Date de l'acte : {{ acteMedical()!.dateActe | date:'dd/MM/yyyy' }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Bénéficiaire -->
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <i-lucide name="user" class="w-5 h-5 text-primary"></i-lucide>
+            <h2 class="text-lg font-semibold text-slate-900">Bénéficiaire</h2>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <p class="text-sm text-slate-500">Nom complet</p>
+              <p class="text-base font-medium text-slate-900">
+                {{ acteMedical()!.beneficiaire.nom }} {{ acteMedical()!.beneficiaire.prenom }}
+              </p>
+            </div>
+            <div>
+              <p class="text-sm text-slate-500">N° Carte d'adhérent</p>
+              <p class="text-base font-medium text-slate-900 font-mono">
+                {{ acteMedical()!.beneficiaire.numeroCarteAdherent || acteMedical()!.beneficiaire.numeroCarteAdherent }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centre de Santé -->
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <i-lucide name="building-2" class="w-5 h-5 text-primary"></i-lucide>
+            <h2 class="text-lg font-semibold text-slate-900">Centre de Santé</h2>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <p class="text-sm text-slate-500">Nom</p>
+              <p class="text-base font-medium text-slate-900">
+                {{ acteMedical()!.centreSante.nom }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Montants -->
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <i-lucide name="calculator" class="w-5 h-5 text-primary"></i-lucide>
+          <h2 class="text-lg font-semibold text-slate-900">Répartition des coûts</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-50 rounded-lg p-4">
+            <p class="text-sm text-slate-600 mb-1">Montant Total</p>
+            <p class="text-2xl font-bold text-slate-900">
+              {{ acteMedical()!.montantTotal | number:'1.0-0' }} <span class="text-base font-normal text-slate-600">FCFA</span>
+            </p>
+          </div>
+          <div class="bg-blue-50 rounded-lg p-4">
+            <p class="text-sm text-blue-600 mb-1">Part Mutuelle Sociale</p>
+            <p class="text-2xl font-bold text-blue-900">
+              {{ acteMedical()!.partMutuelle | number:'1.0-0' }} <span class="text-base font-normal text-blue-600">FCFA</span>
+            </p>
+          </div>
+          <div class="bg-amber-50 rounded-lg p-4">
+            <p class="text-sm text-amber-600 mb-1">Part Bénéficiaire</p>
+            <p class="text-2xl font-bold text-amber-900">
+              {{ acteMedical()!.partBeneficiaire | number:'1.0-0' }} <span class="text-base font-normal text-amber-600">FCFA</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Détail des lignes -->
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <i-lucide name="clipboard-list" class="w-5 h-5 text-primary"></i-lucide>
+          <h2 class="text-lg font-semibold text-slate-900">Détail des actes</h2>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="text-left py-3 px-4 text-sm font-semibold text-slate-700">Type de soins</th>
+                <th class="text-left py-3 px-4 text-sm font-semibold text-slate-700">Service</th>
+                <th class="text-right py-3 px-4 text-sm font-semibold text-slate-700">Montant</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr *ngFor="let ligne of acteMedical()!.lignes; let i = index" class="hover:bg-slate-50">
+                <td class="py-3 px-4">
+                  <span class="text-sm font-medium text-slate-900">
+                    {{ getTypeActeLabel(ligne.typeSoins || ligne.typeActe) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4">
+                  <p class="text-sm text-slate-700">{{ ligne.serviceSoins || ligne.description }}</p>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <span class="text-sm font-bold text-slate-900">
+                    {{ (ligne.montant || ligne.montantTotal || ligne.montantUnitaire) | number:'1.0-0' }} FCFA
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-300">
+              <tr>
+                <td colspan="4" class="py-3 px-4 text-right">
+                  <span class="text-base font-bold text-slate-900">Total général</span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <span class="text-lg font-bold text-primary">
+                    {{ acteMedical()!.montantTotal | number:'1.0-0' }} FCFA
+                  </span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historique -->
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <i-lucide name="clock" class="w-5 h-5 text-primary"></i-lucide>
+          <h2 class="text-lg font-semibold text-slate-900">Historique</h2>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between items-center py-2">
+            <span class="text-sm text-slate-600">Date de création</span>
+            <span class="text-sm font-medium text-slate-900">
+              {{ acteMedical()!.createdAt | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+          </div>
+          <div *ngIf="acteMedical()!.updatedAt" 
+               class="flex justify-between items-center py-2 border-t border-slate-100">
+            <span class="text-sm text-slate-600">Dernière modification</span>
+            <span class="text-sm font-medium text-slate-900">
+              {{ acteMedical()!.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center gap-3">
+          <button (click)="goBack()" 
+                  class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors">
+            Retour à la liste
+          </button>
+          <button [routerLink]="['/actes-medicaux']"
+                  class="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-medium rounded-lg transition-colors">
+            Voir tous les actes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

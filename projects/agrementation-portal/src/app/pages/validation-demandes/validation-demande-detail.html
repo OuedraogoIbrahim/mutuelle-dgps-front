@@ -1,0 +1,377 @@
+<div class="p-2">
+    <!-- Back Button -->
+    <a routerLink="/validation-demandes" 
+       class="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-amber-700 mb-4">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Retour à la liste
+    </a>
+
+    <!-- Loading -->
+    @if (loading()) {
+        <div class="flex items-center justify-center py-20">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+            <span class="ml-3 text-slate-600">Chargement...</span>
+        </div>
+    }
+
+    <!-- Error -->
+    @if (error()) {
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <p class="text-sm text-red-800">{{ error() }}</p>
+            </div>
+        </div>
+    }
+
+    <!-- Success -->
+    @if (actionSuccess()) {
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                <p class="text-sm text-green-800">{{ actionSuccess() }}</p>
+            </div>
+        </div>
+    }
+
+    @if (!loading() && demande()) {
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">{{ demande()!.nom }}</h1>
+                <div class="flex items-center gap-3 mt-2">
+                    <span class="text-sm text-slate-500">{{ demande()!.abbreviation }}</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                          [ngClass]="getStatutColor(demande()!.statut)">
+                        {{ getStatutLabel(demande()!.statut) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            @if (demande()!.statut === 'APPROUVEE') {
+                <div class="flex items-center gap-2">
+                    <button (click)="valider()"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors">
+                        <i data-lucide="check" class="w-4 h-4 inline-block mr-1"></i>
+                        Valider et immatriculer
+                    </button>
+                    <button (click)="showRejectModal.set(true)"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100 disabled:opacity-50 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4 inline-block mr-1"></i>
+                        Rejeter
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- Info Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Informations générales -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-amber-600"></i>
+                    Informations générales
+                </h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Nom</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.nom }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Sigle</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.abbreviation }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Type</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ getTypeLabel(demande()!.type) }}</dd>
+                    </div>
+                    @if (demande()!.domaineActivite) {
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-slate-500">Domaine d'activité</dt>
+                            <dd class="text-sm font-medium text-slate-800">{{ getDomaineActiviteLabel() }}</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+
+            <!-- Contact -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="mail" class="w-5 h-5 text-amber-600"></i>
+                    Contact
+                </h3>
+                <dl class="space-y-3">
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Email</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.emailContact }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Téléphone</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.telephone }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="folder" class="w-5 h-5 text-amber-600"></i>
+                Documents ({{ demande()!.documents.length || 0 }})
+            </h3>
+            @if (demande()!.documents && demande()!.documents.length > 0) {
+                <div class="grid grid-cols-12 gap-4">
+                    <!-- Liste des documents (sidebar) -->
+                    <div class="col-span-4 space-y-2 max-h-[600px] overflow-y-auto pr-2">
+                        @for (doc of demande()!.documents; track doc.id) {
+                            <div 
+                                (click)="viewDocument(doc.id)"
+                                [class]="'p-4 border-2 rounded-lg cursor-pointer transition-all ' + (selectedDocumentId === doc.id ? 'border-amber-600 bg-amber-50' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                                         [ngClass]="selectedDocumentId === doc.id ? 'bg-amber-100' : 'bg-slate-100'">
+                                        <i data-lucide="file-text" class="w-5 h-5" 
+                                           [ngClass]="selectedDocumentId === doc.id ? 'text-amber-600' : 'text-slate-500'"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p [class]="'font-medium mb-1 text-sm ' + (selectedDocumentId === doc.id ? 'text-amber-900' : 'text-slate-900')">
+                                            {{ getDocTypeLabel(doc.typeDocument) }}
+                                        </p>
+                                        <p class="text-xs text-slate-600 truncate">{{ doc.nomFichier }}</p>
+                                        <p class="text-xs text-slate-500 mt-1">{{ formatFileSize(doc.tailleFichier) }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 mt-3">
+                                    <button 
+                                        (click)="downloadDocument(doc.id, doc.nomFichier); $event.stopPropagation()"
+                                        class="flex-1 px-2 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-white rounded flex items-center justify-center gap-1 border border-slate-200 hover:border-slate-300 transition-colors">
+                                        <i data-lucide="download" class="w-3 h-3"></i>
+                                        Télécharger
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Visualiseur PDF -->
+                    <div class="col-span-8">
+                        @if (pdfUrl) {
+                            <div class="border border-slate-200 rounded-lg overflow-hidden">
+                                <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+                                    <h4 class="font-medium text-slate-700 text-sm">Prévisualisation</h4>
+                                    <button 
+                                        (click)="openPdfInNewTab()"
+                                        class="px-3 py-1.5 text-xs font-medium text-amber-700 hover:text-amber-800 hover:bg-amber-50 rounded flex items-center gap-1.5 border border-amber-200 hover:border-amber-300 transition-colors">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        Ouvrir dans un nouvel onglet
+                                    </button>
+                                </div>
+                                <iframe 
+                                    [src]="pdfUrl | sanitizer: 'resourceUrl'"
+                                    class="w-full"
+                                    style="height: 600px;"
+                                    frameborder="0"
+                                    title="Visualisation du document">
+                                </iframe>
+                            </div>
+                        } @else {
+                            <div class="border border-dashed border-slate-300 rounded-lg h-[600px] flex items-center justify-center bg-slate-50">
+                                <div class="text-center text-slate-400">
+                                    <i data-lucide="file-text" class="w-16 h-16 mx-auto mb-4"></i>
+                                    <p class="text-base font-medium">Sélectionnez un document pour le visualiser</p>
+                                    <p class="text-sm mt-1">Cliquez sur un document dans la liste de gauche</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            } @else {
+                <p class="text-sm text-slate-500 text-center py-8">Aucun document</p>
+            }
+        </div>
+
+        <!-- Synthèse -->
+        @if (synthese()) {
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="file-check" class="w-5 h-5 text-amber-600"></i>
+                    Synthèse de l'examen
+                </h3>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <p class="font-medium text-slate-900">
+                                {{ synthese()!.auteur.prenom }} {{ synthese()!.auteur.nom }}
+                            </p>
+                            <p class="text-xs text-slate-500">
+                                {{ synthese()!.dateCreation | date: 'dd/MM/yyyy à HH:mm' }}
+                                @if (synthese()!.dateModification) {
+                                    <span>(modifié le {{ synthese()!.dateModification | date: 'dd/MM/yyyy à HH:mm' }})</span>
+                                }
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <i data-lucide="star" class="w-3 h-3 mr-1"></i>
+                            Synthèse
+                        </span>
+                    </div>
+                    <div class="prose prose-sm max-w-none">
+                        <p class="text-slate-700 whitespace-pre-wrap">{{ synthese()!.contenu }}</p>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Commentaires -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="message-square" class="w-5 h-5 text-amber-600"></i>
+                Commentaires ({{ commentaires().length }})
+            </h3>
+            
+            @if (commentaires().length > 0) {
+                <div class="space-y-4">
+                    @for (comment of commentaires(); track comment.id) {
+                        <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                            <div class="flex items-start justify-between mb-2">
+                                <div>
+                                    <p class="font-medium text-slate-900">
+                                        {{ comment.auteur.prenom }} {{ comment.auteur.nom }}
+                                    </p>
+                                    <p class="text-xs text-slate-500">
+                                        {{ comment.dateCreation | date: 'dd/MM/yyyy à HH:mm' }}
+                                        @if (comment.dateModification) {
+                                            <span>(modifié)</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                            <p class="text-slate-700 whitespace-pre-wrap">{{ comment.contenu }}</p>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <p class="text-sm text-slate-500 text-center py-8">
+                    Aucun commentaire pour le moment
+                </p>
+            }
+        </div>
+
+        <!-- Historique traitement -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <h3 class="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
+                Historique du traitement
+            </h3>
+            <dl class="space-y-3">
+                <div class="flex justify-between">
+                    <dt class="text-sm text-slate-500">Date soumission</dt>
+                    <dd class="text-sm font-medium text-slate-800">{{ demande()!.dateSoumission | date:'dd/MM/yyyy à HH:mm' }}</dd>
+                </div>
+                @if (demande()!.dateApprobation) {
+                    <div class="flex justify-between">
+                        <dt class="text-sm text-slate-500">Date approbation COTEMS</dt>
+                        <dd class="text-sm font-medium text-slate-800">{{ demande()!.dateApprobation | date:'dd/MM/yyyy à HH:mm' }}</dd>
+                    </div>
+                }
+                @if (demande()!.motifRejet) {
+                    <div>
+                        <dt class="text-sm text-red-500 mb-1">Motif de rejet</dt>
+                        <dd class="text-sm text-red-800 bg-red-50 rounded-lg p-3 border border-red-200">{{ demande()!.motifRejet }}</dd>
+                    </div>
+                }
+            </dl>
+        </div>
+    }
+
+    <!-- Reject Modal -->
+    @if (showRejectModal()) {
+        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-800">Rejeter la demande</h3>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Cette action est irréversible. Veuillez indiquer le motif détaillé du rejet.
+                </p>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">
+                        Motif du rejet <span class="text-red-500">*</span>
+                    </label>
+                    <textarea 
+                        [(ngModel)]="motifRejet"
+                        rows="4"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none resize-none"
+                        placeholder="Expliquez en détail les raisons du rejet...">
+                    </textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3">
+                    <button (click)="closeRejectModal()"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors disabled:opacity-50">
+                        Annuler
+                    </button>
+                    <button (click)="rejeter()"
+                            [disabled]="!motifRejet.trim() || actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors">
+                        @if (actionLoading()) {
+                            <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></span>
+                        }
+                        Confirmer le rejet
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Validate Modal -->
+    @if (showValidateModal()) {
+        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-800">Valider la demande</h3>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="info" class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                        <div class="text-sm text-amber-800">
+                            <p class="font-medium mb-1">Cette action va :</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Générer automatiquement le numéro d'immatriculation</li>
+                                <li>Changer le statut en TERMINEE</li>
+                                <li>Envoyer un email de confirmation à la mutuelle</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Confirmez-vous la validation définitive de cette demande d'agrément ?
+                </p>
+                <div class="flex items-center justify-end gap-3">
+                    <button (click)="closeValidateModal()"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors disabled:opacity-50">
+                        Annuler
+                    </button>
+                    <button (click)="confirmerValidation()"
+                            [disabled]="actionLoading()"
+                            class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors">
+                        @if (actionLoading()) {
+                            <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></span>
+                        }
+                        Confirmer la validation
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>

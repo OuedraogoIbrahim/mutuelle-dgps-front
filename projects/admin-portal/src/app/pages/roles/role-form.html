@@ -1,0 +1,117 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <nav class="flex mb-4" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a routerLink="/" class="text-slate-500 hover:text-slate-900">Accueil</a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-3 h-3 text-slate-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                        <a routerLink="/roles" class="text-slate-500 hover:text-slate-900">Rôles & Permissions</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-3 h-3 text-slate-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="text-slate-700 font-medium">{{ isEditMode ? 'Modifier' : 'Nouveau' }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {{ isEditMode ? 'Modifier le rôle' : 'Nouveau rôle' }}
+        </h1>
+        <p class="text-slate-500 mt-1">{{ isEditMode ? 'Modifiez les informations du rôle et ses permissions' : 'Créez
+            un nouveau rôle et associez-lui des permissions' }}</p>
+    </div>
+
+    <!-- Error Message -->
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error }}
+    </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Form -->
+    @if (!loading) {
+    <form [formGroup]="roleForm" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 gap-6">
+            <!-- Role Info -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold text-slate-800 mb-4">Informations du rôle</h2>
+                
+                <!-- Nom -->
+                <div class="mb-4">
+                    <label for="nom" class="block text-sm font-medium text-slate-700 mb-2">
+                        Nom <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="nom" formControlName="nom"
+                        [class]="f['nom'].invalid && f['nom'].touched 
+                                ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'"
+                        placeholder="Ex: Administrateur" />
+                    @if (f['nom'].invalid && f['nom'].touched) {
+                    <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+                    }
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <label for="description" class="block text-sm font-medium text-slate-700 mb-2">
+                        Description <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="description" formControlName="description" rows="4"
+                        [class]="f['description'].invalid && f['description'].touched 
+                                ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'"
+                        placeholder="Description du rôle..."></textarea>
+                    @if (f['description'].invalid && f['description'].touched) {
+                    <p class="mt-1 text-sm text-red-600">La description est requise</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-6 flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
+            <button type="button" (click)="cancel()"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                Annuler
+            </button>
+            <button type="submit" [disabled]="saving"
+                class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                @if (saving) {
+                <div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                }
+                {{ isEditMode ? 'Enregistrer' : 'Créer' }}
+            </button>
+        </div>
+    </form>
+    }
+
+    <!-- Success Modal -->
+    <app-success-modal 
+        [show]="showSuccessModal" 
+        [message]="successMessage"
+        (close)="closeSuccessModal()">
+    </app-success-modal>
+</div>

@@ -1,0 +1,161 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Gestion des Régions</h1>
+            <p class="text-gray-600 mt-1">Gérez les 13 régions du Burkina Faso</p>
+        </div>
+        <button (click)="createRegion()"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nouvelle région
+        </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow p-4 mb-6">
+        <div class="grid grid-cols-1 gap-4">
+            <!-- Search -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Rechercher</label>
+                <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onFilterChange()"
+                    placeholder="Nom"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error }}
+    </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Table -->
+    @if (!loading && filteredRegions.length > 0) {
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Code
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Région
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                @for (region of filteredRegions; track region.id) {
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 text-sm text-slate-500">
+                        {{ region.code }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-slate-900">{{ region.nom }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-right text-sm font-medium">
+                        <div class="flex items-center justify-end gap-2">
+                            <button (click)="viewRegion(region.id)"
+                                class="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded-lg transition-colors"
+                                title="Voir les détails">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button (click)="editRegion(region.id)"
+                                class="p-2 text-green-600 hover:text-green-900 hover:bg-green-50 rounded-lg transition-colors"
+                                title="Modifier">
+                                <i data-lucide="edit" class="w-4 h-4"></i>
+                            </button>
+                            <button (click)="openDeleteModal(region)"
+                                class="p-2 text-red-600 hover:text-red-900 hover:bg-red-50 rounded-lg transition-colors"
+                                title="Supprimer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+
+    <!-- Empty State -->
+    @if (!loading && filteredRegions.length === 0) {
+    <div class="bg-white rounded-lg shadow p-12 text-center">
+        <i data-lucide="map-pin" class="w-16 h-16 mx-auto text-slate-300 mb-4"></i>
+        <h3 class="text-lg font-medium text-slate-900 mb-2">Aucune région trouvée</h3>
+        <p class="text-slate-500 mb-4">
+            @if (searchQuery) {
+            Aucune région ne correspond à votre recherche.
+            } @else {
+            Commencez par ajouter une région.
+            }
+        </p>
+        @if (!searchQuery) {
+        <button (click)="createRegion()"
+            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Nouvelle région
+        </button>
+        }
+    </div>
+    }
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteModal) {
+<div class="fixed inset-0 z-50 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+        <div class="fixed inset-0 transition-opacity bg-slate-900 bg-opacity-75" (click)="closeDeleteModal()"></div>
+
+        <div
+            class="relative inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+            <div class="sm:flex sm:items-start">
+                <div
+                    class="flex items-center justify-center flex-shrink-0 w-12 h-12 mx-auto bg-red-100 rounded-full sm:mx-0 sm:h-10 sm:w-10">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                    <h3 class="text-lg font-medium leading-6 text-slate-900">
+                        Supprimer la région
+                    </h3>
+                    <div class="mt-2">
+                        <p class="text-sm text-slate-500">
+                            Êtes-vous sûr de vouloir supprimer la région <strong>{{ regionToDelete?.nom }}</strong> ? Cette action est irréversible.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-2">
+                <button type="button" (click)="confirmDelete()"
+                    class="inline-flex justify-center w-full px-4 py-2 text-base font-medium text-white bg-red-600 border border-transparent rounded-md shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
+                    Confirmer la suppression
+                </button>
+                <button type="button" (click)="closeDeleteModal()"
+                    class="inline-flex justify-center w-full px-4 py-2 mt-3 text-base font-medium text-slate-700 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 sm:mt-0 sm:w-auto sm:text-sm">
+                    Annuler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

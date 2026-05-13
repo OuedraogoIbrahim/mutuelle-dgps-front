@@ -1,0 +1,294 @@
+<!-- Loading State -->
+@if (loading()) {
+<div class="min-h-screen bg-slate-50 py-12">
+    <div class="container mx-auto px-5 sm:px-10">
+        <div class="bg-white rounded-3xl p-12 border border-slate-200 animate-pulse">
+            <div class="h-8 bg-slate-200 rounded-lg w-1/2 mb-6"></div>
+            <div class="h-4 bg-slate-200 rounded-lg w-1/4 mb-8"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div class="h-6 bg-slate-200 rounded-lg"></div>
+                    <div class="h-6 bg-slate-200 rounded-lg w-5/6"></div>
+                    <div class="h-6 bg-slate-200 rounded-lg w-4/6"></div>
+                </div>
+                <div class="space-y-4">
+                    <div class="h-6 bg-slate-200 rounded-lg"></div>
+                    <div class="h-6 bg-slate-200 rounded-lg w-5/6"></div>
+                    <div class="h-6 bg-slate-200 rounded-lg w-4/6"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Error State -->
+@if (error()) {
+<div class="min-h-screen bg-slate-50 py-12">
+    <div class="container mx-auto px-5 sm:px-10">
+        <div class="bg-red-50 border-2 border-red-200 rounded-3xl p-12 text-center">
+            <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-600">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" x2="12" y1="8" y2="12"/>
+                    <line x1="12" x2="12.01" y1="16" y2="16"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-black text-red-900 mb-2">{{ error() }}</h3>
+            <p class="text-red-700 mb-8">Cette mutuelle sociale n'est peut-être pas active ou n'existe pas</p>
+            <a 
+                routerLink="/mutuelles"
+                class="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 text-white font-bold rounded-full hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/30">
+                ← Retour à l'annuaire
+            </a>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Content -->
+@if (!loading() && !error() && mutuelle(); as m) {
+<div class="min-h-screen bg-slate-50">
+    <!-- Header -->
+    <div class="relative bg-gradient-to-br from-emerald-600 via-emerald-700 to-emerald-800 overflow-hidden">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+        
+        <div class="relative container mx-auto px-5 sm:px-10 py-12">
+            <!-- Breadcrumb -->
+            <div class="mb-8">
+                <a 
+                    routerLink="/mutuelles"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full text-sm font-bold text-white hover:bg-white/30 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 19-7-7 7-7"/>
+                        <path d="M19 12H5"/>
+                    </svg>
+                    Retour à l'annuaire
+                </a>
+            </div>
+
+            <!-- Title -->
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <h1 class="text-4xl md:text-5xl font-black text-white leading-tight mb-4">
+                        {{ m.nom }}
+                    </h1>
+                    @if (m.abbreviation) {
+                    <p class="text-xl text-emerald-100 font-medium mb-6">{{ m.abbreviation }}</p>
+                    }
+                    <div class="flex flex-wrap gap-3">
+                        <span
+                            class="inline-block px-4 py-2 text-sm font-bold rounded-full border-2 border-white/30 backdrop-blur-md"
+                            [ngClass]="getTypeColor(m.type)">
+                            {{ getTypeLabel(m.type) }}
+                        </span>
+                        @if (m.estAgreee) {
+                        <span class="inline-block px-4 py-2 text-sm font-bold rounded-full bg-white/20 backdrop-blur-md text-white border-2 border-white/30">
+                            ✓ Mutuelle Sociale Agréée
+                        </span>
+                        }
+                        <span class="inline-block px-4 py-2 text-sm font-bold rounded-full bg-white/20 backdrop-blur-md text-white border-2 border-white/30">
+                            Code: {{ m.code }}
+                        </span>
+                    </div>
+                </div>
+                <div class="hidden md:flex w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md border border-white/30 items-center justify-center text-white flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="16" height="20" x="4" y="2" rx="2" ry="2"/>
+                        <path d="M9 22v-4h6v4"/>
+                        <path d="M8 6h.01"/>
+                        <path d="M16 6h.01"/>
+                        <path d="M12 6h.01"/>
+                        <path d="M12 10h.01"/>
+                        <path d="M12 14h.01"/>
+                        <path d="M16 10h.01"/>
+                        <path d="M16 14h.01"/>
+                        <path d="M8 10h.01"/>
+                        <path d="M8 14h.01"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container mx-auto px-5 sm:px-10 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Column -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Informations générales -->
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                        <h2 class="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 16v-4"/>
+                                    <path d="M12 8h.01"/>
+                                </svg>
+                            </div>
+                            Informations générales
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Code</div>
+                                <div class="text-lg font-black text-slate-900">{{ m.code }}</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Type</div>
+                                <div class="text-lg font-black text-slate-900">{{ getTypeLabel(m.type) }}</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Statut</div>
+                                <span class="inline-block px-3 py-1 text-sm font-bold rounded-full bg-green-100 text-green-700">
+                                    {{ m.statut }}
+                                </span>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Agréée</div>
+                                <div class="text-lg font-black" [class]="m.estAgreee ? 'text-emerald-600' : 'text-slate-400'">
+                                    {{ m.estAgreee ? '✓ Oui' : '✗ Non' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Localisation -->
+                    @if (m.regionNom || m.provinceNom || m.communeNom || m.adresse) {
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                        <h2 class="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+                                </svg>
+                            </div>
+                            Localisation
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            @if (m.regionNom) {
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Région</div>
+                                <div class="text-lg font-black text-slate-900">{{ m.regionNom }}</div>
+                            </div>
+                            }
+                            @if (m.provinceNom) {
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Province</div>
+                                <div class="text-lg font-black text-slate-900">{{ m.provinceNom }}</div>
+                            </div>
+                            }
+                            @if (m.communeNom) {
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Commune</div>
+                                <div class="text-lg font-black text-slate-900">{{ m.communeNom }}</div>
+                            </div>
+                            }
+                            @if (m.adresse) {
+                            <div>
+                                <div class="text-sm font-bold text-slate-500 mb-2">Adresse</div>
+                                <div class="text-base font-medium text-slate-700">{{ m.adresse }}</div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <!-- Union / Fédération / Structure d'accompagnement -->
+                @if (m.unionNom) {
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                    <h2 class="text-2xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="6" x2="6" y1="3" y2="15"/>
+                                <circle cx="18" cy="6" r="3"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <path d="M18 9a9 9 0 0 1-9 9"/>
+                            </svg>
+                        </div>
+                        Organisations affiliées
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        @if (m.unionNom) {
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 mb-2">Union</div>
+                            <div class="text-lg font-black text-slate-900">{{ m.unionNom }}</div>
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Prix d'adhésion -->
+                @if (m.montantCotisation) {
+                <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-3xl p-8 text-white">
+                    <div class="text-sm font-bold text-emerald-100 mb-2">Montant de cotisation</div>
+                    <div class="text-4xl font-black mb-1">{{ formatCotisation(m.montantCotisation) }}</div>
+                    <div class="text-lg font-medium text-emerald-100">FCFA</div>
+                </div>
+                }
+
+                <!-- Contact -->
+                @if (m.mail || m.telephone || m.siteWeb) {
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-black text-slate-900 mb-6">Contact</h3>
+                    
+                    <div class="space-y-4">
+                        @if (m.mail) {
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 mb-2">Email</div>
+                            <a 
+                                [href]="'mailto:' + m.mail"
+                                class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium group">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                </svg>
+                                <span class="group-hover:underline break-all">{{ m.mail }}</span>
+                            </a>
+                        </div>
+                        }
+                        @if (m.telephone) {
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 mb-2">Téléphone</div>
+                            <a 
+                                [href]="'tel:' + m.telephone"
+                                class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium group">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                                <span class="group-hover:underline">{{ m.telephone }}</span>
+                            </a>
+                        </div>
+                        }
+                        @if (m.siteWeb) {
+                        <div>
+                            <div class="text-sm font-bold text-slate-500 mb-2">Site web</div>
+                            <a 
+                                [href]="m.siteWeb"
+                                target="_blank"
+                                class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium group">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                                <span class="group-hover:underline break-all">{{ m.siteWeb }}</span>
+                            </a>
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+}

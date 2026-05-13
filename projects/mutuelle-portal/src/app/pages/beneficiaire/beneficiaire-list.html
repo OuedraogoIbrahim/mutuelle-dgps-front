@@ -1,0 +1,528 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-primary">Personnes à Charge</h1>
+            <p class="text-sm text-slate-500">
+                Liste des personnes prises en charge par les adhérents
+            </p>
+        </div>
+        <div class="flex items-center gap-4">
+            <button [routerLink]="'/personnes-a-charge/new'" class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white hover:bg-primary/90">
+                <i data-lucide="user-plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Nouvelle Personne
+            </button>
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-600">
+                Total: {{ totalElements() }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="mb-5 rounded-md border border-danger/20 bg-danger/5 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-danger"></i>
+            <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+        </div>
+    </div>
+    }
+
+    <div class="box box--stacked p-5">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <!-- Filtre Adhérent Searchable -->
+            <div class="relative">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Adhérent référent</label>
+                
+                @if (selectedAdherent()) {
+                <div class="flex items-center gap-3 p-3 bg-primary/5 border border-primary/20 rounded-md">
+                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary flex-shrink-0">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium text-slate-900">
+                            {{ selectedAdherent()!.nom }} {{ selectedAdherent()!.prenom }}
+                        </div>
+                        <div class="text-xs text-slate-600">
+                            Matricule: {{ selectedAdherent()!.matricule }}
+                        </div>
+                    </div>
+                    <button type="button" (click)="clearAdherent()"
+                        class="px-2 py-1 text-xs font-medium text-primary hover:text-white bg-white hover:bg-primary border border-primary rounded-md transition-colors flex items-center gap-1">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                        Retirer
+                    </button>
+                </div>
+                } @else {
+                <!-- Trigger button -->
+                <button type="button" (click)="toggleAdherentDropdown()"
+                    class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 text-left flex items-center justify-between hover:bg-slate-50 transition-colors">
+                    <span class="text-slate-500">Rechercher un adhérent...</span>
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                </button>
+                }
+                
+                <!-- Dropdown card -->
+                @if (showAdherentDropdown()) {
+                <div class="absolute z-50 mt-2 w-full bg-white rounded-lg shadow-lg border border-slate-200 max-h-96 flex flex-col">
+                    <!-- Search input -->
+                    <div class="p-3 border-b border-slate-200">
+                        <div class="relative">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                            <input 
+                                type="text" 
+                                [value]="searchAdherent()"
+                                (input)="searchAdherent.set($any($event.target).value)"
+                                placeholder="Rechercher par nom, prénom ou matricule..."
+                                class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-md focus:border-primary focus:ring-2 focus:ring-primary/20">
+                        </div>
+                    </div>
+                    
+                    <!-- Results list -->
+                    <div class="overflow-y-auto flex-1 p-2">
+                        @if (filteredAdherents().length === 0) {
+                        <div class="py-8 text-center">
+                            <i data-lucide="user-x" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
+                            <p class="text-sm text-slate-500">Aucun adhérent trouvé</p>
+                        </div>
+                        } @else {
+                        @for (adherent of filteredAdherents(); track adherent.id) {
+                        <button type="button" (click)="selectAdherent(adherent)"
+                            class="w-full text-left p-3 rounded-md hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
+                            <div class="flex items-start gap-3">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary">
+                                    <i data-lucide="user" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium text-slate-900">
+                                        {{ adherent.nom }} {{ adherent.prenom }}
+                                    </div>
+                                    <div class="text-xs text-slate-600 mt-0.5">
+                                        Matricule: {{ adherent.matricule }}
+                                    </div>
+                                </div>
+                            </div>
+                        </button>
+                        }
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Filtre Nom -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nom</label>
+                <input type="text" 
+                    [(ngModel)]="filterNom"
+                    placeholder="Rechercher par nom..."
+                    class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+            </div>
+
+            <!-- Filtre Prénom -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Prénom</label>
+                <input type="text"
+                    [(ngModel)]="filterPrenom"
+                    placeholder="Rechercher par prénom..."
+                    class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+            </div>
+
+            <!-- Filtre Statut -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Statut</label>
+                <select [(ngModel)]="filterStatut"
+                    class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+                    <option value="">Tous les statuts</option>
+                    <option value="ACTIF">Actif</option>
+                    <option value="INACTIF">Inactif</option>
+                </select>
+            </div>
+
+            <!-- Boutons -->
+            <div class="flex items-end gap-2">
+                <button (click)="searchPersonnes()" 
+                    class="flex-1 transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white hover:bg-primary/90">
+                    <i data-lucide="search" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Rechercher
+                </button>
+                <button (click)="resetFilters()"
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    title="Réinitialiser les filtres">
+                    <i data-lucide="x" class="stroke-[1.3] w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="box box--stacked">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-b border-slate-200/60">
+                <thead>
+                    <tr>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Code Pers. à charge
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Nom et Prénom
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Lien avec l'adhérent
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Adhérent Référent
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Date d'adhésion
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50 text-center">
+                            Parrainer
+                        </th>                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50 text-center">
+                            Statut Cotisante
+                        </th>                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50 text-center">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (isLoading()) {
+                    <tr>
+                        <td colspan="8" class="px-5 py-12 text-center text-sm text-slate-500">
+                            <div class="flex flex-col items-center gap-3">
+                                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary"></div>
+                                <span>Chargement des personnes à charge...</span>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @else if (personnes().length === 0) {
+                    <tr>
+                        <td colspan="8" class="px-5 py-12 text-center text-sm text-slate-500">
+                            @if (filterAdherentId() || filterNom() || filterPrenom() || filterStatut()) {
+                                Aucune personne ne correspond à votre recherche.
+                            } @else {
+                                Aucune personne à charge enregistrée.
+                            }
+                        </td>
+                    </tr>
+                    }
+                    @else {
+                    @for (personne of personnes(); track personne.id) {
+                    <tr class="hover:bg-slate-50/60">
+                        <td class="px-5 py-4 text-sm">
+                            @if (personne.matricule) {
+                                <div class="font-medium text-slate-700">{{ personne.matricule }}</div>
+                            } @else {
+                                <span class="text-slate-400">—</span>
+                            }
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-sm">
+                                    {{ personne.nom.charAt(0) }}{{ personne.prenom.charAt(0) }}
+                                </div>
+                                <div>
+                                    <div class="font-medium text-slate-700">{{ personne.nom }} {{ personne.prenom }}</div>
+                                    <div class="text-xs text-slate-500">{{ personne.sexe === 'M' ? 'Masculin' : 'Féminin' }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-info/10 text-info">
+                                {{ personne.lienParente }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="text-sm font-medium text-slate-700">
+                                {{ personne.adherentNom }} {{ personne.adherentPrenom }}
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                Matricule: {{ personne.adherentMatricule }}
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-sm text-slate-600">
+                            {{ personne.dateAdhesion || '—' }}
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            @if (personne.parrainId) {
+                            <div class="flex flex-col items-center gap-1">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-green-100 text-green-800">
+                                    <i data-lucide="check-circle" class="h-3 w-3"></i>
+                                    Oui
+                                </span>
+                                @if (personne.parrainNom) {
+                                <span class="text-xs text-slate-500">{{ personne.parrainNom }}</span>
+                                }
+                            </div>
+                            } @else {
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-600">
+                                <i data-lucide="x-circle" class="h-3 w-3"></i>
+                                Non
+                            </span>
+                            }
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+                                [ngClass]="getStatusCotisanteClass(personne.statutCotisante)">
+                                {{ personne.statutCotisante || '—' }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center justify-center gap-2">
+                                <button (click)="showDetails(personne)"
+                                    class="flex h-8 w-8 items-center justify-center rounded-md border border-info/20 text-info hover:bg-info/10 transition-colors"
+                                    title="Voir les détails">
+                                    <i data-lucide="eye" class="h-4 w-4"></i>
+                                </button>
+                                <button (click)="generateCard(personne)"
+                                    class="flex h-8 w-8 items-center justify-center rounded-md border border-purple-500/20 text-purple-600 hover:bg-purple-500/10 transition-colors"
+                                    title="Générer la carte">
+                                    <i data-lucide="credit-card" class="h-4 w-4"></i>
+                                </button>
+                                <button [routerLink]="'/personnes-a-charge/' + personne.id + '/edit'"
+                                    class="flex h-8 w-8 items-center justify-center rounded-md border border-primary/20 text-primary hover:bg-primary/10 transition-colors"
+                                    title="Modifier">
+                                    <i data-lucide="pencil" class="h-4 w-4"></i>
+                                </button>
+                                <button (click)="deletePersonne(personne)"
+                                    class="flex h-8 w-8 items-center justify-center rounded-md border border-danger/20 text-danger hover:bg-danger/10 transition-colors"
+                                    title="Supprimer">
+                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 border-t border-slate-200">
+            <div class="text-sm text-slate-500">
+                Affichage {{ (currentPage() * pageSize()) + 1 }} à {{ currentPage() * pageSize() + personnes().length }} sur {{ totalElements() }} entrées
+            </div>
+            <div class="flex items-center gap-2">
+                <button (click)="previousPage()" [disabled]="currentPage() === 0"
+                    class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                    <i data-lucide="chevron-left" class="h-4 w-4 mr-1"></i>
+                    Précédent
+                </button>
+                <div class="text-sm text-slate-600">
+                    Page {{ currentPage() + 1 }} sur {{ totalPages() }}
+                </div>
+                <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1"
+                    class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                    Suivant
+                    <i data-lucide="chevron-right" class="h-4 w-4 ml-1"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- Modal Détails -->
+<lib-modal [isOpen]="showDetailsModal()" (closeModal)="closeDetailsModal()">
+    <div class="p-6">
+        <h3 class="mb-4 text-xl font-bold text-slate-900">Détails de la personne à charge</h3>
+        
+        @if (selectedPersonne()) {
+        <div class="space-y-4">
+            <!-- Section: Photo -->
+            @if (selectedPersonne()!.photoUrl) {
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="image" class="h-4 w-4"></i>
+                    Photo d'identité
+                </h4>
+                <div class="flex justify-center">
+                    <img [src]="getPhotoUrl(selectedPersonne()!.photoUrl)" 
+                         [alt]="'Photo de ' + selectedPersonne()!.nom + ' ' + selectedPersonne()!.prenom"
+                         class="h-40 w-40 rounded-lg border-2 border-slate-300 object-cover shadow-md">
+                </div>
+            </div>
+            }
+            
+            <!-- Section: Identité -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="user" class="h-4 w-4"></i>
+                    Identité
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-slate-500">Nom complet:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.nom }} {{ selectedPersonne()!.prenom }}</p>
+                    </div>
+                    @if (selectedPersonne()!.matricule) {
+                    <div>
+                        <span class="text-slate-500">Code  Pers. à charge:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.matricule }}</p>
+                    </div>
+                    }
+                    <div>
+                        <span class="text-slate-500">Sexe:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.sexe === 'M' ? 'Masculin' : 'Féminin' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Date de naissance:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.dateNaissance || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Date d'adhésion:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.dateAdhesion || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Lieu de naissance:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.lieuNaissance || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Situation matrimoniale:</span>
+                        <p class="font-medium text-slate-900">{{ getSituationMatrimonialeLabel(selectedPersonne()!.situationMatrimoniale, selectedPersonne()!.sexe) }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Fonction:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.fonction || '—' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Adhérent Référent -->
+            <div class="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
+                    <i data-lucide="user-check" class="h-4 w-4"></i>
+                    Adhérent Référent
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-slate-500">Nom:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.adherentNom }} {{ selectedPersonne()!.adherentPrenom }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Matricule:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.adherentMatricule }}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Lien de parenté:</span>
+                        <p class="inline-flex items-center rounded-full bg-info/10 px-2.5 py-1 text-xs font-semibold text-info">
+                            {{ selectedPersonne()!.lienParente }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Parrain (si existe) -->
+            @if (selectedPersonne()!.parrainId) {
+            <div class="rounded-lg border border-green-200 bg-green-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-green-700">
+                    <i data-lucide="user-plus" class="h-4 w-4"></i>
+                    Parrain
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-slate-500">Nom du parrain:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.parrainNom || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Matricule:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.parrainMatricule || '—' }}</p>
+                    </div>
+                </div>
+            </div>
+            }
+
+            <!-- Section: Coordonnées -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="map-pin" class="h-4 w-4"></i>
+                    Coordonnées
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Adresse:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.adresse || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Localité:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.localiteNom || '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Téléphone:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.telephone || '—' }}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Email:</span>
+                        <p class="font-medium text-slate-900">{{ selectedPersonne()!.email || '—' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statut Cotisante -->
+            <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4">
+                <span class="text-sm font-medium text-slate-700">Statut Cotisante:</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium"
+                    [ngClass]="getStatusCotisanteClass(selectedPersonne()!.statutCotisante)">
+                    {{ selectedPersonne()!.statutCotisante || '—' }}
+                </span>
+            </div>
+        </div>
+        }
+
+        <div class="mt-6 flex justify-end gap-3">
+            <button type="button" 
+                class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                (click)="closeDetailsModal()">
+                <i data-lucide="x" class="h-4 w-4"></i>
+                Fermer
+            </button>
+            <button type="button"
+                class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+                (click)="payerCotisation(selectedPersonne()!)">
+                <i data-lucide="credit-card" class="h-4 w-4"></i>
+                Payer cotisation
+            </button>
+        </div>
+    </div>
+</lib-modal>
+
+<!-- Modal Suppression -->
+<lib-modal [isOpen]="showDeleteModal()" (closeModal)="cancelDelete()">
+    <div class="p-6">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+            <i data-lucide="alert-triangle" class="h-6 w-6 text-red-600"></i>
+        </div>
+        
+        <h3 class="mb-3 text-center text-xl font-bold text-slate-900">Supprimer cette personne ?</h3>
+        
+        @if (selectedPersonne()) {
+        <div class="mb-6 space-y-2 text-sm text-slate-600">
+            <p class="text-center">
+                Vous êtes sur le point de supprimer <strong class="text-slate-900">{{ selectedPersonne()!.nom }} {{ selectedPersonne()!.prenom }}</strong>
+            </p>
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <p class="flex items-start gap-2 text-xs text-amber-800">
+                    <i data-lucide="alert-circle" class="h-4 w-4 flex-shrink-0 mt-0.5"></i>
+                    <span><strong>Attention :</strong> Cette action est irréversible et supprimera définitivement cette personne à charge.</span>
+                </p>
+            </div>
+        </div>
+        }
+        
+        <div class="flex justify-center gap-3">
+            <button type="button" 
+                class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                (click)="cancelDelete()">
+                <i data-lucide="x" class="h-4 w-4"></i>
+                Annuler
+            </button>
+            <button type="button" 
+                class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-200"
+                (click)="confirmDelete()">
+                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                Supprimer
+            </button>
+        </div>
+    </div>
+</lib-modal>

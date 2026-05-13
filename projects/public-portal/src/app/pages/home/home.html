@@ -1,0 +1,355 @@
+<!-- Header immersif glassmorphism -->
+<header
+    class="fixed top-0 left-0 right-0 z-[100] px-6 py-5 bg-white/70 backdrop-blur-lg border-b border-emerald-100/50">
+    <nav class="container mx-auto flex items-center justify-between">
+        <div class="flex items-center space-x-3 group cursor-pointer">
+            <div
+                class="w-12 h-12 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl flex items-center justify-center shadow-xl shadow-emerald-200 transition-transform group-hover:scale-105">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-xl font-black text-emerald-950 leading-none">MSP</span>
+                <span class="text-[10px] font-bold text-emerald-600 tracking-[0.2em] uppercase">Burkina Faso</span>
+            </div>
+        </div>
+        <!-- Drapeau national animé -->
+        <div class="hidden lg:flex items-center ml-3" title="Drapeau du Burkina Faso">
+            <div class="relative flex overflow-hidden rounded-sm shadow-md" style="width:42px;height:28px;animation:flagWave 2.5s ease-in-out infinite;transform-origin:left center;">
+                <div style="width:50%;background:#EF2B2D;"></div>
+                <div style="width:50%;background:#009A44;"></div>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:#FCD116;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);"></div>
+            </div>
+            <style>@keyframes flagWave{0%,100%{transform:perspective(300px) rotateY(0deg)}25%{transform:perspective(300px) rotateY(-5deg)}75%{transform:perspective(300px) rotateY(5deg)}}</style>
+        </div>
+
+        <div class="hidden lg:flex items-center space-x-12">
+            <a routerLink="/"
+                class="text-emerald-950 font-bold text-sm tracking-wide hover:text-emerald-600 transition-all relative group">
+                Notre Mission
+                <span
+                    class="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-600 transition-all group-hover:w-full"></span>
+            </a>
+            <a routerLink="/mutuelles"
+                class="text-emerald-950/60 font-bold text-sm tracking-wide hover:text-emerald-600 transition-all relative group">
+                Nos Services
+                <span
+                    class="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-600 transition-all group-hover:w-full"></span>
+            </a>
+            <a routerLink="/mutuelles"
+                class="text-emerald-950/60 font-bold text-sm tracking-wide hover:text-emerald-600 transition-all relative group">
+                Réseau Santé
+                <span
+                    class="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-600 transition-all group-hover:w-full"></span>
+            </a>
+        </div>
+
+
+    </nav>
+</header>
+
+<!-- Slider Immersif -->
+<main class="slider-container">
+
+    @for (slide of slides; track slide.title; let i = $index) {
+    <div [id]="'slide-' + i" class="slide" [class.active]="currentSlide === i">
+        @if (i === 2) {
+        <video #video2 autoplay muted loop playsinline preload="auto" class="bg-image"
+            [class.active]="currentSlide === 2"
+            style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;">
+            <source src="assets/images/home/brand_digital.mp4" type="video/mp4">
+        </video>
+        } @else {
+        <img [src]="slide.image" [alt]="slide.title" class="bg-image object-cover w-full h-full"
+            [style.object-position]="i === 1 ? 'right center' : 'center center'">
+        }
+        <div class="overlay"></div>
+
+        <div class="container mx-auto h-full flex items-center">
+            <div class="content-wrap max-w-2xl">
+                <div class="space-y-8">
+
+                    <div class="slide-up-fade">
+                        @if (i === 0) {
+                        <h1 class="text-6xl md:text-[120px] font-black leading-[0.9] mb-2 tracking-tight italic">
+                            <span class="text-red-600">La solidarité</span><br>
+                            <span class="text-yellow-500">au cœur de la</span><br>
+                            <span class="text-green-600">mutualité sociale</span>
+                        </h1>
+                        } @else {
+                        <h1
+                            class="text-6xl md:text-[120px] font-black text-emerald-950 leading-[0.9] mb-2 tracking-tight italic">
+                            {{ slide.title }}<br><span [ngClass]="getAccentClass(slide.theme)">{{ slide.titleAccent }}</span>
+                        </h1>
+                        }
+                    </div>
+
+                    <p class="slide-up-fade text-lg md:text-xl text-slate-600 max-w-lg leading-relaxed font-normal">
+                        {{ slide.subtitle }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    }
+
+    <!-- Navigation Verticale -->
+    <div class="nav-vertical">
+        @for (slide of slides; track slide.title; let idx = $index) {
+        <button (click)="goToSlide(idx)" class="dot-v" [class.active]="currentSlide === idx"
+            [attr.aria-label]="'Slide ' + (idx + 1)"></button>
+        }
+    </div>
+
+</main>
+
+<!-- Features Section -->
+<section class="bg-slate-50 py-20 border-t border-slate-200 relative overflow-hidden">
+    <div
+        class="absolute top-0 left-0 w-96 h-96 bg-emerald-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-x-1/2 -translate-y-1/2">
+    </div>
+    <div
+        class="absolute bottom-0 right-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 translate-x-1/2 translate-y-1/2">
+    </div>
+
+    <div class="container mx-auto px-5 sm:px-10 relative z-10">
+        <div class="text-center mb-16">
+            <h2 class="text-5xl md:text-6xl font-black text-emerald-950 mb-4">Système Automatisé de Promotion de la
+                Mutualité Sociale (SAPROMUS)</h2>
+            <p class="text-2xl text-slate-600">Une plateforme nationale complète pour votre protection sociale</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 2 -->
+            <div
+                class="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-slate-100 relative overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 w-32 h-32 bg-red-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-125 duration-500">
+                </div>
+
+                <div class="relative z-10 mb-6">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-red-100 to-red-50 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-red-200/50 group-hover:scale-110 transition-transform duration-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="text-red-600">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-slate-800 group-hover:text-red-700 transition-colors mb-4">
+                        Mutuelles sociales</h3>
+                </div>
+
+                <p class="text-slate-600 leading-relaxed mb-6 text-lg">
+                    Accédez à un annuaire de confiance. Toutes les mutuelles sociales répertoriées sont officiellement
+                    agréées et suivies par l'État.
+                </p>
+
+                <a routerLink="/mutuelles"
+                    class="inline-flex items-center text-red-600 font-bold hover:text-red-700 group/link transition-all">
+                    Consulter l'annuaire
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="ml-2 transition-transform group-hover/link:translate-x-1">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Feature 3 -->
+            <div
+                class="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-slate-100 relative overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 w-32 h-32 bg-yellow-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-125 duration-500">
+                </div>
+
+                <div class="relative z-10 mb-6">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-yellow-200/50 group-hover:scale-110 transition-transform duration-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="text-yellow-600">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-slate-800 group-hover:text-yellow-600 transition-colors mb-4">
+                        Documentation</h3>
+                </div>
+
+                <p class="text-slate-600 leading-relaxed mb-6 text-lg">
+                    Consultez toute la documentation sur la mutualité sociale.
+                </p>
+
+                <a routerLink="/reglementations"
+                    class="inline-flex items-center text-yellow-600 font-bold hover:text-yellow-700 group/link transition-all">
+                    Accéder aux documents
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="ml-2 transition-transform group-hover/link:translate-x-1">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+            <!-- Feature 4 -->
+            <div
+                class="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-slate-100 relative overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-125 duration-500">
+                </div>
+
+                <div class="relative z-10 mb-6">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-green-100 to-yellow-50 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-yellow-200/50 group-hover:scale-110 transition-transform duration-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="text-yellow-600">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </div>
+                    <h3 class="text-3xl font-black text-slate-800 group-hover:text-yellow-600 transition-colors mb-4">
+                        Actualités</h3>
+                </div>
+
+                <p class="text-slate-600 leading-relaxed mb-6 text-lg">
+                    Restez informé des dernières nouvelles et événements du secteur des mutuelles sociales
+                </p>
+
+                <a routerLink="/reglementations"
+                    class="inline-flex items-center text-yellow-600 font-bold hover:text-yellow-700 group/link transition-all">
+                    Accéder aux actualités
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="ml-2 transition-transform group-hover/link:translate-x-1">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="relative py-20 bg-green-700 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-green-800 to-green-600 opacity-90"></div>
+    <div class="absolute inset-0 community-bg bg-cover bg-center mix-blend-overlay opacity-20">
+    </div>
+
+    <div class="relative container mx-auto px-5 sm:px-10 text-center text-white">
+        <div class="max-w-3xl mx-auto">
+            <div
+                class="inline-flex items-center space-x-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full text-sm font-bold uppercase tracking-wider mb-6 border border-white/30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                    <path d="M5 3v4" />
+                    <path d="M19 17v4" />
+                    <path d="M3 5h4" />
+                    <path d="M17 19h4" />
+                </svg>
+                <span>Rejoignez-nous</span>
+            </div>
+
+            <h2 class="text-4xl md:text-5xl font-black mb-6 leading-tight">
+                Prêt à rejoindre le mouvement ?
+            </h2>
+
+            <p class="text-emerald-50 mb-10 max-w-2xl mx-auto text-lg leading-relaxed">
+                Devenez membre dès aujourd'hui et bénéficiez d'une couverture santé solidaire et accessible pour vous et
+                votre famille.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4">
+                <a routerLink="/accreditation"
+                    class="group border-2 border-white text-white hover:bg-white/10 rounded-full px-10 py-4 font-black text-lg backdrop-blur-sm transition-all flex items-center gap-3">
+                    Demander un agrément
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+                        <path d="M9 22v-4h6v4" />
+                        <path d="M8 6h.01" />
+                        <path d="M16 6h.01" />
+                        <path d="M12 6h.01" />
+                        <path d="M12 10h.01" />
+                        <path d="M12 14h.01" />
+                        <path d="M16 10h.01" />
+                        <path d="M16 14h.01" />
+                        <path d="M8 10h.01" />
+                        <path d="M8 14h.01" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest News Section -->
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-5 sm:px-10">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-4">
+            <div>
+                <h2 class="text-4xl font-black text-slate-800 mb-2">Actualités Récentes</h2>
+                <p class="text-slate-600 text-lg">Restez informé des dernières nouvelles du secteur</p>
+            </div>
+            <a routerLink="/actualites"
+                class="inline-flex items-center text-emerald-700 font-bold hover:text-emerald-800 group transition-all bg-emerald-50 px-6 py-3 rounded-full">
+                Voir tout
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="ml-2 transition-transform group-hover:translate-x-1">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            @for (article of articles; track article.title) {
+            <article class="group cursor-pointer">
+                <div class="relative h-56 rounded-2xl overflow-hidden mb-5 shadow-lg">
+                    <img [src]="article.image" [alt]="article.title"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    </div>
+                    <div class="absolute top-4 left-4 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide shadow-lg text-white"
+                        [ngClass]="{
+                           'bg-emerald-600': article.category === 'Santé',
+                           'bg-blue-600': article.category === 'Réglementation',
+                           'bg-orange-500': article.category === 'Événement'
+                         }">
+                        {{ article.category }}
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-400 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                        <line x1="16" x2="16" y1="2" y2="6" />
+                        <line x1="8" x2="8" y1="2" y2="6" />
+                        <line x1="3" x2="21" y1="10" y2="10" />
+                    </svg>
+                    <span>{{ article.date }}</span>
+                </div>
+                <h3
+                    class="text-xl font-bold text-slate-800 mb-3 leading-tight group-hover:text-emerald-700 transition-colors">
+                    {{ article.title }}
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">
+                    {{ article.summary }}
+                </p>
+            </article>
+            }
+        </div>
+    </div>
+</section>

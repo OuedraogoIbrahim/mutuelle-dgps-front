@@ -1,0 +1,170 @@
+<div class="min-h-screen bg-gray-50 p-6">
+    <div class="max-w-5xl mx-auto">
+        @if (mutuelle()) {
+            <!-- En-tête avec bouton retour -->
+            <div class="mb-6">
+                <button
+                    (click)="retour()"
+                    class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    Retour au registre
+                </button>
+                
+                <div class="flex items-start justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="p-3 bg-blue-100 rounded-lg">
+                            <i data-lucide="building-2" class="w-8 h-8 text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-900">{{ mutuelle()!.nom }}</h1>
+                            <p class="text-gray-600">{{ mutuelle()!.abbreviation }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col items-end gap-2">
+                        @if (mutuelle()!.source === 'MUTUELLE') {
+                            <span class="px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800">
+                                {{ getSourceLabel(mutuelle()!.source) }}
+                            </span>
+                        } @else {
+                            <span class="px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                {{ getSourceLabel(mutuelle()!.source) }}
+                            </span>
+                        }
+                        <span class="px-3 py-1 text-sm font-semibold rounded-full bg-blue-100 text-blue-800">
+                            {{ getTypeLabel(mutuelle()!.type) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Numéro d'immatriculation -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-green-50 rounded-lg">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Numéro d'immatriculation</p>
+                        @if (mutuelle()!.numeroImmatriculation) {
+                            <p class="font-mono text-lg font-semibold text-green-700">{{ mutuelle()!.numeroImmatriculation }}</p>
+                        } @else {
+                            <p class="text-sm text-gray-400 italic">Non attribué</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations générales -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-blue-600"></i>
+                    Informations générales
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Type de mutuelle sociale</label>
+                        <p class="text-gray-900">{{ getTypeLabel(mutuelle()!.type) }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de création</label>
+                        <p class="text-gray-900">{{ formatDate(mutuelle()!.dateCreation) }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+                        @if (mutuelle()!.estAgreee) {
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                Agréée
+                            </span>
+                        } @else {
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                En cours d'agrément
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="mail" class="w-5 h-5 text-blue-600"></i>
+                    Contact
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="mail" class="w-5 h-5 text-gray-400 mt-0.5"></i>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <a href="mailto:{{ mutuelle()!.email }}" class="text-blue-600 hover:text-blue-800">
+                                {{ mutuelle()!.email }}
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="phone" class="w-5 h-5 text-gray-400 mt-0.5"></i>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+                            <a href="tel:{{ mutuelle()!.telephone }}" class="text-blue-600 hover:text-blue-800">
+                                {{ mutuelle()!.telephone }}
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-gray-400 mt-0.5"></i>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+                            <p class="text-gray-900">{{ mutuelle()!.adresse }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Localisation -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="map" class="w-5 h-5 text-blue-600"></i>
+                    Localisation
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Région</label>
+                        <p class="text-gray-900">{{ mutuelle()!.regionNom }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Province</label>
+                        <p class="text-gray-900">{{ mutuelle()!.provinceNom }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Commune</label>
+                        <p class="text-gray-900">{{ mutuelle()!.communeNom }}</p>
+                    </div>
+                </div>
+            </div>
+        } @else {
+            <!-- État vide -->
+            <div class="bg-white rounded-lg shadow-sm p-12">
+                <div class="flex flex-col items-center justify-center">
+                    <i data-lucide="alert-circle" class="w-16 h-16 text-gray-400 mb-4"></i>
+                    <h2 class="text-xl font-semibold text-gray-900 mb-2">Mutuelle sociale non trouvée</h2>
+                    <p class="text-gray-600 mb-6">Les informations de cette mutuelle sociale ne sont pas disponibles.</p>
+                    <button
+                        (click)="retour()"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        Retour au registre
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

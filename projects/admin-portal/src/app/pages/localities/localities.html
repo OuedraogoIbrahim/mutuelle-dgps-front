@@ -1,0 +1,234 @@
+<div class="p-6">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">Localités</h1>
+        <p class="text-slate-500 mt-1">Gérez les régions, provinces et communes</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="mb-6 border-b border-slate-200">
+        <nav class="-mb-px flex space-x-8">
+            <button (click)="switchTab('regions')"
+                [class]="activeTab === 'regions' ? 'border-slate-900 text-slate-900 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'">
+                Régions
+            </button>
+            <button (click)="switchTab('provinces')"
+                [class]="activeTab === 'provinces' ? 'border-slate-900 text-slate-900 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'">
+                Provinces
+            </button>
+            <button (click)="switchTab('communes')"
+                [class]="activeTab === 'communes' ? 'border-slate-900 text-slate-900 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'">
+                Communes
+            </button>
+        </nav>
+    </div>
+
+    <!-- Add Button -->
+    <div class="mb-4 flex justify-end">
+        <button (click)="openAddModal()"
+            class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Ajouter
+        </button>
+    </div>
+
+    <!-- Error Message -->
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">{{ error }}</div>
+    }
+
+    <!-- Table -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        @if (isLoading) {
+        <div class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900">
+            </div>
+            <p class="mt-2 text-slate-500">Chargement...</p>
+        </div>
+        } @else if (currentData.length === 0) {
+        <div class="text-center py-12">
+            <p class="text-slate-500">Aucune donnée trouvée</p>
+        </div>
+        } @else {
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Nom</th>
+                    @if (activeTab === 'provinces') {
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Région</th>
+                    }
+                    @if (activeTab === 'communes') {
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Province</th>
+                    }
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Statut</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                @for (item of currentData; track item.id) {
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">{{ item.nom }}</td>
+
+                    @if (activeTab === 'provinces') {
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700">{{ getRegionName($any(item).regionId)
+                        }}
+                    </td>
+                    }
+
+                    @if (activeTab === 'communes') {
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                        <span
+                            [class]="$any(item).type === 'URBAINE' ? 'px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium' : 'px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium'">
+                            {{ $any(item).type }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700">{{
+                        getProvinceName($any(item).provinceId)
+                        }}</td>
+                    }
+
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span
+                            [class]="item.active ? 'px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium' : 'px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium'">
+                            {{ item.active ? 'Actif' : 'Inactif' }}
+                        </span>
+                    </td>
+
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                        <div class="flex justify-end gap-2">
+                            <button (click)="openEditModal(item)"
+                                class="text-blue-600 hover:text-blue-900 transition-colors" title="Modifier">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                                </svg>
+                            </button>
+                            <button (click)="openDeleteModal(item)"
+                                class="text-red-600 hover:text-red-900 transition-colors" title="Supprimer">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        }
+    </div>
+
+    <!-- Add/Edit Modal -->
+    @if (showAddModal || showEditModal) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Transparent Backdrop -->
+        <div class="fixed inset-0 bg-black bg-opacity-20" (click)="closeModals()"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold text-slate-900">
+                    {{ showAddModal ? 'Ajouter' : 'Modifier' }}
+                    {{ activeTab === 'regions' ? 'une Région' : activeTab === 'provinces' ? 'une Province' : 'une
+                    Commune' }}
+                </h3>
+                <button (click)="closeModals()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <div class="space-y-4">
+                <!-- Nom (Always visible) -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nom</label>
+                    <input type="text" [(ngModel)]="formData.nom"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none" />
+                </div>
+
+                <!-- Region Select (For Provinces) -->
+                @if (activeTab === 'provinces') {
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Région</label>
+                    <select [(ngModel)]="formData.regionId"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+                        <option value="">Sélectionner une région</option>
+                        @for (region of regions; track region.id) {
+                        <option [value]="region.id">{{ region.nom }}</option>
+                        }
+                    </select>
+                </div>
+                }
+
+                <!-- Province & Type Select (For Communes) -->
+                @if (activeTab === 'communes') {
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Type</label>
+                    <select [(ngModel)]="formData.type"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+                        <option value="URBAINE">Urbaine</option>
+                        <option value="RURALE">Rurale</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Province</label>
+                    <select [(ngModel)]="formData.provinceId"
+                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+                        <option value="">Sélectionner une province</option>
+                        @for (province of provinces; track province.id) {
+                        <option [value]="province.id">{{ province.nom }}</option>
+                        }
+                    </select>
+                </div>
+                }
+
+                <!-- Active (Always visible) -->
+                <div class="flex items-center pt-2">
+                    <input type="checkbox" id="active" [(ngModel)]="formData.active"
+                        class="h-4 w-4 text-slate-900 border-slate-300 rounded focus:ring-slate-900">
+                    <label for="active" class="ml-2 text-sm font-medium text-slate-700">Actif</label>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-slate-200">
+                <button (click)="closeModals()"
+                    class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                    Annuler
+                </button>
+                <button (click)="saveItem()"
+                    class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors">
+                    Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Delete Modal -->
+    @if (showDeleteModal && currentItem) {
+    <div class="fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="fixed inset-0 bg-slate-500 bg-opacity-75" (click)="closeModals()"></div>
+            <div class="relative bg-white rounded-lg p-6 max-w-md w-full">
+                <h3 class="text-lg font-medium text-slate-900 mb-4">Confirmer la suppression</h3>
+                <p class="text-sm text-slate-500 mb-6">
+                    Êtes-vous sûr de vouloir supprimer <strong>{{ currentItem.nom }}</strong> ?
+                </p>
+                <div class="flex justify-end gap-3">
+                    <button (click)="closeModals()"
+                        class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50">Annuler</button>
+                    <button (click)="confirmDelete()"
+                        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

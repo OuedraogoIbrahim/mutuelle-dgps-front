@@ -1,0 +1,195 @@
+<div class="min-h-screen bg-gray-50 p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- En-tête -->
+        <div class="mb-6">
+            <div class="flex items-center gap-3 mb-2">
+                <i data-lucide="book-open" class="w-8 h-8 text-blue-600"></i>
+                <h1 class="text-3xl font-bold text-gray-900">RNIMS</h1>
+            </div>
+            <p class="text-gray-600">Registre national d'immatriculation des mutuelles sociales</p>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-blue-100 rounded-lg">
+                    <i data-lucide="building-2" class="w-6 h-6 text-blue-600"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Total des mutuelles sociales agréées</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ totalItems() }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        @if (error()) {
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                <span>{{ error() }}</span>
+            </div>
+        }
+
+        <!-- Loading -->
+        @if (loading()) {
+            <div class="bg-white rounded-lg shadow-sm p-8">
+                <div class="flex flex-col items-center justify-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                    <p class="text-gray-600">Chargement des mutuelles sociales agréées...</p>
+                </div>
+            </div>
+        }
+
+        <!-- Table -->
+        @if (!loading()) {
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Nom / Sigle
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Type
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Localisation
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    N° Immatriculation
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Source
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @for (mutuelle of mutuelles(); track mutuelle.id) {
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-medium text-gray-900">{{ mutuelle.nom }}</div>
+                                        <div class="text-sm text-gray-500">{{ mutuelle.abbreviation }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            {{ getTypeLabel(mutuelle.type) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm text-gray-900">{{ mutuelle.communeNom }}</div>
+                                        <div class="text-xs text-gray-500">{{ mutuelle.provinceNom }}, {{ mutuelle.regionNom }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @if (mutuelle.numeroImmatriculation) {
+                                            <span class="font-mono text-sm font-medium text-green-700">
+                                                {{ mutuelle.numeroImmatriculation }}
+                                            </span>
+                                        } @else {
+                                            <span class="text-sm text-gray-400">-</span>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @if (mutuelle.source === 'MUTUELLE') {
+                                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                {{ getSourceLabel(mutuelle.source) }}
+                                            </span>
+                                        } @else {
+                                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                {{ getSourceLabel(mutuelle.source) }}
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button
+                                            (click)="voirDetails(mutuelle)"
+                                            class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-900 transition-colors">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                            Voir
+                                        </button>
+                                    </td>
+                                </tr>
+                            } @empty {
+                                <tr>
+                                    <td colspan="6" class="px-6 py-12 text-center">
+                                        <div class="flex flex-col items-center justify-center">
+                                            <i data-lucide="inbox" class="w-12 h-12 text-gray-400 mb-3"></i>
+                                            <p class="text-gray-500">Aucune mutuelle sociale agréée trouvée</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                @if (totalPages() > 1) {
+                    <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                        <div class="flex-1 flex justify-between sm:hidden">
+                            <button
+                                (click)="goToPage(currentPage() - 1)"
+                                [disabled]="currentPage() === 0"
+                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Précédent
+                            </button>
+                            <button
+                                (click)="goToPage(currentPage() + 1)"
+                                [disabled]="currentPage() === totalPages() - 1"
+                                class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Suivant
+                            </button>
+                        </div>
+                        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-sm text-gray-700">
+                                    Affichage de
+                                    <span class="font-medium">{{ currentPage() * pageSize + 1 }}</span>
+                                    à
+                                    <span class="font-medium">{{ Math.min((currentPage() + 1) * pageSize, totalItems()) }}</span>
+                                    sur
+                                    <span class="font-medium">{{ totalItems() }}</span>
+                                    résultats
+                                </p>
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                    <button
+                                        (click)="goToPage(currentPage() - 1)"
+                                        [disabled]="currentPage() === 0"
+                                        class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                    </button>
+                                    
+                                    @for (page of getPages(); track page) {
+                                        <button
+                                            (click)="goToPage(page)"
+                                            [class.bg-blue-50]="page === currentPage()"
+                                            [class.border-blue-500]="page === currentPage()"
+                                            [class.text-blue-600]="page === currentPage()"
+                                            [class.bg-white]="page !== currentPage()"
+                                            [class.border-gray-300]="page !== currentPage()"
+                                            [class.text-gray-500]="page !== currentPage()"
+                                            class="relative inline-flex items-center px-4 py-2 border text-sm font-medium hover:bg-gray-50">
+                                            {{ page + 1 }}
+                                        </button>
+                                    }
+                                    
+                                    <button
+                                        (click)="goToPage(currentPage() + 1)"
+                                        [disabled]="currentPage() === totalPages() - 1"
+                                        class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                    </button>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

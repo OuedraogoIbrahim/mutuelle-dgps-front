@@ -1,0 +1,252 @@
+<!-- Profile Page -->
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-green-800">Mon Profil</h1>
+      <p class="text-gray-600 mt-1">Gérez votre profil utilisateur et votre sécurité</p>
+    </div>
+    <button 
+      (click)="goBack()"
+      class="flex items-center gap-2 px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+      <i data-lucide="arrow-left" class="stroke-[1.5] h-4 w-4"></i>
+      Retour
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex items-center justify-center py-12">
+    <div class="text-center">
+      <div class="relative w-10 h-10 mx-auto mb-4">
+        <div class="w-10 h-10 border-4 border-green-200 border-t-green-600 rounded-full animate-spin"></div>
+      </div>
+      <p class="text-gray-600">Chargement du profil...</p>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading" class="grid lg:grid-cols-3 gap-6">
+    <!-- Sidebar with Tabs -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden sticky top-6">
+        <nav class="flex flex-col">
+          <button 
+            (click)="switchTab('profile')"
+            [class.bg-green-50]="activeTab === 'profile'"
+            [class.border-l-4]="activeTab === 'profile'"
+            [class.border-green-600]="activeTab === 'profile'"
+            class="flex items-center gap-3 px-6 py-4 text-left border-l-4 border-transparent transition-colors"
+            [ngClass]="activeTab === 'profile' ? 'text-green-600' : 'text-gray-700 hover:text-green-600'">
+            <i data-lucide="user" class="stroke-[1.5] h-5 w-5"></i>
+            <span class="font-medium">Profil</span>
+          </button>
+          <button 
+            (click)="switchTab('password')"
+            [class.bg-green-50]="activeTab === 'password'"
+            [class.border-l-4]="activeTab === 'password'"
+            [class.border-green-600]="activeTab === 'password'"
+            class="flex items-center gap-3 px-6 py-4 text-left border-l-4 border-transparent transition-colors"
+            [ngClass]="activeTab === 'password' ? 'text-green-600' : 'text-gray-700 hover:text-green-600'">
+            <i data-lucide="lock" class="stroke-[1.5] h-5 w-5"></i>
+            <span class="font-medium">Mot de passe</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="lg:col-span-2">
+      <!-- Profile Tab -->
+      <div *ngIf="activeTab === 'profile'" class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+        <!-- Profile Header -->
+        <div class="mb-8 pb-8 border-b border-gray-200">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-green-600/10 flex items-center justify-center text-green-700 font-bold text-2xl">
+              {{ userProfile?.nom?.charAt(0) || 'M' }}{{ userProfile?.prenom?.charAt(0) || 'U' }}
+            </div>
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-800">{{ userProfile?.nom }} {{ userProfile?.prenom }}</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Form -->
+        <form [formGroup]="profileForm" class="space-y-6">
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Nom -->
+            <div>
+              <label for="nom" class="block text-sm font-medium text-gray-700 mb-2">Nom</label>
+              <input 
+                id="nom"
+                type="text"
+                formControlName="nom"
+                placeholder="Entrez votre nom"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+                [class.border-red-500]="isFieldInvalid(profileForm, 'nom')">
+              <p *ngIf="isFieldInvalid(profileForm, 'nom')" class="text-xs text-red-500 mt-1">
+                {{ getErrorMessage(profileForm, 'nom') }}
+              </p>
+            </div>
+
+            <!-- Prenom -->
+            <div>
+              <label for="prenom" class="block text-sm font-medium text-gray-700 mb-2">Prénom</label>
+              <input 
+                id="prenom"
+                type="text"
+                formControlName="prenom"
+                placeholder="Entrez votre prénom"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+                [class.border-red-500]="isFieldInvalid(profileForm, 'prenom')">
+              <p *ngIf="isFieldInvalid(profileForm, 'prenom')" class="text-xs text-red-500 mt-1">
+                {{ getErrorMessage(profileForm, 'prenom') }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+            <input 
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Entrez votre email"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+              [class.border-red-500]="isFieldInvalid(profileForm, 'email')">
+            <p *ngIf="isFieldInvalid(profileForm, 'email')" class="text-xs text-red-500 mt-1">
+              {{ getErrorMessage(profileForm, 'email') }}
+            </p>
+          </div>
+
+          <!-- Téléphone -->
+          <div>
+            <label for="telephone" class="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
+            <input 
+              id="telephone"
+              type="tel"
+              formControlName="telephone"
+              placeholder="Entrez votre téléphone"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+              [class.border-red-500]="isFieldInvalid(profileForm, 'telephone')">
+            <p *ngIf="isFieldInvalid(profileForm, 'telephone')" class="text-xs text-red-500 mt-1">
+              {{ getErrorMessage(profileForm, 'telephone') }}
+            </p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3 pt-6 border-t border-gray-200">
+            <button 
+              type="submit"
+              (click)="saveProfile()"
+              [disabled]="isSaving || profileForm.invalid"
+              class="px-6 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium">
+              <span *ngIf="!isSaving">
+                <i data-lucide="save" class="stroke-[1.5] inline h-4 w-4 mr-2"></i>
+                Enregistrer les modifications
+              </span>
+              <span *ngIf="isSaving">
+                <i data-lucide="loader" class="stroke-[1.5] inline h-4 w-4 mr-2 animate-spin"></i>
+                Enregistrement...
+              </span>
+            </button>
+            <button 
+              type="button"
+              (click)="profileForm.reset(); profileForm.patchValue({nom: userProfile?.nom, prenom: userProfile?.prenom, email: userProfile?.email, telephone: userProfile?.telephone})"
+              class="px-6 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors font-medium">
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Password Tab -->
+      <div *ngIf="activeTab === 'password'" class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+        <!-- Password Header -->
+        <div class="mb-8 pb-8 border-b border-gray-200">
+          <h2 class="text-2xl font-semibold text-gray-800">Changer le mot de passe</h2>
+          <p class="text-gray-600 text-sm mt-2">Modifiez votre mot de passe pour sécuriser votre compte</p>
+        </div>
+
+        <!-- Password Form -->
+        <form [formGroup]="passwordForm" class="space-y-6">
+          <!-- Old Password -->
+          <div>
+            <label for="oldPassword" class="block text-sm font-medium text-gray-700 mb-2">Ancien mot de passe</label>
+            <input 
+              id="oldPassword"
+              type="password"
+              formControlName="oldPassword"
+              placeholder="Entrez votre ancien mot de passe"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+              [class.border-red-500]="isFieldInvalid(passwordForm, 'oldPassword')">
+            <p *ngIf="isFieldInvalid(passwordForm, 'oldPassword')" class="text-xs text-red-500 mt-1">
+              {{ getErrorMessage(passwordForm, 'oldPassword') }}
+            </p>
+          </div>
+
+          <!-- New Password -->
+          <div>
+            <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-2">Nouveau mot de passe</label>
+            <input 
+              id="newPassword"
+              type="password"
+              formControlName="newPassword"
+              placeholder="Entrez votre nouveau mot de passe (minimum 8 caractères)"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+              [class.border-red-500]="isFieldInvalid(passwordForm, 'newPassword')">
+            <p *ngIf="isFieldInvalid(passwordForm, 'newPassword')" class="text-xs text-red-500 mt-1">
+              {{ getErrorMessage(passwordForm, 'newPassword') }}
+            </p>
+            <p class="text-xs text-gray-500 mt-2">
+              Le mot de passe doit contenir au minimum 8 caractères
+            </p>
+          </div>
+
+          <!-- Confirm Password -->
+          <div>
+            <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2">Confirmer le mot de passe</label>
+            <input 
+              id="confirmPassword"
+              type="password"
+              formControlName="confirmPassword"
+              placeholder="Confirmez votre nouveau mot de passe"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition"
+              [class.border-red-500]="isFieldInvalid(passwordForm, 'confirmPassword') || passwordForm.hasError('passwordMismatch')">
+            <p *ngIf="isFieldInvalid(passwordForm, 'confirmPassword')" class="text-xs text-red-500 mt-1">
+              {{ getErrorMessage(passwordForm, 'confirmPassword') }}
+            </p>
+            <p *ngIf="passwordForm.hasError('passwordMismatch') && !isFieldInvalid(passwordForm, 'confirmPassword')" 
+               class="text-xs text-red-500 mt-1">
+              Les mots de passe ne correspondent pas
+            </p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3 pt-6 border-t border-gray-200">
+            <button 
+              type="button"
+              (click)="changePassword()"
+              [disabled]="isSaving || passwordForm.invalid"
+              class="px-6 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium">
+              <span *ngIf="!isSaving">
+                <i data-lucide="lock" class="stroke-[1.5] inline h-4 w-4 mr-2"></i>
+                Modifier le mot de passe
+              </span>
+              <span *ngIf="isSaving">
+                <i data-lucide="loader" class="stroke-[1.5] inline h-4 w-4 mr-2 animate-spin"></i>
+                Modification...
+              </span>
+            </button>
+            <button 
+              type="button"
+              (click)="passwordForm.reset()"
+              class="px-6 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors font-medium">
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

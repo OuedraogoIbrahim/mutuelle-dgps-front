@@ -1,0 +1,298 @@
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-slate-800">Paramètres de la Mutuelle Sociale</h1>
+        <p class="text-slate-600 mt-2">Gérez les informations et paramètres de votre mutuelle sociale</p>
+    </div>
+
+    @if (isLoading()) {
+        <div class="box box--stacked p-10">
+            <div class="text-center">
+                <svg class="animate-spin h-8 w-8 text-primary mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="text-slate-500 mt-3">Chargement des paramètres...</p>
+            </div>
+        </div>
+    } @else if (parametres()) {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <!-- Informations de base -->
+            <div class="box box--stacked p-6 mb-6">
+                <div class="pb-4 border-b border-slate-200/60 mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="building-2" class="stroke-[1.3] w-5 h-5 text-primary"></i>
+                        Informations Générales
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Code (lecture seule) -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Code
+                        </label>
+                        <input type="text" [value]="parametres()?.code" disabled
+                            class="bg-slate-50 cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md">
+                        <p class="mt-1 text-xs text-slate-500">Le code ne peut pas être modifié</p>
+                    </div>
+
+                    <!-- Statut (lecture seule) -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Statut
+                        </label>
+                        <input type="text" [value]="parametres()?.statut" disabled
+                            class="bg-slate-50 cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md">
+                        <p class="mt-1 text-xs text-slate-500">Le statut est géré par le système</p>
+                    </div>
+
+                    <!-- Nom -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Nom <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" formControlName="nom" placeholder="Nom de la mutuelle sociale"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+                            <p class="mt-1 text-xs text-danger">Le nom est requis (3-200 caractères)</p>
+                        }
+                    </div>
+
+                    <!-- Abréviation -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Abréviation
+                        </label>
+                        <input type="text" formControlName="abbreviation" placeholder="Ex: MSS"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+
+                    <!-- Type -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Type <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="type"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                            <option value="COMMUNAUTAIRE">Communautaire</option>
+                            <option value="PROFESSIONNELLE">Professionnelle</option>
+                            <option value="INITIATIVE_MUTUALISTE">Initiative mutuelle sociale</option>
+                        </select>
+                    </div>
+
+                    <!-- Agrément (lecture seule) -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Agrément
+                        </label>
+                        <div class="flex items-center h-10">
+                            @if (parametres()?.estAgreee) {
+                                <span class="inline-flex items-center rounded-full bg-success/10 border border-success/20 px-3 py-1 text-xs font-medium text-success">
+                                    Agréée
+                                </span>
+                            } @else {
+                                <span class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-500">
+                                    Non agréée
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coordonnées -->
+            <div class="box box--stacked p-6 mb-6">
+                <div class="pb-4 border-b border-slate-200/60 mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="mail" class="stroke-[1.3] w-5 h-5 text-primary"></i>
+                        Coordonnées
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Adresse -->
+                    <div class="md:col-span-2">
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Adresse <span class="text-danger">*</span>
+                        </label>
+                        <textarea formControlName="adresse" rows="2" placeholder="Adresse complète"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40"></textarea>
+                        @if (form.get('adresse')?.invalid && form.get('adresse')?.touched) {
+                            <p class="mt-1 text-xs text-danger">L'adresse est requise</p>
+                        }
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            <i data-lucide="phone" class="stroke-[1.3] w-4 h-4 inline mr-1"></i>
+                            Téléphone
+                        </label>
+                        <input type="tel" formControlName="telephone" placeholder="+226 XX XX XX XX"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            <i data-lucide="mail" class="stroke-[1.3] w-4 h-4 inline mr-1"></i>
+                            Email
+                        </label>
+                        <input type="email" formControlName="email" placeholder="contact@mutuelle-sociale.bf"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        @if (form.get('email')?.invalid && form.get('email')?.touched) {
+                            <p class="mt-1 text-xs text-danger">L'email doit être valide</p>
+                        }
+                    </div>
+
+                    <!-- Site web -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Site web
+                        </label>
+                        <input type="url" formControlName="siteWeb" placeholder="https://www.mutuelle-sociale.bf"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Localisation -->
+            <div class="box box--stacked p-6 mb-6">
+                <div class="pb-4 border-b border-slate-200/60 mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="map-pin" class="stroke-[1.3] w-5 h-5 text-primary"></i>
+                        Localisation Géographique
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Région -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Région <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="regionId"
+                            [disabled]="isLoadingRegions()"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                            <option value="">-- Sélectionner --</option>
+                            @for (region of regions(); track region.id) {
+                                <option [value]="region.id">{{ region.nom }}</option>
+                            }
+                        </select>
+                        @if (form.get('regionId')?.invalid && form.get('regionId')?.touched) {
+                            <p class="mt-1 text-xs text-danger">La région est requise</p>
+                        }
+                    </div>
+
+                    <!-- Province -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Province <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="provinceId"
+                            [disabled]="isLoadingProvinces() || !form.get('regionId')?.value"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                            <option value="">-- Sélectionner --</option>
+                            @for (province of provinces(); track province.id) {
+                                <option [value]="province.id">{{ province.nom }}</option>
+                            }
+                        </select>
+                        @if (form.get('provinceId')?.invalid && form.get('provinceId')?.touched) {
+                            <p class="mt-1 text-xs text-danger">La province est requise</p>
+                        }
+                    </div>
+
+                    <!-- Commune -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Commune <span class="text-danger">*</span>
+                        </label>
+                        <select formControlName="communeId"
+                            [disabled]="isLoadingCommunes() || !form.get('provinceId')?.value"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                            <option value="">-- Sélectionner --</option>
+                            @for (commune of communes(); track commune.id) {
+                                <option [value]="commune.id">{{ commune.nom }}</option>
+                            }
+                        </select>
+                        @if (form.get('communeId')?.invalid && form.get('communeId')?.touched) {
+                            <p class="mt-1 text-xs text-danger">La commune est requise</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paramètres d'adhésion -->
+            <div class="box box--stacked p-6 mb-6">
+                <div class="pb-4 border-b border-slate-200/60 mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800">
+                        Cotisations
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Configurez les cotisations de votre mutuelle sociale</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Montant cotisation -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Cotisations perçues (FCFA)
+                        </label>
+                        <input type="number" formControlName="montantCotisation" min="0" placeholder="1000"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        @if (form.get('montantCotisation')?.invalid && form.get('montantCotisation')?.touched) {
+                            <p class="mt-1 text-xs text-danger">Le montant doit être supérieur ou égal à 0</p>
+                        }
+                        <p class="mt-1 text-xs text-slate-500">Montant de la cotisation mensuelle</p>
+                    </div>
+
+                    <!-- Durée d'observation -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Période d'observation (mois)
+                        </label>
+                        <input type="number" formControlName="dureeObservationMois" min="1" placeholder="3"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        @if (form.get('dureeObservationMois')?.invalid && form.get('dureeObservationMois')?.touched) {
+                            <p class="mt-1 text-xs text-danger">La durée doit être supérieure à 0</p>
+                        }
+                        <p class="mt-1 text-xs text-slate-500">Période d'observation pour les nouveaux adhérents</p>
+                    </div>
+
+                    <!-- Durée d'alerte de pénalité -->
+                    <div>
+                        <label class="inline-block mb-2 text-slate-600 text-sm font-medium">
+                            Alerte pour le renouvellement des cotisations (jours)
+                        </label>
+                        <input type="number" formControlName="alerteDureePenaliteJours" min="1" placeholder="30"
+                            class="disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 ease-in-out w-full text-sm border-slate-200 shadow-sm rounded-md placeholder:text-slate-400/90 focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus:border-primary focus:border-opacity-40">
+                        @if (form.get('alerteDureePenaliteJours')?.invalid && form.get('alerteDureePenaliteJours')?.touched) {
+                            <p class="mt-1 text-xs text-danger">La durée doit être supérieure à 0</p>
+                        }
+                        <p class="mt-1 text-xs text-slate-500">Durée d'alerte avant pénalité en cas de retard de paiement</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="flex gap-3 justify-end">
+                <button type="button" (click)="resetForm()" [disabled]="isSaving()"
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2.5 px-5 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 focus:ring-opacity-20 bg-white text-slate-700 border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Annuler
+                </button>
+                <button type="submit" [disabled]="form.invalid || isSaving()"
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2.5 px-5 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white border-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed">
+                    @if (isSaving()) {
+                        <svg class="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Enregistrement...
+                    } @else {
+                        <i data-lucide="save" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                        Enregistrer les modifications
+                    }
+                </button>
+            </div>
+        </form>
+    }
+</div>

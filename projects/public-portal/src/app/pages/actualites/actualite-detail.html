@@ -1,0 +1,167 @@
+<!-- Loading State -->
+@if (loading()) {
+<div class="flex items-center justify-center min-h-screen bg-slate-50">
+    <div class="animate-spin rounded-full h-16 w-16 border-4 border-orange-600 border-t-transparent"></div>
+</div>
+}
+
+<!-- Error State -->
+@else if (error()) {
+<div class="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+    <div class="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
+        <div class="text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-600 mx-auto mb-4">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">{{ error() }}</h2>
+            <a routerLink="/actualites" class="inline-block mt-4 px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+                ← Retour aux actualités
+            </a>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Article Content -->
+@else if (actualite()) {
+
+<!-- Header/Hero Section -->
+<div class="relative bg-gradient-to-b from-slate-900 via-slate-800 to-slate-50 min-h-96 overflow-hidden">
+    <!-- Background Image -->
+    @if (actualite()?.image) {
+    <div class="absolute inset-0">
+        <img [src]="actualite()!.image" [alt]="actualite()!.titre" class="w-full h-full object-cover opacity-40">
+    </div>
+    }
+    
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-800/90 to-slate-900/50"></div>
+
+    <!-- Decorative Elements -->
+    <div class="absolute top-0 left-0 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+
+    <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <!-- Breadcrumb -->
+        <div class="mb-8">
+            <a routerLink="/actualites" class="inline-flex items-center gap-2 text-slate-300 hover:text-white transition-colors mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+                <span class="font-medium">Actualités</span>
+            </a>
+        </div>
+
+        <!-- Meta Info -->
+        <div class="mb-6 flex flex-wrap items-center gap-4 text-sm">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 text-orange-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span class="font-semibold">{{ actualite()?.mutuelleNom }}</span>
+            </div>
+            <span class="text-slate-400">•</span>
+            <span class="text-slate-300">{{ actualite()?.datePublication | date: 'd MMMM yyyy à HH:mm':'':'fr' }}</span>
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-5xl md:text-6xl font-black text-white leading-tight max-w-4xl">
+            {{ actualite()?.titre }}
+        </h1>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="bg-slate-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="max-w-3xl mx-auto">
+            <!-- Featured Image (if exists) -->
+            @if (actualite()?.image) {
+            <div class="rounded-2xl overflow-hidden shadow-2xl mb-12">
+                <img [src]="actualite()!.image" [alt]="actualite()!.titre" class="w-full h-auto object-cover">
+            </div>
+            }
+
+            <!-- Article Metadata -->
+            <div class="bg-white rounded-xl border border-slate-200 p-6 mb-8 flex flex-wrap gap-6">
+                <div>
+                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Statut</p>
+                    <span class="inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">
+                        {{ actualite()?.statut }}
+                    </span>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Publié le</p>
+                    <p class="font-semibold text-slate-900">{{ actualite()?.datePublication | date: 'dd MMMM yyyy':'':'fr' }}</p>
+                </div>
+            </div>
+
+            <!-- Article Body -->
+            <div class="bg-white rounded-xl p-8 shadow-md border border-slate-200 mb-12">
+                <div class="prose prose-lg max-w-none">
+                    <div [innerHTML]="actualite()?.contenu | safe: 'html'" 
+                         class="text-slate-700 leading-relaxed article-content">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Author/Source Card -->
+            <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl border border-orange-200 p-8">
+                <div class="flex items-start gap-4">
+                    <div class="w-16 h-16 bg-orange-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1">Mutuelle Sociale</h3>
+                        <p class="text-slate-700 font-semibold">{{ actualite()?.mutuelleNom }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Articles -->
+            @if (relatedActualites().length > 0) {
+            <div class="mt-16">
+                <h2 class="text-3xl font-black text-slate-900 mb-8">Articles connexes</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @for (article of relatedActualites(); track article.id) {
+                    <a [routerLink]="['/actualites', article.id]" 
+                       class="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-orange-600 hover:shadow-lg transition-all">
+                        @if (article.image) {
+                        <div class="h-48 overflow-hidden">
+                            <img [src]="article.image" [alt]="article.titre" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        </div>
+                        }
+                        <div class="p-6">
+                            <p class="text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">{{ article.mutuelleNom }}</p>
+                            <h3 class="font-bold text-slate-900 mb-2 line-clamp-2 group-hover:text-orange-600 transition-colors">
+                                {{ article.titre }}
+                            </h3>
+                            <p class="text-sm text-slate-600">
+                                {{ article.datePublication | date: 'd MMMM yyyy' }}
+                            </p>
+                        </div>
+                    </a>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Footer CTA -->
+<div class="bg-slate-900 text-white py-12">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p class="text-slate-300 mb-4">Vous cherchez plus d'informations?</p>
+        <a routerLink="/mutuelles" class="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 transition-colors rounded-lg font-bold">
+            Découvrir les mutuelles sociales
+        </a>
+    </div>
+</div>
+
+}

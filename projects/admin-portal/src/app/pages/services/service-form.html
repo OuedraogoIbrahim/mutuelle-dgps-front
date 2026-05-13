@@ -1,0 +1,126 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex items-center gap-2 text-sm text-slate-500 mb-2">
+            <a [routerLink]="['/services']" class="hover:text-slate-700">Services</a>
+            <span>/</span>
+            <span class="text-slate-900">{{ isEditMode ? 'Modifier' : 'Nouveau service' }}</span>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {{ isEditMode ? 'Modifier le service' : 'Nouveau service' }}
+        </h1>
+    </div>
+
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+        {{ error }}
+    </div>
+    }
+
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900">
+        </div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    } @else {
+    <!-- Form -->
+    <form [formGroup]="serviceForm" (ngSubmit)="onSubmit()">
+        <div class="bg-white rounded-lg shadow-sm p-6 space-y-6">
+            <!-- Code -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Code <span class="text-red-500">*</span>
+                </label>
+                @if (isEditMode) {
+                <input type="text" formControlName="code"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-slate-100 cursor-not-allowed"
+                    readonly>
+                <p class="mt-1 text-sm text-slate-500">
+                    ℹ️ Le code du service ne peut pas être modifié après la création
+                </p>
+                } @else {
+                <input type="text" formControlName="code"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                    placeholder="Ex: CONSULTATION_GENERALE, AIDE_DECES">
+                @if (serviceForm.get('code')?.invalid && serviceForm.get('code')?.touched) {
+                <p class="mt-1 text-sm text-red-600">Le code est requis</p>
+                }
+                <p class="mt-1 text-sm text-slate-500">
+                    Code unique pour identifier le service (en majuscules, avec underscores)
+                </p>
+                }
+            </div>
+
+            <!-- Libellé -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Libellé <span class="text-red-500">*</span>
+                </label>
+                <input type="text" formControlName="libelle"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                    placeholder="Ex: Consultation générale, Aide aux frais funéraires">
+                @if (serviceForm.get('libelle')?.invalid && serviceForm.get('libelle')?.touched) {
+                <p class="mt-1 text-sm text-red-600">Le libellé est requis</p>
+                }
+                <p class="mt-1 text-sm text-slate-500">
+                    Nom descriptif du service tel qu'affiché aux utilisateurs
+                </p>
+            </div>
+
+            <!-- Catégorie -->
+            <!-- <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Catégorie <span class="text-red-500">*</span>
+                </label>
+                <select formControlName="categorieId"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent">
+                    <option [ngValue]="null">-- Sélectionner une catégorie --</option>
+                    @for (categorie of categories; track categorie.id) {
+                    <option [ngValue]="categorie.id">
+                        {{ categorie.code }}
+                        @if (categorie.description) {
+                        - {{ categorie.description }}
+                        }
+                    </option>
+                    }
+                </select>
+                @if (serviceForm.get('categorieId')?.invalid && serviceForm.get('categorieId')?.touched) {
+                <p class="mt-1 text-sm text-red-600">La catégorie est requise</p>
+                }
+                <p class="mt-1 text-sm text-slate-500">
+                    Catégorie principale à laquelle appartient ce service (SANTE, SOCIAL, etc.)
+                </p>
+            </div> -->
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Description
+                </label>
+                <textarea formControlName="description" rows="4"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                    placeholder="Description détaillée du service (optionnel)"></textarea>
+                <p class="mt-1 text-sm text-slate-500">
+                    Décrivez les détails et conditions d'accès à ce service
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                <a [routerLink]="['/services']"
+                    class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                    Annuler
+                </a>
+                <button type="submit" [disabled]="serviceForm.invalid || saving"
+                    class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                    @if (saving) {
+                    <div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    }
+                    {{ isEditMode ? 'Modifier' : 'Créer' }}
+                </button>
+            </div>
+        </div>
+    </form>
+    }
+</div>

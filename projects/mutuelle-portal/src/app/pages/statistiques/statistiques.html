@@ -1,0 +1,164 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">Statistiques de la mutuelle sociale</h1>
+            <p class="text-slate-500 mt-1">Suivi des performances mensuelles</p>
+        </div>
+    </div>
+
+    <!-- Year Selection -->
+    <div class="mb-6 bg-white rounded-lg shadow p-4">
+        <div class="flex items-center gap-4">
+            <label class="text-sm font-medium text-slate-700">Année</label>
+            <select [(ngModel)]="selectedYear" (change)="onYearChange()"
+                class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none">
+                @for (year of availableYears; track year) {
+                <option [value]="year">{{ year }}</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading()) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement des statistiques...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (error()) {
+    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        {{ error() }}
+    </div>
+    }
+
+    <!-- Stats Cards -->
+    @if (!loading() && stats()) {
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <!-- Cotisations Card -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-slate-600 font-medium">Cotisations</h3>
+                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <i data-lucide="credit-card" class="w-5 h-5 text-purple-600"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-slate-900">{{ stats()!.cotisations.totalAnnee | number:'1.2-2' }} FCFA</div>
+            <p class="text-xs text-slate-500 mt-2">Moyenne: {{ stats()!.cotisations.montantMoyen | number:'1.2-2' }} FCFA/mois</p>
+        </div>
+
+        <!-- Adhésions Card -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-slate-600 font-medium">Adhésions</h3>
+                <div class="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center">
+                    <i data-lucide="users" class="w-5 h-5 text-cyan-600"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-slate-900">{{ stats()!.adhesions.nombreAdhesionsAnnee }}</div>
+            <p class="text-xs text-slate-500 mt-2">Total: {{ stats()!.adhesions.totalAnnee | number:'1.2-2' }} FCFA</p>
+        </div>
+
+        <!-- Remboursements Card -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-slate-600 font-medium">Facture non payée</h3>
+                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-5 h-5 text-orange-600"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-slate-900">{{ stats()!.remboursements.montantRestantAPayer | number:'1.2-2' }} FCFA</div>
+            <p class="text-xs text-slate-500 mt-2">Facture payée : {{ stats()!.remboursements.montantDejaRembourse | number:'1.2-2' }} FCFA</p>
+        </div>
+
+        <!-- Bénéficiaires Card -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-slate-600 font-medium">Bénéficiaires</h3>
+                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <i data-lucide="user-check" class="w-5 h-5 text-blue-600"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold text-slate-900">{{ stats()!.beneficiaires.nombreBeneficiairesAnnee }}</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Cotisations Chart -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Cotisations Mensuelles</h2>
+            <canvas id="cotisationsChart" class="max-h-80"></canvas>
+        </div>
+
+        <!-- Adhésions Chart -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Adhésions Mensuelles</h2>
+            <canvas id="adhesionsChart" class="max-h-80"></canvas>
+        </div>
+
+        <!-- Remboursements Chart -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Factures</h2>
+            <canvas id="remboursementsChart" class="max-h-80"></canvas>
+        </div>
+
+        <!-- Bénéficiaires Chart -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Évolution des Bénéficiaires</h2>
+            <canvas id="beneficiairesChart" class="max-h-80"></canvas>
+        </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="mt-8 bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-slate-900 mb-4">Résumé Mensuel</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Mois</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Cotisations</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Adhésions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Facture non payée</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Facture payée</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Bénéficiaires</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @for (mois of stats()!.cotisations.montantsParMois; track mois.mois; let i = $index) {
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 text-sm font-medium text-slate-900">{{ mois.nomMois }}</td>
+                        <td class="px-6 py-4 text-sm text-slate-600">{{ mois.montant | number:'1.2-2' }} FCFA</td>
+                        <td class="px-6 py-4 text-sm text-slate-600">
+                            @if (stats()!.adhesions.montantsParMois[i]) {
+                            {{ stats()!.adhesions.montantsParMois[i].montant | number:'1.2-2' }} FCFA ({{ stats()!.adhesions.montantsParMois[i].nombre }})
+                            }
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-600">
+                            @if (stats()!.remboursements.montantsParMois[i]) {
+                            {{ stats()!.remboursements.montantsParMois[i].aRembouser | number:'1.2-2' }} FCFA
+                            }
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-600">
+                            @if (stats()!.remboursements.montantsParMois[i]) {
+                            {{ stats()!.remboursements.montantsParMois[i].deja_rembourse | number:'1.2-2' }} FCFA
+                            }
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-600">
+                            @if (stats()!.beneficiaires.beneficiairesParMois[i]) {
+                            {{ stats()!.beneficiaires.beneficiairesParMois[i].nombre }}
+                            }
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+</div>

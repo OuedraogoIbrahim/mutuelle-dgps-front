@@ -1,0 +1,219 @@
+/* Add specific layout styles here if needed */ /* Layout Styles */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+/* Header Animations */
+header {
+  animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Smooth transitions for header background */
+header {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Logo hover effect */
+header a[routerLink='/'] {
+  transition: transform 0.3s ease;
+}
+
+header a[routerLink='/']:hover {
+  transform: scale(1.02);
+}
+
+/* Nav link underline animation */
+nav a {
+  position: relative;
+}
+
+nav a span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+
+/* Active route styling */
+nav a[routerlinkactive] {
+  color: #059669;
+}
+
+/* Button hover effects */
+a[routerLink='/login'] {
+  position: relative;
+  overflow: hidden;
+}
+
+a[routerLink='/login']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+
+a[routerLink='/login']:hover::before {
+  transform: translateX(100%);
+}
+
+/* Footer animations */
+footer {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer hover effects */
+footer a:not([routerLink]) {
+  transition: all 0.3s ease;
+}
+
+footer a:not([routerLink]):hover {
+  transform: translateX(4px);
+}
+
+/* Social media icons */
+footer .w-10 {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+footer .w-10:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* Navigation compactness */
+nav {
+  gap: 2.2rem;
+}
+
+nav a {
+  padding: 0.5rem 0.75rem;
+  white-space: nowrap;
+}
+
+/* Override for nav-link wrapping */
+nav a.nav-link {
+  white-space: normal !important;
+  padding: 0.5rem 0.5rem !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1.2 !important;
+  overflow: visible !important;
+  max-width: 65px;
+  word-spacing: 0;
+  font-size: 14px !important;
+}
+
+nav a.nav-link[href*='mutuelles'],
+nav a.nav-link[href*='statistiques'],
+nav a.nav-link[href*='reglementations'] {
+  max-width: 70px;
+}
+
+nav a.nav-link[href*='accreditation'] {
+  max-width: 75px;
+}
+
+nav a.nav-link[href*='actualites'],
+nav a.nav-link[href$='/'] {
+  max-width: 65px;
+}
+
+/* Header action buttons layout */
+.header-actions {
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.header-actions > * {
+  flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (min-width: 640px) {
+  /* Show desktop buttons on sm and up */
+  .header-actions .portal-dropdown {
+    display: block !important;
+  }
+
+  .header-actions a[routerLink='/login'] {
+    display: inline-flex !important;
+  }
+
+  .header-actions .auth-dropdown {
+    display: block !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Hide desktop buttons on mobile */
+  .header-actions .portal-dropdown,
+  .header-actions a[routerLink='/login'],
+  .header-actions .auth-dropdown {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  header .container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus styles for accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* Loading state */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

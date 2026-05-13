@@ -1,0 +1,190 @@
+<div class="p-6">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center">
+                <a routerLink="/" class="text-slate-500 hover:text-slate-900">Accueil</a>
+            </li>
+            <li aria-current="page">
+                <div class="flex items-center">
+                    <svg class="w-3 h-3 text-slate-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="text-slate-700 font-medium">Mon Profil</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Page Title -->
+    <h1 class="text-2xl font-bold text-slate-900 mb-6">Mon Profil</h1>
+
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Profile Content -->
+    @if (!loading && currentUser) {
+    <div>
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="border-b border-slate-200">
+                <nav class="flex -mb-px">
+                    <button (click)="switchTab('info')"
+                        [class]="activeTab === 'info' 
+                            ? 'border-slate-900 text-slate-900 px-6 py-3 border-b-2 font-medium text-sm'
+                            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 px-6 py-3 border-b-2 font-medium text-sm'">
+                        <i data-lucide="user" class="w-4 h-4 inline-block mr-2"></i>
+                        Informations personnelles
+                    </button>
+                    <button (click)="switchTab('password')"
+                        [class]="activeTab === 'password' 
+                            ? 'border-slate-900 text-slate-900 px-6 py-3 border-b-2 font-medium text-sm'
+                            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 px-6 py-3 border-b-2 font-medium text-sm'">
+                        <i data-lucide="lock" class="w-4 h-4 inline-block mr-2"></i>
+                        Mot de passe
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Personal Info Tab -->
+                @if (activeTab === 'info') {
+                <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Prénom -->
+                        <div>
+                            <label for="prenom" class="block text-sm font-medium text-slate-700 mb-2">
+                                Prénom <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="prenom" formControlName="prenom"
+                                [class]="pf['prenom'].invalid && pf['prenom'].touched 
+                                    ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                    : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'" />
+                            @if (pf['prenom'].invalid && pf['prenom'].touched) {
+                            <p class="mt-1 text-sm text-red-600">Le prénom est requis</p>
+                            }
+                        </div>
+
+                        <!-- Nom -->
+                        <div>
+                            <label for="nom" class="block text-sm font-medium text-slate-700 mb-2">
+                                Nom <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="nom" formControlName="nom"
+                                [class]="pf['nom'].invalid && pf['nom'].touched 
+                                    ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                    : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'" />
+                            @if (pf['nom'].invalid && pf['nom'].touched) {
+                            <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+                            }
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-slate-700 mb-2">
+                                Email <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email" id="email" formControlName="email"
+                                [class]="pf['email'].invalid && pf['email'].touched 
+                                    ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                    : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'" />
+                            @if (pf['email'].invalid && pf['email'].touched) {
+                            <p class="mt-1 text-sm text-red-600">Email valide requis</p>
+                            }
+                        </div>
+
+                        <!-- Téléphone -->
+                        <div>
+                            <label for="telephone" class="block text-sm font-medium text-slate-700 mb-2">
+                                Téléphone
+                            </label>
+                            <input type="tel" id="telephone" formControlName="telephone"
+                                class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none" />
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button type="submit" [disabled]="saving || profileForm.invalid"
+                            class="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                            @if (saving) {
+                            <span
+                                class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></span>
+                            }
+                            Enregistrer les modifications
+                        </button>
+                    </div>
+                </form>
+                }
+
+                <!-- Password Tab -->
+                @if (activeTab === 'password') {
+                <form [formGroup]="passwordForm" (ngSubmit)="updatePassword()">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Current Password -->
+                        <div class="md:col-span-2">
+                            <label for="oldPassword" class="block text-sm font-medium text-slate-700 mb-2">
+                                Mot de passe actuel <span class="text-red-500">*</span>
+                            </label>
+                            <input type="password" id="oldPassword" formControlName="oldPassword"
+                                [class]="pwf['oldPassword'].invalid && pwf['oldPassword'].touched 
+                                    ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                    : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'" />
+                            @if (pwf['oldPassword'].invalid && pwf['oldPassword'].touched) {
+                            <p class="mt-1 text-sm text-red-600">Le mot de passe actuel est requis</p>
+                            }
+                        </div>
+
+                        <!-- New Password -->
+                        <div>
+                            <label for="newPassword" class="block text-sm font-medium text-slate-700 mb-2">
+                                Nouveau mot de passe <span class="text-red-500">*</span>
+                            </label>
+                            <input type="password" id="newPassword" formControlName="newPassword"
+                                [class]="pwf['newPassword'].invalid && pwf['newPassword'].touched 
+                                    ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                    : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'" />
+                            @if (pwf['newPassword'].invalid && pwf['newPassword'].touched) {
+                            <p class="mt-1 text-sm text-red-600">Minimum 8 caractères</p>
+                            }
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label for="confirmPassword" class="block text-sm font-medium text-slate-700 mb-2">
+                                Confirmer le mot de passe <span class="text-red-500">*</span>
+                            </label>
+                            <input type="password" id="confirmPassword" formControlName="confirmPassword"
+                                [class]="(pwf['confirmPassword'].invalid || passwordForm.errors?.['passwordMismatch']) && pwf['confirmPassword'].touched 
+                                    ? 'w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none'
+                                    : 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none'" />
+                            @if (passwordForm.errors?.['passwordMismatch'] && pwf['confirmPassword'].touched) {
+                            <p class="mt-1 text-sm text-red-600">Les mots de passe ne correspondent pas</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button type="submit" [disabled]="saving || passwordForm.invalid"
+                            class="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                            @if (saving) {
+                            <span
+                                class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></span>
+                            }
+                            Modifier le mot de passe
+                        </button>
+                    </div>
+                </form>
+                }
+            </div>
+        </div>
+    </div>
+    }
+</div>

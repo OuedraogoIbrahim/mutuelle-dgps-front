@@ -1,0 +1,450 @@
+<div class="grid grid-cols-1 gap-y-6">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-primary">Cotisations</h1>
+            <p class="text-sm text-slate-500">
+                Gestion des cotisations annuelles
+            </p>
+        </div>
+        <div class="flex items-center gap-4">
+            <button [routerLink]="'/cotisations/new'" class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white hover:bg-primary/90">
+                <i data-lucide="plus" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                Nouvelle Cotisation
+            </button>
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-600">
+                Total: {{ totalElements() }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="mb-5 rounded-md border border-danger/20 bg-danger/5 px-4 py-3">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="h-5 w-5 text-danger"></i>
+            <div class="flex-1 text-sm text-danger">{{ errorMessage() }}</div>
+        </div>
+    </div>
+    }
+
+    <!-- Filtres -->
+    <div class="box box--stacked p-5">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <!-- Filtre Année -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Année</label>
+                <select [(ngModel)]="filterAnnee"
+                    class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+                    <option [value]="null">Toutes les années</option>
+                    @for (annee of annees(); track annee) {
+                    <option [value]="annee">{{ annee }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Filtre Adhérent -->
+            <div class="relative">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Adhérent</label>
+                @if (getSelectedAdherent(); as selectedAdherent) {
+                    <div class="relative flex items-center gap-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm">
+                        <div class="flex-1 truncate">
+                            {{ selectedAdherent.nom }} {{ selectedAdherent.prenom }}
+                        </div>
+                        <button type="button" (click)="clearAdherent()" 
+                            class="text-slate-400 hover:text-slate-600 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                } @else {
+                    <button type="button" (click)="toggleAdherentDropdown()"
+                        class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-left text-slate-500 hover:bg-slate-50 shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 flex items-center justify-between">
+                        <span>Tous les adhérents</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                }
+                
+                @if (showAdherentDropdown()) {
+                    <div class="absolute z-50 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg">
+                        <div class="p-2">
+                            <input type="text" id="search-adherent-cotisation"
+                                [(ngModel)]="searchAdherent"
+                                (input)="searchAdherent.set($any($event.target).value)"
+                                placeholder="Rechercher un adhérent..."
+                                class="w-full rounded border border-slate-200 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                        </div>
+                        <div class="max-h-60 overflow-y-auto">
+                            @for (adherent of filteredAdherents; track adherent.id) {
+                                <button type="button" (click)="selectAdherent(adherent)"
+                                    class="w-full px-3 py-2 text-left text-sm hover:bg-slate-50 flex items-center gap-2">
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                                    <span>{{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})</span>
+                                </button>
+                            }
+                            @if (filteredAdherents.length === 0) {
+                                <div class="px-3 py-2 text-sm text-slate-500">Aucun adhérent trouvé</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Filtre Personne à Charge -->
+            <div class="relative">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Personne à charge</label>
+                @if (getSelectedPersonneACharge(); as selectedPac) {
+                    <div class="relative flex items-center gap-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm">
+                        <div class="flex-1 truncate">
+                            {{ selectedPac.nom }} {{ selectedPac.prenom }}
+                        </div>
+                        <button type="button" (click)="clearPersonneACharge()" 
+                            class="text-slate-400 hover:text-slate-600 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                } @else {
+                    <button type="button" (click)="togglePersonneAChargeDropdown()"
+                        class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-left text-slate-500 hover:bg-slate-50 shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20 flex items-center justify-between">
+                        <span>Toutes</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                }
+                
+                @if (showPersonneAChargeDropdown()) {
+                    <div class="absolute z-50 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg">
+                        <div class="p-2">
+                            <input type="text" id="search-pac-cotisation"
+                                [(ngModel)]="searchPersonneACharge"
+                                (input)="searchPersonneACharge.set($any($event.target).value)"
+                                placeholder="Rechercher une personne à charge..."
+                                class="w-full rounded border border-slate-200 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+                        </div>
+                        <div class="max-h-60 overflow-y-auto">
+                            @for (pac of filteredPersonnesACharge; track pac.id) {
+                                <button type="button" (click)="selectPersonneACharge(pac)"
+                                    class="w-full px-3 py-2 text-left text-sm hover:bg-slate-50 flex items-center gap-2">
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
+                                    <span>{{ pac.nom }} {{ pac.prenom }}</span>
+                                </button>
+                            }
+                            @if (filteredPersonnesACharge.length === 0) {
+                                <div class="px-3 py-2 text-sm text-slate-500">Aucune personne à charge trouvée</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Filtre Statut -->
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Statut</label>
+                <select [(ngModel)]="filterStatut"
+                    class="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:ring-4 focus:ring-primary/20">
+                    <option value="">Tous les statuts</option>
+                    <option value="PAYEE">Payée</option>
+                    <option value="EN_ATTENTE">En attente</option>
+                    <option value="EN_RETARD">En retard</option>
+                    <option value="ANNULEE">Annulée</option>
+                    <option value="EXONEREE">Exonérée</option>
+                </select>
+            </div>
+
+            <!-- Boutons -->
+            <div class="flex items-end gap-2">
+                <button (click)="searchCotisations()" 
+                    class="flex-1 transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 bg-primary text-white hover:bg-primary/90">
+                    <i data-lucide="search" class="stroke-[1.3] w-4 h-4 mr-2"></i>
+                    Rechercher
+                </button>
+                <button (click)="resetFilters()"
+                    class="transition duration-200 border shadow-sm inline-flex items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-slate-200 bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    title="Réinitialiser les filtres">
+                    <i data-lucide="x" class="stroke-[1.3] w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="box box--stacked">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-b border-slate-200/60">
+                <thead>
+                    <tr>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Année
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Bénéficiaire
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Système d'adhésion
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Montant Cotisation
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Montant Payé
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50">
+                            Pack
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50 text-center">
+                            Statut
+                        </th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 bg-slate-50 text-center">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (isLoading()) {
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
+                            <div class="flex flex-col items-center gap-3">
+                                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary"></div>
+                                <span>Chargement des cotisations...</span>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @else if (cotisations().length === 0) {
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
+                            @if (filterAnnee() || filterStatut() || filterAdherentId()) {
+                                Aucune cotisation ne correspond à votre recherche.
+                            } @else {
+                                Aucune cotisation enregistrée.
+                            }
+                        </td>
+                    </tr>
+                    }
+                    @else {
+                    @for (cotisation of cotisations(); track cotisation.id) {
+                    <tr class="hover:bg-slate-50/60">
+                        <td class="px-5 py-4 text-sm font-medium text-primary">
+                            {{ cotisation.annee }}
+                        </td>
+                        <td class="px-5 py-4">
+                            <div>
+                                <div class="font-medium text-slate-700">{{ getBeneficiaire(cotisation) }}</div>
+                                @if (cotisation.adherentMatricule) {
+                                <div class="text-xs text-slate-500">Matricule: {{ cotisation.adherentMatricule }}</div>
+                                }
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-sm text-slate-600">
+                            {{ cotisation.systemeAdhesionNom }}
+                        </td>
+                        <td class="px-5 py-4 text-sm font-medium text-slate-900">
+                            {{ cotisation.montantCotisation | number:'1.0-0' }} FCFA
+                        </td>
+                        <td class="px-5 py-4 text-sm">
+                            @if (cotisation.montantPaye !== null) {
+                                <span class="font-medium text-slate-900">{{ cotisation.montantPaye | number:'1.0-0' }} FCFA</span>
+                            } @else {
+                                <span class="text-slate-400">—</span>
+                            }
+                        </td>
+                        <td class="px-5 py-4 text-sm">
+                            @if (cotisation.estStandard) {
+                                <span class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 text-slate-700 rounded-full">Standard</span>
+                            } @else if (cotisation.packNom) {
+                                <span class="px-2.5 py-1.5 text-xs font-medium bg-primary/10 text-primary rounded-full">{{ cotisation.packNom }}</span>
+                            } @else {
+                                <span class="text-slate-400">—</span>
+                            }
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+                                [ngClass]="getStatutClass(cotisation.statut)">
+                                {{ cotisation.statut }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center justify-center gap-2">
+                                <button (click)="showDetails(cotisation)"
+                                    class="flex h-8 w-8 items-center justify-center rounded-md border border-info/20 text-info hover:bg-info/10 transition-colors"
+                                    title="Voir les détails">
+                                    <i data-lucide="eye" class="h-4 w-4"></i>
+                                </button>
+                                <button (click)="deleteCotisation(cotisation)"
+                                    class="flex h-8 w-8 items-center justify-center rounded-md border border-danger/20 text-danger hover:bg-danger/10 transition-colors"
+                                    title="Supprimer">
+                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-4 border-t border-slate-200">
+            <div class="text-sm text-slate-500">
+                Affichage {{ (currentPage() * pageSize()) + 1 }} à {{ currentPage() * pageSize() + cotisations().length }} sur {{ totalElements() }} entrées
+            </div>
+            <div class="flex items-center gap-2">
+                <button (click)="previousPage()" [disabled]="currentPage() === 0"
+                    class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                    <i data-lucide="chevron-left" class="h-4 w-4 mr-1"></i>
+                    Précédent
+                </button>
+                <div class="text-sm text-slate-600">
+                    Page {{ currentPage() + 1 }} sur {{ totalPages() }}
+                </div>
+                <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1"
+                    class="flex items-center justify-center h-9 px-3 rounded-md text-sm font-medium transition-colors border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent">
+                    Suivant
+                    <i data-lucide="chevron-right" class="h-4 w-4 ml-1"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- Modal Détails -->
+<lib-modal [isOpen]="showDetailsModal()" (closeModal)="closeDetailsModal()">
+    <div class="p-6">
+        <h3 class="mb-4 text-xl font-bold text-slate-900">Détails de la cotisation</h3>
+        
+        @if (selectedCotisation()) {
+        <div class="space-y-4">
+            <!-- Section: Informations générales -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <i data-lucide="info" class="h-4 w-4"></i>
+                    Informations générales
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-slate-500">Année:</span>
+                        <p class="font-medium text-slate-900">{{ selectedCotisation()!.annee }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Système d'adhésion:</span>
+                        <p class="font-medium text-slate-900">{{ selectedCotisation()!.systemeAdhesionNom }}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Bénéficiaire:</span>
+                        <p class="font-medium text-slate-900">{{ getBeneficiaire(selectedCotisation()!) }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Paiement -->
+            <div class="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
+                    <i data-lucide="credit-card" class="h-4 w-4"></i>
+                    Paiement
+                </h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-slate-500">Montant cotisation:</span>
+                        <p class="font-medium text-slate-900">{{ selectedCotisation()!.montantCotisation | number:'1.0-0' }} FCFA</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Montant payé:</span>
+                        <p class="font-medium text-slate-900">
+                            {{ selectedCotisation()!.montantPaye ? (selectedCotisation()!.montantPaye | number:'1.0-0') + ' FCFA' : '—' }}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Date de paiement:</span>
+                        <p class="font-medium text-slate-900">{{ selectedCotisation()!.datePaiement ? (selectedCotisation()!.datePaiement | date:'dd/MM/yyyy HH:mm') : '—' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Méthode de paiement:</span>
+                        <p class="font-medium text-slate-900">{{ selectedCotisation()!.methodePaiement || '—' }}</p>
+                    </div>
+                    @if (selectedCotisation()!.referencePaiement) {
+                    <div class="col-span-2">
+                        <span class="text-slate-500">Référence paiement:</span>
+                        <p class="font-medium text-slate-900">{{ selectedCotisation()!.referencePaiement }}</p>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Section: Pack -->
+            @if (selectedCotisation()!.packNom || selectedCotisation()!.estStandard) {
+                <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
+                    <h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-blue-800">
+                        <i data-lucide="box" class="h-4 w-4"></i>
+                        Pack
+                    </h4>
+                    <div class="text-sm">
+                        @if (selectedCotisation()!.estStandard) {
+                            <div><span class="text-slate-600">Type:</span> <span class="font-medium text-slate-900">Pack Standard</span></div>
+                        } @else if (selectedCotisation()!.packNom) {
+                            <div><span class="text-slate-600">Nom du pack:</span> <span class="font-medium text-slate-900">{{ selectedCotisation()!.packNom }}</span></div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Statut -->
+            <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4">
+                <span class="text-sm font-medium text-slate-700">Statut:</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium"
+                    [ngClass]="getStatutClass(selectedCotisation()!.statut)">
+                    {{ selectedCotisation()!.statut }}
+                </span>
+            </div>
+        </div>
+        }
+
+        <div class="mt-6 flex justify-end">
+            <button type="button" 
+                class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                (click)="closeDetailsModal()">
+                <i data-lucide="x" class="h-4 w-4"></i>
+                Fermer
+            </button>
+        </div>
+    </div>
+</lib-modal>
+
+<!-- Modal Suppression -->
+<lib-modal [isOpen]="showDeleteModal()" (closeModal)="cancelDelete()">
+    <div class="p-6">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+            <i data-lucide="alert-triangle" class="h-6 w-6 text-red-600"></i>
+        </div>
+        
+        <h3 class="mb-3 text-center text-xl font-bold text-slate-900">Supprimer cette cotisation ?</h3>
+        
+        @if (selectedCotisation()) {
+        <div class="mb-6 space-y-2 text-sm text-slate-600">
+            <p class="text-center">
+                Vous êtes sur le point de supprimer la cotisation <strong class="text-slate-900">{{ selectedCotisation()!.annee }}</strong> de <strong class="text-slate-900">{{ getBeneficiaire(selectedCotisation()!) }}</strong>
+            </p>
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <p class="flex items-start gap-2 text-xs text-amber-800">
+                    <i data-lucide="alert-circle" class="h-4 w-4 flex-shrink-0 mt-0.5"></i>
+                    <span><strong>Attention :</strong> Cette action est irréversible et supprimera définitivement cette cotisation.</span>
+                </p>
+            </div>
+        </div>
+        }
+        
+        <div class="flex justify-center gap-3">
+            <button type="button" 
+                class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                (click)="cancelDelete()">
+                <i data-lucide="x" class="h-4 w-4"></i>
+                Annuler
+            </button>
+            <button type="button" 
+                class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-200"
+                (click)="confirmDelete()">
+                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                Supprimer
+            </button>
+        </div>
+    </div>
+</lib-modal>

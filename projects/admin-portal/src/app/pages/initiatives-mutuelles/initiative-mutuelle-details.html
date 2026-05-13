@@ -1,0 +1,439 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="mb-8">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-500 mb-4">
+      <a [routerLink]="['/initiatives-mutuelles']" class="hover:text-slate-700 font-medium">Initiatives Mutuelles</a>
+      <span class="text-slate-400">/</span>
+      <span class="text-slate-900 font-medium">Détails</span>
+    </div>
+
+    <!-- Title and Actions -->
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- <button 
+          (click)="goBack()" 
+          class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors"
+          title="Retour">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button> -->
+        <h1 class="text-3xl font-bold text-slate-900">Détails</h1>
+      </div>
+      <button
+        (click)="goToEdit()"
+        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+      >
+        Modifier
+      </button>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-slate-600">Chargement...</div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error && !loading" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+    {{ error }}
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && initiative" class="space-y-6">
+    <!-- Type Badge and Header -->
+    <div class="bg-white border border-slate-200 rounded-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-semibold text-slate-900">
+          @switch(initiativeType) {
+            @case ('MUTUELLE') { {{ mutuelleMutuelle.nom }} }
+            @case ('FEDERATION') { {{ mutuelleFederation.nom }} }
+            @case ('UNION') { {{ mutuelleUnion.intitule }} }
+          }
+        </h2>
+        <span class="px-3 py-1 text-xs font-semibold rounded-full"
+          [ngClass]="initiativeType === 'MUTUELLE' ? 'bg-blue-100 text-blue-800' : 
+                      initiativeType === 'FEDERATION' ? 'bg-purple-100 text-purple-800' :
+                      'bg-green-100 text-green-800'"
+        >
+          {{ initiativeType }}
+        </span>
+      </div>
+
+      <!-- Subtitle -->
+      <div class="flex items-center gap-4 text-slate-600">
+        @if (initiativeType === 'MUTUELLE' && mutuelleMutuelle.abbreviation) {
+          <span>• {{ mutuelleMutuelle.abbreviation }}</span>
+        }
+        @if (initiativeType === 'FEDERATION' && mutuelleFederation.sigle) {
+          <span>• {{ mutuelleFederation.sigle }}</span>
+        }
+        @if (initiativeType === 'UNION' && mutuelleUnion.abreviation) {
+          <span>• {{ mutuelleUnion.abreviation }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- General Information -->
+    <div class="bg-white border border-slate-200 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations Générales</h3>
+
+      <div class="grid grid-cols-2 gap-6">
+        <!-- Code -->
+        <div>
+          <label class="block text-sm font-medium text-slate-600 mb-1">Code</label>
+          <p class="text-slate-900">{{ initiative.code }}</p>
+        </div>
+
+        <!-- Nom/Intitulé -->
+        @if (initiativeType === 'MUTUELLE') {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Nom</label>
+            <p class="text-slate-900">{{ mutuelleMutuelle.nom }}</p>
+          </div>
+        }
+        @if (initiativeType === 'FEDERATION') {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Nom</label>
+            <p class="text-slate-900">{{ mutuelleFederation.nom }}</p>
+          </div>
+        }
+        @if (initiativeType === 'UNION') {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Intitulé</label>
+            <p class="text-slate-900">{{ mutuelleUnion.intitule }}</p>
+          </div>
+        }
+
+        <!-- Email/Mail -->
+        @if (initiativeType === 'MUTUELLE' && mutuelleMutuelle.mail) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Email</label>
+            <a [href]="'mailto:' + mutuelleMutuelle.mail" class="text-blue-600 hover:text-blue-800">
+              {{ mutuelleMutuelle.mail }}
+            </a>
+          </div>
+        }
+        @if (initiativeType === 'FEDERATION' && mutuelleFederation.email) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Email</label>
+            <a [href]="'mailto:' + mutuelleFederation.email" class="text-blue-600 hover:text-blue-800">
+              {{ mutuelleFederation.email }}
+            </a>
+          </div>
+        }
+        @if (initiativeType === 'UNION' && mutuelleUnion.email) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Email</label>
+            <a [href]="'mailto:' + mutuelleUnion.email" class="text-blue-600 hover:text-blue-800">
+              {{ mutuelleUnion.email }}
+            </a>
+          </div>
+        }
+
+        <!-- Telephone -->
+        @if (initiativeType === 'MUTUELLE' && mutuelleMutuelle.telephone) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Téléphone</label>
+            <a [href]="'tel:' + mutuelleMutuelle.telephone" class="text-blue-600 hover:text-blue-800">
+              {{ mutuelleMutuelle.telephone }}
+            </a>
+          </div>
+        }
+        @if (initiativeType === 'FEDERATION' && mutuelleFederation.telephone) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Téléphone</label>
+            <a [href]="'tel:' + mutuelleFederation.telephone" class="text-blue-600 hover:text-blue-800">
+              {{ mutuelleFederation.telephone }}
+            </a>
+          </div>
+        }
+        @if (initiativeType === 'UNION' && mutuelleUnion.telephone) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Téléphone</label>
+            <a [href]="'tel:' + mutuelleUnion.telephone" class="text-blue-600 hover:text-blue-800">
+              {{ mutuelleUnion.telephone }}
+            </a>
+          </div>
+        }
+
+        <!-- Adresse -->
+        @if (initiativeType === 'MUTUELLE' && mutuelleMutuelle.adresse) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Adresse</label>
+            <p class="text-slate-900">{{ mutuelleMutuelle.adresse }}</p>
+          </div>
+        }
+        @if (initiativeType === 'FEDERATION' && mutuelleFederation.adresse) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Adresse</label>
+            <p class="text-slate-900">{{ mutuelleFederation.adresse }}</p>
+          </div>
+        }
+        @if (initiativeType === 'UNION' && mutuelleUnion.adresse) {
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Adresse</label>
+            <p class="text-slate-900">{{ mutuelleUnion.adresse }}</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Mutuelle-specific details -->
+    @if (initiativeType === 'MUTUELLE') {
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations Spécifiques</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Catégorie -->
+          @if (mutuelleMutuelle.categorie) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Catégorie</label>
+              <p class="text-slate-900">{{ mutuelleMutuelle.categorie }}</p>
+            </div>
+          }
+
+          <!-- Montant Cotisation -->
+          @if (mutuelleMutuelle.montantCotisation !== undefined) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Montant Cotisation</label>
+              <p class="text-slate-900 font-semibold">{{ mutuelleMutuelle.montantCotisation | number:'1.0-0' }} FCFA</p>
+            </div>
+          }
+
+          <!-- Durée Observation -->
+          @if (mutuelleMutuelle.dureeObservationMois !== undefined) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Durée Observation</label>
+              <p class="text-slate-900">{{ mutuelleMutuelle.dureeObservationMois }} mois</p>
+            </div>
+          }
+
+          <!-- Est Agréée -->
+          @if (mutuelleMutuelle.estAgreee !== undefined) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">État d'Agrément</label>
+              <p class="text-slate-900">
+                @if (mutuelleMutuelle.estAgreee) {
+                  <span class="text-green-600 font-semibold">✓ Agréée</span>
+                } @else {
+                  <span class="text-red-600 font-semibold">✗ Non Agréée</span>
+                }
+              </p>
+            </div>
+          }
+
+          <!-- Statut -->
+          @if (mutuelleMutuelle.statut) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Statut</label>
+              <p class="text-slate-900"
+                [ngClass]="mutuelleMutuelle.statut === 'ACTIVE' ? 'text-green-600 font-semibold' : 'text-orange-600 font-semibold'"
+              >
+                {{ mutuelleMutuelle.statut }}
+              </p>
+            </div>
+          }
+
+          <!-- Site Web -->
+          @if (mutuelleMutuelle.siteWeb) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Site Web</label>
+              <a [href]="mutuelleMutuelle.siteWeb" target="_blank" class="text-blue-600 hover:text-blue-800">
+                {{ mutuelleMutuelle.siteWeb }}
+              </a>
+            </div>
+          }
+        </div>
+
+        <!-- Localisation -->
+        <div class="mt-6 pt-6 border-t border-slate-200">
+          <h4 class="font-semibold text-slate-900 mb-4">Localisation</h4>
+          <div class="grid grid-cols-2 gap-6">
+            @if (mutuelleMutuelle.region) {
+              <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">Région</label>
+                <p class="text-slate-900">{{ mutuelleMutuelle.region.nom }}</p>
+              </div>
+            }
+            @if (mutuelleMutuelle.province) {
+              <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">Province</label>
+                <p class="text-slate-900">{{ mutuelleMutuelle.province.nom }}</p>
+              </div>
+            }
+            @if (mutuelleMutuelle.commune) {
+              <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">Commune</label>
+                <p class="text-slate-900">{{ mutuelleMutuelle.commune.nom }}</p>
+              </div>
+            }
+            @if (mutuelleMutuelle.structureAccompagnement) {
+              <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">Structure d'Accompagnement</label>
+                <p class="text-slate-900">{{ mutuelleMutuelle.structureAccompagnement.raisonSociale }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Fédération-specific details -->
+    @if (initiativeType === 'FEDERATION') {
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations de la Fédération</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Sigle -->
+          @if (mutuelleFederation.sigle) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Sigle</label>
+              <p class="text-slate-900">{{ mutuelleFederation.sigle }}</p>
+            </div>
+          }
+
+          <!-- Siège -->
+          @if (mutuelleFederation.siege) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Siège</label>
+              <p class="text-slate-900">{{ mutuelleFederation.siege }}</p>
+            </div>
+          }
+
+          <!-- Date Création -->
+          @if (mutuelleFederation.dateCreation) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Date de Création</label>
+              <p class="text-slate-900">{{ mutuelleFederation.dateCreation | date:'dd/MM/yyyy' }}</p>
+            </div>
+          }
+
+          <!-- Description -->
+          @if (mutuelleFederation.description) {
+            <div class="col-span-2">
+              <label class="block text-sm font-medium text-slate-600 mb-1">Description</label>
+              <p class="text-slate-900">{{ mutuelleFederation.description }}</p>
+            </div>
+          }
+
+          <!-- Président -->
+          @if (mutuelleFederation.nomPresident) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Président</label>
+              <p class="text-slate-900">
+                {{ mutuelleFederation.prenomPresident }} {{ mutuelleFederation.nomPresident }}
+              </p>
+            </div>
+          }
+
+          <!-- Téléphone Président -->
+          @if (mutuelleFederation.telephonePresident) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Téléphone Président</label>
+              <a [href]="'tel:' + mutuelleFederation.telephonePresident" class="text-blue-600 hover:text-blue-800">
+                {{ mutuelleFederation.telephonePresident }}
+              </a>
+            </div>
+          }
+
+          <!-- Numéro d'Immatriculation -->
+          @if (mutuelleFederation.numeroImmatriculation) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">N° Immatriculation</label>
+              <p class="text-slate-900">{{ mutuelleFederation.numeroImmatriculation }}</p>
+            </div>
+          }
+
+          <!-- Numéro d'Arrêté -->
+          @if (mutuelleFederation.numeroArrete) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">N° Arrêté</label>
+              <p class="text-slate-900">{{ mutuelleFederation.numeroArrete }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Union-specific details -->
+    @if (initiativeType === 'UNION') {
+      <div class="bg-white border border-slate-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations de l'Union</h3>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Abréviation -->
+          @if (mutuelleUnion.abreviation) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Abréviation</label>
+              <p class="text-slate-900">{{ mutuelleUnion.abreviation }}</p>
+            </div>
+          }
+
+          <!-- Région -->
+          @if (mutuelleUnion.region) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Région</label>
+              <p class="text-slate-900">{{ mutuelleUnion.region.nom }}</p>
+            </div>
+          }
+
+          <!-- Fédération -->
+          @if (mutuelleUnion.federation) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Fédération</label>
+              <p class="text-slate-900">{{ mutuelleUnion.federation.nom }}</p>
+            </div>
+          }
+
+          <!-- Statut -->
+          @if (mutuelleUnion.statut !== undefined) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">Statut</label>
+              <p class="text-slate-900"
+                [ngClass]="mutuelleUnion.statut ? 'text-green-600 font-semibold' : 'text-orange-600 font-semibold'"
+              >
+                {{ mutuelleUnion.statut ? 'ACTIVE' : 'INACTIVE' }}
+              </p>
+            </div>
+          }
+
+          <!-- Description -->
+          @if (mutuelleUnion.description) {
+            <div class="col-span-2">
+              <label class="block text-sm font-medium text-slate-600 mb-1">Description</label>
+              <p class="text-slate-900">{{ mutuelleUnion.description }}</p>
+            </div>
+          }
+
+          <!-- Numéro d'Immatriculation -->
+          @if (mutuelleUnion.numeroImmatriculation) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">N° Immatriculation</label>
+              <p class="text-slate-900">{{ mutuelleUnion.numeroImmatriculation }}</p>
+            </div>
+          }
+
+          <!-- Numéro d'Arrêté -->
+          @if (mutuelleUnion.numeroArrete) {
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-1">N° Arrêté</label>
+              <p class="text-slate-900">{{ mutuelleUnion.numeroArrete }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Footer Actions -->
+    <div class="flex gap-4 mt-8">
+      <button
+        (click)="goBack()"
+        class="px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg transition font-medium"
+      >
+        Retour à la liste
+      </button>
+    </div>
+  </div>
+</div>

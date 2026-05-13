@@ -1,0 +1,316 @@
+/*
+   |--------------------------------------------------------------------------
+   | Fonts
+   |--------------------------------------------------------------------------
+   */
+@import "./fonts/_public-sans.css";
+
+/*
+   |--------------------------------------------------------------------------
+   | Tailwind Base
+   |--------------------------------------------------------------------------
+   */
+@tailwind base;
+@tailwind components;
+
+@layer base {
+   html body {
+      letter-spacing: .025em;
+      font-size: .875rem;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-family: "Public Sans", sans-serif;
+   }
+}
+
+
+
+/*
+   |--------------------------------------------------------------------------
+   | Custom Components (Inlined to fix import order)
+   |--------------------------------------------------------------------------
+   */
+@layer components {
+   .box {
+      box-shadow: 0px 3px 5px #0000000b;
+      background-color: white;
+      border: 1px solid theme("colors.slate.200");
+      border-radius: 0.6rem;
+      position: relative;
+   }
+
+   .box--stacked:before {
+      content: "";
+      z-index: -1;
+      box-shadow: theme("boxShadow.sm");
+      height: 100%;
+      background-color: theme("colors.slate.50");
+      border: 1px solid theme("colors.slate.200");
+      position: absolute;
+      border-radius: theme("borderRadius.lg");
+      left: theme("spacing[3.5]");
+      right: theme("spacing[3.5]");
+      top: 0;
+      margin-top: theme("spacing.3");
+   }
+
+   .dark .box {
+      background-color: theme("backgroundColor.darkmode.600");
+      border-color: theme("colors.darkmode.500");
+   }
+
+   .dark .box--stacked:before {
+      background-color: theme("colors.darkmode.600" / 70%);
+      border-color: theme("colors.slate.500" / 60%);
+   }
+}
+
+@layer components {
+   .image-fit {
+      position: relative;
+   }
+
+   .image-fit>img {
+      position: absolute;
+      object-fit: cover;
+      top: 0;
+      width: 100%;
+      height: 100%;
+   }
+}
+
+@layer components {
+   .scrollbar-hidden::-webkit-scrollbar {
+      @apply w-0 bg-transparent;
+   }
+}
+
+@layer components {
+   .typing-dots span {
+      @apply opacity-0;
+   }
+
+   .typing-dots span:nth-child(1) {
+      animation: 1s type-animation infinite 0.33333s;
+   }
+
+   .typing-dots span:nth-child(2) {
+      animation: 1s type-animation infinite 0.66666s;
+   }
+
+   .typing-dots span:nth-child(3) {
+      animation: 1s type-animation infinite 0.99999s;
+   }
+
+   @keyframes type-animation {
+      50% {
+         @apply opacity-100;
+      }
+   }
+}
+
+@layer components {
+   .zoom-in {
+      transition-property: transform, box-shadow;
+      transition-duration: 300ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+   }
+
+   .zoom-in:hover {
+      transform: scale(theme("scale.105"));
+      box-shadow: theme("boxShadow.xl");
+   }
+}
+
+/*
+   |--------------------------------------------------------------------------
+   | Exort Theme Components (Flattened)
+   |--------------------------------------------------------------------------
+   */
+@layer components {
+   @media (min-width: 1280px) {
+      .exort .side-menu--collapsed.side-menu--on-hover .side-menu__divider {
+         color: theme("colors.slate.500" / 80%);
+      }
+
+      .exort .side-menu--collapsed.side-menu--on-hover .side-menu__divider:before {
+         opacity: 0;
+      }
+
+      .exort .side-menu--collapsed.side-menu--on-hover .side-menu__link {
+         justify-content: normal;
+      }
+
+      .exort .side-menu--collapsed.side-menu--on-hover .side-menu__link__title {
+         opacity: 1;
+      }
+
+      .exort .side-menu--collapsed.side-menu--on-hover .side-menu__link__badge {
+         opacity: 1;
+      }
+
+      .exort .side-menu--collapsed.side-menu--on-hover .side-menu__link__chevron {
+         opacity: 1;
+      }
+
+      .exort .side-menu--collapsed .side-menu__divider {
+         height: theme("spacing.5");
+         position: relative;
+         color: transparent;
+         transition-property: theme("transitionProperty.colors");
+         transition-duration: theme("transitionDuration.100");
+      }
+
+      .exort .side-menu--collapsed .side-menu__divider:before {
+         content: "...";
+         position: absolute;
+         text-align: center;
+         left: 0;
+         right: 0;
+         color: theme("colors.slate.500" / 80%);
+         transition-property: theme("transitionProperty.opacity");
+         transition-duration: theme("transitionDuration.100");
+      }
+
+      .exort .side-menu--collapsed .side-menu__link {
+         overflow: hidden;
+      }
+
+      .exort .side-menu--collapsed .side-menu__link__title {
+         white-space: nowrap;
+         opacity: 0;
+         transition-property: theme("transitionProperty.opacity");
+         transition-duration: theme("transitionDuration.300");
+      }
+
+      .exort .side-menu--collapsed .side-menu__link__badge {
+         opacity: 0;
+         transition-property: theme("transitionProperty.opacity");
+         transition-duration: theme("transitionDuration.300");
+      }
+
+      .exort .side-menu--collapsed .side-menu__link__chevron {
+         opacity: 0;
+         transition-property: theme("transitionProperty.opacity");
+         transition-duration: theme("transitionDuration.300");
+      }
+   }
+
+   .exort .side-menu__divider {
+      white-space: nowrap;
+      font-size: theme("fontSize.xs");
+      color: theme("colors.slate.500");
+      margin-top: theme("spacing.5");
+      margin-bottom: theme("spacing.3");
+   }
+
+   .exort .side-menu__divider+li>.side-menu__link {
+      border-top-left-radius: 0.6rem;
+      border-top-right-radius: 0.6rem;
+   }
+
+   .exort .side-menu li:not(.side-menu__divider + li)>.side-menu__link {
+      border-top-style: dotted;
+      border-top-color: theme("colors.slate.200" / 50%);
+   }
+
+   /* Note: Angular doesn't support :has directly in all envs but modern browsers do. 
+       If build fails, we might need a different approach, but sticking to standard CSS for now. */
+   .exort .side-menu li:has(+ .side-menu__divider)>.side-menu__link {
+      border-bottom-left-radius: 0.6rem;
+      border-bottom-right-radius: 0.6rem;
+      border-bottom-width: 1px;
+   }
+
+   .exort .side-menu li:has(+ .side-menu__divider)>.side-menu__link--active-dropdown {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      margin-bottom: -1px;
+   }
+
+   /* Nested active dropdown links handling simplified for flattening */
+   .exort .side-menu li:has(+ .side-menu__divider)>.side-menu__link--active-dropdown~ul>li:last-of-type>.side-menu__link {
+      border-bottom-left-radius: 0.6rem;
+      border-bottom-right-radius: 0.6rem;
+      border-bottom-width: 1px;
+   }
+
+   .exort .side-menu__link {
+      display: flex;
+      align-items: center;
+      border-width: 1px 1px 0px 1px;
+      box-shadow: 0px 2px 3px #0000000b;
+      padding: theme("spacing.3") theme("spacing[3.5]");
+      transition-property: theme("transitionProperty.colors");
+      transition-timing-function: theme("transitionTimingFunction.in");
+      transition-duration: theme("transitionDuration.200");
+   }
+
+   .exort .side-menu__link--active .side-menu__link__icon {
+      opacity: theme("opacity.100");
+   }
+
+   .exort .side-menu__link--active .side-menu__link__title {
+      color: theme("colors.theme.1");
+      font-weight: theme("fontWeight.medium");
+   }
+
+   .exort .side-menu__link__icon {
+      flex: none;
+      opacity: theme("opacity.80");
+      stroke: theme("colors.theme.1");
+      fill: theme("colors.theme.1" / 10%);
+   }
+
+   .exort .side-menu__link__title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: theme("colors.slate.600");
+      margin-left: theme("spacing.3");
+   }
+
+   .exort .side-menu__link__badge {
+      min-width: 1.15rem;
+      height: 1.2rem;
+      padding: 0 theme("spacing.2");
+      border-radius: theme("borderRadius.full");
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: theme("fontSize.xs");
+      margin-left: theme("spacing[2.5]");
+      font-weight: theme("fontWeight.medium");
+      background-color: theme("colors.theme.1" / 15%);
+   }
+
+   .exort .side-menu__link__chevron {
+      margin-left: auto;
+   }
+
+   .exort .side-menu ul.scrollable {
+      position: relative;
+   }
+
+   .exort .side-menu ul.scrollable>li>.side-menu__link {
+      background-color: theme("colors.white");
+   }
+
+   .exort .side-menu ul.scrollable>li>.side-menu__link:hover:not(.side-menu__link--active):not(.side-menu__link--active-dropdown) {
+      background: theme("colors.slate.50");
+   }
+
+   .exort .side-menu ul.scrollable>li:last-of-type>.side-menu__link {
+      border-bottom-left-radius: 0.6rem;
+      border-bottom-right-radius: 0.6rem;
+      border-bottom-width: 1px;
+   }
+}
+
+/*
+   |--------------------------------------------------------------------------
+   | Tailwind Utilities
+   |--------------------------------------------------------------------------
+   */
+@tailwind utilities;

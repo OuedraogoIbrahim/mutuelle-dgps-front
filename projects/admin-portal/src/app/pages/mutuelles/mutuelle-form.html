@@ -1,0 +1,448 @@
+<div class="p-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex items-center gap-2 text-sm text-slate-500 mb-2">
+            <a [routerLink]="['/mutuelles']" class="hover:text-slate-700">Mutuelles</a>
+            <span>/</span>
+            <span class="text-slate-900">{{ isEditMode ? 'Modifier' : 'Nouvelle mutuelle sociale' }}</span>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {{ isEditMode ? 'Modifier la mutuelle sociale' : 'Nouvelle mutuelle sociale' }}
+        </h1>
+    </div>
+
+    @if (error) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+        {{ error }}
+    </div>
+    }
+
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900">
+        </div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    } @else {
+    <!-- Form -->
+    <form [formGroup]="mutuelleForm" (ngSubmit)="onSubmit()">
+        <div class="bg-white rounded-lg shadow-sm p-6 space-y-6">
+            <!-- Informations de base -->
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Informations de base</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Code <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" formControlName="code"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent disabled:bg-slate-50 disabled:cursor-not-allowed"
+                            placeholder="Ex: MUT001">
+                        @if (mutuelleForm.get('code')?.invalid && mutuelleForm.get('code')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">Le code est requis</p>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Nom <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" formControlName="nom"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="Ex: Mutuelle de Santé de Ouagadougou">
+                        @if (mutuelleForm.get('nom')?.invalid && mutuelleForm.get('nom')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">Le nom est requis</p>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Abréviation
+                        </label>
+                        <input type="text" formControlName="abbreviation"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="Ex: MSO">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Type <span class="text-red-500">*</span>
+                        </label>
+                        <select formControlName="type"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent">
+                            <option value="COMMUNAUTAIRE">Communautaire</option>
+                            <option value="PROFESSIONNELLE">Professionnelle</option>
+                            @if (!mutuelleForm.get('estAgreee')?.value) {
+                                <option value="INITIATIVE_MUTUALISTE">Initiative Mutualiste</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Statut <span class="text-red-500">*</span>
+                        </label>
+                        <select formControlName="statut"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent">
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center pt-6">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" formControlName="estAgreee"
+                                class="w-4 h-4 text-slate-900 border-slate-300 rounded focus:ring-slate-900">
+                            <span class="ml-2 text-sm font-medium text-slate-700">Mutuelle agréée</span>
+                        </label>
+                    </div>
+
+                    @if (mutuelleForm.get('type')?.value === 'INITIATIVE_MUTUALISTE') {
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">
+                                Catégorie <span class="text-red-500">*</span>
+                            </label>
+                            <select formControlName="categorie"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                [class.border-red-500]="mutuelleForm.get('categorie')?.invalid && mutuelleForm.get('categorie')?.touched">
+                                <option value="">Sélectionner une catégorie</option>
+                                <option value="COMMUNAUTAIRE">Communautaire</option>
+                                <option value="PROFESSIONNELLE">Professionnelle</option>
+                            </select>
+                            @if (mutuelleForm.get('categorie')?.invalid && mutuelleForm.get('categorie')?.touched) {
+                                <p class="text-red-500 text-xs mt-1">Catégorie requise</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Informations géographiques -->
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Localisation</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Région Searchable -->
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Région <span class="text-red-500">*</span></label>
+                        <button
+                            type="button"
+                            (click)="toggleRegionDropdown()"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none text-left bg-white">
+                            <span [class.text-slate-400]="!getSelectedRegionName()">
+                                {{ getSelectedRegionName() || 'Sélectionnez une région' }}
+                            </span>
+                        </button>
+                        @if (showRegionDropdown()) {
+                        <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                            <div class="p-2 border-b border-slate-200">
+                                <input
+                                    type="text"
+                                    [value]="searchRegion()"
+                                    (input)="onSearchInput(searchRegion, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm focus:border-slate-900 outline-none"
+                                />
+                            </div>
+                            <div class="max-h-60 overflow-auto">
+                                @if (filteredRegions().length > 0) {
+                                    @for (region of filteredRegions(); track region.id) {
+                                    <div
+                                        (click)="selectRegion(region)"
+                                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                        {{ region.nom }}
+                                    </div>
+                                    }
+                                } @else {
+                                    <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                        Aucune région trouvée
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                        @if (mutuelleForm.get('regionId')?.invalid && mutuelleForm.get('regionId')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">La région est requise</p>
+                        }
+                    </div>
+
+                    <!-- Province Searchable -->
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Province</label>
+                        <button
+                            type="button"
+                            (click)="toggleProvinceDropdown()"
+                            [disabled]="!mutuelleForm.get('regionId')?.value"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none text-left bg-white disabled:bg-slate-50 disabled:cursor-not-allowed">
+                            <span [class.text-slate-400]="!getSelectedProvinceName()">
+                                {{ getSelectedProvinceName() || 'Sélectionnez une province' }}
+                            </span>
+                        </button>
+                        @if (showProvinceDropdown() && mutuelleForm.get('regionId')?.value) {
+                        <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                            <div class="p-2 border-b border-slate-200">
+                                <input
+                                    type="text"
+                                    [value]="searchProvince()"
+                                    (input)="onSearchInput(searchProvince, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm focus:border-slate-900 outline-none"
+                                />
+                            </div>
+                            <div class="max-h-60 overflow-auto">
+                                @if (filteredProvincesList().length > 0) {
+                                    @for (province of filteredProvincesList(); track province.id) {
+                                    <div
+                                        (click)="selectProvince(province)"
+                                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                        {{ province.nom }}
+                                    </div>
+                                    }
+                                } @else {
+                                    <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                        Aucune province trouvée
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                        @if (!mutuelleForm.get('regionId')?.value) {
+                        <p class="mt-1 text-xs text-slate-500">Sélectionnez d'abord une région</p>
+                        }
+                    </div>
+
+                    <!-- Commune Searchable -->
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Commune</label>
+                        <button
+                            type="button"
+                            (click)="toggleCommuneDropdown()"
+                            [disabled]="!mutuelleForm.get('provinceId')?.value"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none text-left bg-white disabled:bg-slate-50 disabled:cursor-not-allowed">
+                            <span [class.text-slate-400]="!getSelectedCommuneName()">
+                                {{ getSelectedCommuneName() || 'Sélectionnez une commune' }}
+                            </span>
+                        </button>
+                        @if (showCommuneDropdown() && mutuelleForm.get('provinceId')?.value) {
+                        <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                            <div class="p-2 border-b border-slate-200">
+                                <input
+                                    type="text"
+                                    [value]="searchCommune()"
+                                    (input)="onSearchInput(searchCommune, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm focus:border-slate-900 outline-none"
+                                />
+                            </div>
+                            <div class="max-h-60 overflow-auto">
+                                @if (filteredCommunesList().length > 0) {
+                                    @for (commune of filteredCommunesList(); track commune.id) {
+                                    <div
+                                        (click)="selectCommune(commune)"
+                                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                        {{ commune.nom }}
+                                    </div>
+                                    }
+                                } @else {
+                                    <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                        Aucune commune trouvée
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                        @if (!mutuelleForm.get('provinceId')?.value) {
+                        <p class="mt-1 text-xs text-slate-500">Sélectionnez d'abord une province</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Union et Structure d'accompagnement -->
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Affiliation</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Union Searchable -->
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Union</label>
+                        <button
+                            type="button"
+                            (click)="toggleUnionDropdown()"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none text-left bg-white">
+                            <span [class.text-slate-400]="!getSelectedUnionName()">
+                                {{ getSelectedUnionName() || 'Sélectionnez une union' }}
+                            </span>
+                        </button>
+                        @if (showUnionDropdown()) {
+                        <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                            <div class="p-2 border-b border-slate-200">
+                                <input
+                                    type="text"
+                                    [value]="searchUnion()"
+                                    (input)="onSearchInput(searchUnion, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm focus:border-slate-900 outline-none"
+                                />
+                            </div>
+                            <div class="max-h-60 overflow-auto">
+                                @if (filteredUnions().length > 0) {
+                                    @for (union of filteredUnions(); track union.id) {
+                                    <div
+                                        (click)="selectUnion(union)"
+                                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                        {{ union.intitule }}
+                                    </div>
+                                    }
+                                } @else {
+                                    <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                        Aucune union trouvée
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Structure d'Accompagnement Searchable -->
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Structure d'Accompagnement</label>
+                        <button
+                            type="button"
+                            (click)="toggleStructureDropdown()"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none text-left bg-white">
+                            <span [class.text-slate-400]="!getSelectedStructureName()">
+                                {{ getSelectedStructureName() || 'Sélectionnez une structure' }}
+                            </span>
+                        </button>
+                        @if (showStructureDropdown()) {
+                        <div class="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg">
+                            <div class="p-2 border-b border-slate-200">
+                                <input
+                                    type="text"
+                                    [value]="searchStructure()"
+                                    (input)="onSearchInput(searchStructure, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    placeholder="Rechercher..."
+                                    class="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm focus:border-slate-900 outline-none"
+                                />
+                            </div>
+                            <div class="max-h-60 overflow-auto">
+                                @if (filteredStructures().length > 0) {
+                                    @for (structure of filteredStructures(); track structure.id) {
+                                    <div
+                                        (click)="selectStructure(structure)"
+                                        class="px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm">
+                                        {{ structure.sigle }} - {{ structure.raisonSociale }}
+                                    </div>
+                                    }
+                                } @else {
+                                    <div class="px-4 py-2 text-sm text-slate-400 text-center">
+                                        Aucune structure trouvée
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations financières et règles -->
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Paramètres financiers</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Cotisations perçues (FCFA) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" formControlName="montantCotisation" min="0"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent">
+                        @if (mutuelleForm.get('montantCotisation')?.invalid &&
+                        mutuelleForm.get('montantCotisation')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">Le montant de cotisation est requis</p>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Durée d'observation (mois) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" formControlName="dureeObservationMois" min="1"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent">
+                        @if (mutuelleForm.get('dureeObservationMois')?.invalid &&
+                        mutuelleForm.get('dureeObservationMois')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">La durée d'observation est requise</p>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            Délai d'alerte (jours)
+                        </label>
+                        <input type="number" formControlName="alerteDureePenaliteJours" min="0"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coordonnées -->
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Coordonnées</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                        <input type="email" formControlName="mail"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="contact@mutuelle.bf">
+                        @if (mutuelleForm.get('mail')?.invalid && mutuelleForm.get('mail')?.touched) {
+                        <p class="mt-1 text-sm text-red-600">L'email doit être valide</p>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Téléphone</label>
+                        <input type="tel" formControlName="telephone"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="+226 XX XX XX XX">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Site web</label>
+                        <input type="url" formControlName="siteWeb"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="https://www.exemple.bf">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Adresse</label>
+                        <textarea formControlName="adresse" rows="2"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="Adresse complète de la mutuelle"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="mt-6 flex justify-end gap-3">
+            <a [routerLink]="['/mutuelles']" type="button"
+                class="px-6 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
+                Annuler
+            </a>
+            <button type="submit" [disabled]="!mutuelleForm.valid || saving"
+                class="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                @if (saving) {
+                <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                }
+                <span>{{ saving ? 'Enregistrement...' : (isEditMode ? 'Modifier' : 'Créer') }}</span>
+            </button>
+        </div>
+    </form>
+    }
+</div>

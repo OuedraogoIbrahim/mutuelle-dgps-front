@@ -1,0 +1,360 @@
+<div class="p-6">
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-200 border-t-slate-900"></div>
+        <p class="mt-2 text-slate-500">Chargement...</p>
+    </div>
+    }
+
+    <!-- Error Message -->
+    @if (error && !loading) {
+    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+        {{ error }}
+    </div>
+    }
+
+    <!-- Mutuelle Details -->
+    @if (mutuelle && !loading) {
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                        <h1 class="text-2xl font-bold text-slate-900">{{ mutuelle.nom }}</h1>
+                        <span [class]="getTypeBadgeClass(mutuelle.type)" class="px-3 py-1 text-xs font-semibold rounded-full">
+                            {{ getTypeLabel(mutuelle.type) }}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-slate-500">
+                        <span class="font-medium">Code: {{ mutuelle.code }}</span>
+                        @if (mutuelle.abbreviation) {
+                        <span>• {{ mutuelle.abbreviation }}</span>
+                        }
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button (click)="editMutuelle()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                        </svg>
+                        Modifier
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations principales -->
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Informations principales</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Code -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Code</label>
+                    <p class="text-slate-900">{{ mutuelle.code }}</p>
+                </div>
+
+                <!-- Nom -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Nom</label>
+                    <p class="text-slate-900">{{ mutuelle.nom }}</p>
+                </div>
+
+                <!-- Abréviation -->
+                @if (mutuelle.abbreviation) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Abréviation</label>
+                    <p class="text-slate-900">{{ mutuelle.abbreviation }}</p>
+                </div>
+                }
+
+                <!-- Type -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Type</label>
+                    <p class="text-slate-900">{{ getTypeLabel(mutuelle.type) }}</p>
+                </div>
+
+                <!-- Catégorie (si Initiative Mutualiste) -->
+                @if (mutuelle.type === 'INITIATIVE_MUTUALISTE' && mutuelle.categorie) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Catégorie</label>
+                    <p class="text-slate-900">{{ getCategorieLabel(mutuelle.categorie) }}</p>
+                </div>
+                }
+
+                <!-- Statut -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Statut</label>
+                    @if (mutuelle.statut === 'ACTIVE') {
+                    <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        Active
+                    </span>
+                    } @else {
+                    <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                        Inactive
+                    </span>
+                    }
+                </div>
+
+                <!-- Est agréée -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Mutuelle agréée</label>
+                    @if (mutuelle.estAgreee) {
+                    <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        Oui
+                    </span>
+                    } @else {
+                    <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                        Non
+                    </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Localisation -->
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Localisation</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Région -->
+                @if (mutuelle.region) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Région</label>
+                    <p class="text-slate-900">{{ mutuelle.region.nom }}</p>
+                    @if (mutuelle.region.chefLieu) {
+                    <span class="text-sm text-slate-500">Chef-lieu: {{ mutuelle.region.chefLieu }}</span>
+                    }
+                </div>
+                }
+
+                <!-- Province -->
+                @if (mutuelle.province) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Province</label>
+                    <p class="text-slate-900">{{ mutuelle.province.nom }}</p>
+                </div>
+                }
+
+                <!-- Commune -->
+                @if (mutuelle.commune) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Commune</label>
+                    <p class="text-slate-900">{{ mutuelle.commune.nom }}</p>
+                </div>
+                }
+            </div>
+
+            <!-- Adresse -->
+            @if (mutuelle.adresse) {
+            <div class="mt-4">
+                <label class="block text-sm font-medium text-slate-500 mb-1">Adresse</label>
+                <p class="text-slate-900">{{ mutuelle.adresse }}</p>
+            </div>
+            }
+        </div>
+
+        <!-- Affiliation -->
+        @if (mutuelle.union || mutuelle.structureAccompagnement) {
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Affiliation</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @if (mutuelle.union) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Union</label>
+                    <p class="text-slate-900">
+                        {{ mutuelle.union.intitule }}
+                        @if (mutuelle.union.abreviation) {
+                        <span class="text-sm text-slate-500"> ({{ mutuelle.union.abreviation }})</span>
+                        }
+                        <br>
+                        <span class="text-sm text-slate-500">Code: {{ mutuelle.union.code }}</span>
+                    </p>
+                </div>
+                }
+                
+                @if (mutuelle.structureAccompagnement) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Structure d'Accompagnement</label>
+                    <p class="text-slate-900">
+                        {{ mutuelle.structureAccompagnement.raisonSociale }}
+                        <br>
+                        <span class="text-sm text-slate-500">Sigle: {{ mutuelle.structureAccompagnement.sigle }}</span>
+                    </p>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Paramètres financiers -->
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Paramètres financiers et règles</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Montant cotisation -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Montant de cotisation</label>
+                    <p class="text-slate-900 text-lg font-semibold">{{ mutuelle.montantCotisation | number:'1.0-0' }} FCFA</p>
+                </div>
+
+                <!-- Durée d'observation -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Durée d'observation</label>
+                    <p class="text-slate-900">{{ mutuelle.dureeObservationMois }} mois</p>
+                </div>
+
+                <!-- Alerte nombre contact -->
+                @if (mutuelle.alerteNombreContact) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Alerte nombre de contacts</label>
+                    <p class="text-slate-900">{{ mutuelle.alerteNombreContact }}</p>
+                </div>
+                }
+
+                <!-- Alerte mandat par personne -->
+                @if (mutuelle.alerteNombreMandatParPersonne) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Alerte mandats par personne</label>
+                    <p class="text-slate-900">{{ mutuelle.alerteNombreMandatParPersonne }}</p>
+                </div>
+                }
+
+                <!-- Alerte durée pénalité -->
+                @if (mutuelle.alerteDureePenaliteJours) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Durée pénalité</label>
+                    <p class="text-slate-900">{{ mutuelle.alerteDureePenaliteJours }} jours</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Coordonnées -->
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Coordonnées</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Email -->
+                @if (mutuelle.mail) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Email</label>
+                    <p class="text-slate-900">
+                        <a [href]="'mailto:' + mutuelle.mail" class="text-blue-600 hover:text-blue-800">
+                            {{ mutuelle.mail }}
+                        </a>
+                    </p>
+                </div>
+                }
+
+                <!-- Téléphone -->
+                @if (mutuelle.telephone) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Téléphone</label>
+                    <p class="text-slate-900">
+                        <a [href]="'tel:' + mutuelle.telephone" class="text-blue-600 hover:text-blue-800">
+                            {{ mutuelle.telephone }}
+                        </a>
+                    </p>
+                </div>
+                }
+
+                <!-- Site web -->
+                @if (mutuelle.siteWeb) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Site web</label>
+                    <p class="text-slate-900">
+                        <a [href]="mutuelle.siteWeb" target="_blank" class="text-blue-600 hover:text-blue-800">
+                            {{ mutuelle.siteWeb }}
+                        </a>
+                    </p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Informations système -->
+        @if (mutuelle.createdAt || mutuelle.updatedAt) {
+        <div class="bg-white rounded-lg shadow mb-6 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Informations système</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Date de création -->
+                @if (mutuelle.createdAt) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Date de création</label>
+                    <p class="text-slate-900">{{ mutuelle.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+                }
+
+                <!-- Date de modification -->
+                @if (mutuelle.updatedAt) {
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Dernière modification</label>
+                    <p class="text-slate-900">{{ mutuelle.updatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Back Button -->
+        <div class="flex justify-start">
+            <a [routerLink]="['/mutuelles']"
+                class="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+    }
+</div>
+
+<!-- Modal de confirmation de changement de statut -->
+@if (showToggleModal && mutuelle) {
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black bg-opacity-20" (click)="closeToggleModal()"></div>
+
+    <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-xl font-semibold text-slate-900 mb-4">Confirmer le changement de statut</h3>
+        <p class="text-slate-600 mb-6">
+            Voulez-vous vraiment 
+            <strong class="text-slate-900">
+                {{ mutuelle.statut === 'ACTIVE' ? 'désactiver' : 'activer' }}
+            </strong> 
+            la mutuelle 
+            <strong class="text-slate-900">{{ mutuelle.nom }}</strong> ?
+        </p>
+        <div class="flex justify-end gap-3">
+            <button (click)="closeToggleModal()"
+                class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50">
+                Annuler
+            </button>
+            <button (click)="confirmToggleStatut()"
+                [class]="mutuelle.statut === 'ACTIVE' ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'"
+                class="px-4 py-2 text-white rounded-lg">
+                {{ mutuelle.statut === 'ACTIVE' ? 'Désactiver' : 'Activer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}
