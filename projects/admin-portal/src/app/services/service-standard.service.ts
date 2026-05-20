@@ -19,7 +19,7 @@ export class ServiceStandardService {
     private readonly ENDPOINT = `${this.API_URL}/admin/services-standards`;
 
     /**
-     * RÃ©cupÃ¨re la liste paginÃ©e des services standards
+     * Récupère la liste paginée des services standards
      */
     getServicesStandards(page: number = 0, size: number = 10): Observable<ServiceStandardPageResponse> {
         const params = new HttpParams()
@@ -32,7 +32,7 @@ export class ServiceStandardService {
     }
 
     /**
-     * RÃ©cupÃ¨re les dÃ©tails d'un service standard
+     * Récupère les détails d'un service standard
      */
     getServiceStandard(id: string): Observable<ServiceStandard> {
         return this.http.get<ServiceStandard>(`${this.ENDPOINT}/${id}`).pipe(
@@ -41,7 +41,7 @@ export class ServiceStandardService {
     }
 
     /**
-     * CrÃ©e un nouveau service standard
+     * Crée un nouveau service standard
      */
     createServiceStandard(data: CreateServiceStandardRequest): Observable<ServiceStandard> {
         return this.http.post<ServiceStandard>(this.ENDPOINT, data).pipe(

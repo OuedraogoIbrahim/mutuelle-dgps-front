@@ -36,10 +36,10 @@ interface ConseilleMember {
 
 // Fonctions possibles pour le bureau
 const FONCTIONS_BUREAU = [
-  'PrÃ©sident',
-  'Vice-PrÃ©sident',
-  'TrÃ©sorier',
-  'SecrÃ©taire'
+  'Président',
+  'Vice-Président',
+  'Trésorier',
+  'Secrétaire'
 ];
 
 @Component({
@@ -71,13 +71,13 @@ export class Accreditation implements OnInit {
   // Formulaire principal
   demandeForm!: FormGroup;
 
-  // Listes de sÃ©lection
+  // Listes de sélection
   regions: Region[] = [];
   federations: any[] = []; // Pour les unions
-  allProvinces: Province[] = []; // Liste complÃ¨te
-  allCommunes: Commune[] = []; // Liste complÃ¨te
-  provinces: Province[] = []; // Liste filtrÃ©e
-  communes: Commune[] = []; // Liste filtrÃ©e
+  allProvinces: Province[] = []; // Liste complète
+  allCommunes: Commune[] = []; // Liste complète
+  provinces: Province[] = []; // Liste filtrée
+  communes: Commune[] = []; // Liste filtrée
   
   loadingRegions = false;
 
@@ -134,7 +134,7 @@ export class Accreditation implements OnInit {
       mutuelleNumeroArticle: [''],
       mutuelleDateSignature: [''],
 
-      // Champs FÃ‰DÃ‰RATION
+      // Champs FéDéRATION
       federationNom: ['', Validators.maxLength(255)],
       federationSigle: ['', [Validators.maxLength(50)]],
       federationEmail: ['', [Validators.email, Validators.maxLength(100)]],
@@ -166,7 +166,7 @@ export class Accreditation implements OnInit {
       declarationHonneur: [false, Validators.requiredTrue]
     });
 
-    // Listeners pour les changements de rÃ©gion (MUTUELLE)
+    // Listeners pour les changements de région (MUTUELLE)
     this.demandeForm.get('mutuelleRegionId')?.valueChanges.subscribe(regionId => {
       this.filterProvinces(regionId);
       this.demandeForm.patchValue({ mutuelleProvinceId: '', mutuelleCommuneId: '' }, { emitEvent: false });
@@ -182,14 +182,14 @@ export class Accreditation implements OnInit {
 
   changeDemandType(type: 'mutuelle' | 'federation' | 'union') {
     this.selectedDemandType.set(type);
-    // RÃ©initialiser et appliquer les validateurs appropriÃ©s
+    // Réinitialiser et appliquer les validateurs appropriés
     this.demandeForm.reset();
     this.initForm();
     this.updateValidators(type);
   }
 
   updateValidators(type: 'mutuelle' | 'federation' | 'union') {
-    // RÃ©initialiser tous les validateurs conditionnels
+    // Réinitialiser tous les validateurs conditionnels
     const allFields = {
       // Mutuelle
       mutuelleNumeroArrete: this.demandeForm.get('mutuelleNumeroArrete'),
@@ -252,14 +252,14 @@ export class Accreditation implements OnInit {
         break;
     }
 
-    // Mettre Ã  jour la validitÃ© de tous les champs
+    // Mettre Ã  jour la validité de tous les champs
     Object.values(allFields).forEach(control => {
       if (control) {
         control.updateValueAndValidity({ emitEvent: false });
       }
     });
     
-    // Mettre Ã  jour la validitÃ© du formulaire
+    // Mettre Ã  jour la validité du formulaire
     this.demandeForm.updateValueAndValidity();
   }
 
@@ -288,7 +288,7 @@ export class Accreditation implements OnInit {
         }
       },
       error: (err: any) => {
-        console.error('ðŸ“Š DÃ©tails erreur:', {
+        console.error('ðŸ“Š Détails erreur:', {
           status: err.status,
           statusText: err.statusText,
           message: err.message,
@@ -306,7 +306,7 @@ export class Accreditation implements OnInit {
         }
       },
       error: (err: any) => {
-        console.error('ðŸ“Š DÃ©tails erreur:', {
+        console.error('ðŸ“Š Détails erreur:', {
           status: err.status,
           statusText: err.statusText,
           message: err.message,
@@ -321,7 +321,7 @@ export class Accreditation implements OnInit {
       this.provinces = [];
       return;
     }
-    // Filtrer avec province.region?.id pour accÃ©der Ã  l'objet rÃ©gion imbriquÃ©
+    // Filtrer avec province.region?.id pour accéder Ã  l'objet région imbriqué
     this.provinces = this.allProvinces.filter(p => p.region?.id === regionId);
     this.cdr.detectChanges();
   }
@@ -331,7 +331,7 @@ export class Accreditation implements OnInit {
       this.communes = [];
       return;
     }
-    // Filtrer avec commune.province?.id pour accÃ©der Ã  l'objet province imbriquÃ©
+    // Filtrer avec commune.province?.id pour accéder Ã  l'objet province imbriqué
     this.communes = this.allCommunes.filter(c => c.province?.id === provinceId);
     this.cdr.detectChanges();
   }
@@ -356,7 +356,7 @@ export class Accreditation implements OnInit {
       
       // Valider la taille
       if (file.size > this.maxFileSize) {
-        this.documentsRequis[documentIndex].error = `Le fichier ne doit pas dÃ©passer ${this.maxFileSize / (1024 * 1024)} MB`;
+        this.documentsRequis[documentIndex].error = `Le fichier ne doit pas dépasser ${this.maxFileSize / (1024 * 1024)} MB`;
         this.documentsRequis[documentIndex].file = null;
         return;
       }
@@ -364,7 +364,7 @@ export class Accreditation implements OnInit {
       // Valider le format
       const extension = '.' + file.name.split('.').pop()?.toLowerCase();
       if (!this.acceptedFormats.includes(extension)) {
-        this.documentsRequis[documentIndex].error = 'Format de fichier non acceptÃ©';
+        this.documentsRequis[documentIndex].error = 'Format de fichier non accepté';
         this.documentsRequis[documentIndex].file = null;
         return;
       }
@@ -396,7 +396,7 @@ export class Accreditation implements OnInit {
     return this.documentsRequis.every(doc => doc.file !== null);
   }
 
-  // MÃ‰THODES POUR LES MEMBRES DU CONSEIL
+  // MéTHODES POUR LES MEMBRES DU CONSEIL
 
   addMember(): void {
     if (this.conseilleMembers.length === 0 || this.isMemberFormValid(this.conseilleMembers.length - 1)) {
@@ -410,7 +410,7 @@ export class Accreditation implements OnInit {
       });
       this.cdr.detectChanges();
     } else {
-      this.errorMessage.set('Veuillez complÃ©ter le membre prÃ©cÃ©dent avant d\'en ajouter un nouveau');
+      this.errorMessage.set('Veuillez compléter le membre précédent avant d\'en ajouter un nouveau');
     }
   }
 
@@ -426,7 +426,7 @@ export class Accreditation implements OnInit {
 
       // Valider la taille
       if (file.size > this.MAX_FILE_SIZE_MEMBER) {
-        this.conseilleMembers[memberIndex].casierError = `Le fichier ne doit pas dÃ©passer ${this.MAX_FILE_SIZE_MEMBER / (1024 * 1024)} MB`;
+        this.conseilleMembers[memberIndex].casierError = `Le fichier ne doit pas dépasser ${this.MAX_FILE_SIZE_MEMBER / (1024 * 1024)} MB`;
         this.conseilleMembers[memberIndex].casierFile = null;
         this.cdr.detectChanges();
         return;
@@ -436,7 +436,7 @@ export class Accreditation implements OnInit {
       const extension = '.' + file.name.split('.').pop()?.toLowerCase();
       const acceptedFormats = ['.pdf', '.jpg', '.jpeg', '.png'];
       if (!acceptedFormats.includes(extension)) {
-        this.conseilleMembers[memberIndex].casierError = 'Format de fichier non acceptÃ© (PDF, JPG, PNG)';
+        this.conseilleMembers[memberIndex].casierError = 'Format de fichier non accepté (PDF, JPG, PNG)';
         this.conseilleMembers[memberIndex].casierFile = null;
         this.cdr.detectChanges();
         return;
@@ -471,7 +471,7 @@ export class Accreditation implements OnInit {
       const member = this.conseilleMembers[i];
       
       if (!member.nom || !member.prenom || !member.telephone || !member.fonction) {
-        this.errorMessage.set(`Veuillez complÃ©ter tous les champs du membre du conseil ${i + 1}`);
+        this.errorMessage.set(`Veuillez compléter tous les champs du membre du conseil ${i + 1}`);
         return false;
       }
 
@@ -499,7 +499,7 @@ export class Accreditation implements OnInit {
     return this.conseilleMembers.length > 0;
   }
 
-  // MÃ‰THODES POUR LES MEMBRES DE L'ORGANE DE CONTRÃ”LE
+  // MéTHODES POUR LES MEMBRES DE L'ORGANE DE CONTRÃ”LE
 
   addOrganeMember(): void {
     if (this.organeControlleMembers.length === 0 || this.isOrganeMemberFormValid(this.organeControlleMembers.length - 1)) {
@@ -513,7 +513,7 @@ export class Accreditation implements OnInit {
       });
       this.cdr.detectChanges();
     } else {
-      this.errorMessage.set('Veuillez complÃ©ter le membre prÃ©cÃ©dent avant d\'en ajouter un nouveau');
+      this.errorMessage.set('Veuillez compléter le membre précédent avant d\'en ajouter un nouveau');
     }
   }
 
@@ -529,7 +529,7 @@ export class Accreditation implements OnInit {
 
       // Valider la taille
       if (file.size > this.MAX_FILE_SIZE_MEMBER) {
-        this.organeControlleMembers[memberIndex].casierError = `Le fichier ne doit pas dÃ©passer ${this.MAX_FILE_SIZE_MEMBER / (1024 * 1024)} MB`;
+        this.organeControlleMembers[memberIndex].casierError = `Le fichier ne doit pas dépasser ${this.MAX_FILE_SIZE_MEMBER / (1024 * 1024)} MB`;
         this.organeControlleMembers[memberIndex].casierFile = null;
         this.cdr.detectChanges();
         return;
@@ -539,7 +539,7 @@ export class Accreditation implements OnInit {
       const extension = '.' + file.name.split('.').pop()?.toLowerCase();
       const acceptedFormats = ['.pdf', '.jpg', '.jpeg', '.png'];
       if (!acceptedFormats.includes(extension)) {
-        this.organeControlleMembers[memberIndex].casierError = 'Format de fichier non acceptÃ© (PDF, JPG, PNG)';
+        this.organeControlleMembers[memberIndex].casierError = 'Format de fichier non accepté (PDF, JPG, PNG)';
         this.organeControlleMembers[memberIndex].casierFile = null;
         this.cdr.detectChanges();
         return;
@@ -563,14 +563,14 @@ export class Accreditation implements OnInit {
   }
 
   validateOrganeMembers(): boolean {
-    // Au moins un membre requis si des membres de l'organe ont Ã©tÃ© ajoutÃ©s
+    // Au moins un membre requis si des membres de l'organe ont été ajoutés
     if (this.organeControlleMembers.length > 0) {
       // Tous les membres doivent Ãªtre complets
       for (let i = 0; i < this.organeControlleMembers.length; i++) {
         const member = this.organeControlleMembers[i];
         
         if (!member.nom || !member.prenom || !member.telephone || !member.fonction) {
-          this.errorMessage.set(`Veuillez complÃ©ter tous les champs du membre de l'organe ${i + 1}`);
+          this.errorMessage.set(`Veuillez compléter tous les champs du membre de l'organe ${i + 1}`);
           return false;
         }
 
@@ -600,7 +600,7 @@ export class Accreditation implements OnInit {
   }
 
   onSubmit() {
-    // Marquer tous les champs comme touchÃ©s pour afficher les erreurs
+    // Marquer tous les champs comme touchés pour afficher les erreurs
     Object.keys(this.demandeForm.controls).forEach(key => {
       this.demandeForm.get(key)?.markAsTouched();
     });
@@ -691,18 +691,18 @@ export class Accreditation implements OnInit {
     }
 
 
-    // CrÃ©er la demande selon le type
+    // Créer la demande selon le type
     this.crierDemande(demandType, payload);
   }
 
   private extractErrorMessages(errorResponse: any): string {
-    // Si le serveur retourne des erreurs dÃ©taillÃ©es par champ
+    // Si le serveur retourne des erreurs détaillées par champ
     if (errorResponse?.errors && typeof errorResponse.errors === 'object') {
       const errorMessages = Object.values(errorResponse.errors) as string[];
       return errorMessages.join('\n');
     }
-    // Sinon, retourner le message gÃ©nÃ©ral
-    return errorResponse?.message || 'Erreur lors de la crÃ©ation de la demande';
+    // Sinon, retourner le message général
+    return errorResponse?.message || 'Erreur lors de la création de la demande';
   }
 
   private crierDemande(type: 'mutuelle' | 'federation' | 'union', payload: any) {
@@ -752,7 +752,7 @@ export class Accreditation implements OnInit {
 
     const uploadNext = () => {
       if (uploadIndex >= documentsAUploader.length) {
-        // Tous les documents ont Ã©tÃ© uploadÃ©s avec succÃ¨s
+        // Tous les documents ont été uploadés avec succès
         // Passer Ã  l'upload des membres du conseil
         this.uploaderMembresSequentiellement(type, demandeId, code);
         return;
@@ -796,7 +796,7 @@ export class Accreditation implements OnInit {
       });
     };
 
-    uploadNext(); // DÃ©marrer l'upload du premier document
+    uploadNext(); // Démarrer l'upload du premier document
   }
 
   private uploaderMembresSequentiellement(type: 'mutuelle' | 'federation' | 'union', demandeId: string, code: string) {
@@ -805,14 +805,14 @@ export class Accreditation implements OnInit {
 
     const uploadNextMember = () => {
       if (memberIndex >= this.conseilleMembers.length) {
-        // Tous les membres du conseil ont Ã©tÃ© uploadÃ©s, passer aux membres de l'organe
+        // Tous les membres du conseil ont été uploadés, passer aux membres de l'organe
         uploadNextOrganeMember();
         return;
       }
 
       const member = this.conseilleMembers[memberIndex];
 
-      // CrÃ©er FormData pour l'upload du membre du conseil
+      // Créer FormData pour l'upload du membre du conseil
       const formData = new FormData();
       formData.append('nom', member.nom);
       formData.append('prenom', member.prenom);
@@ -821,12 +821,12 @@ export class Accreditation implements OnInit {
       formData.append('estAuConseilAdministration', 'true');
       formData.append('cassierFile', member.casierFile!);
 
-      // DÃ©terminer le bon endpoint
+      // Déterminer le bon endpoint
       let uploadEndpoint: Observable<any>;
       
       switch (type) {
         case 'mutuelle':
-          // Pour une vraie implÃ©mentation, il faudrait ajouter cette mÃ©thode au service
+          // Pour une vraie implémentation, il faudrait ajouter cette méthode au service
           uploadEndpoint = this.demandeService.uploadMember(demandeId, formData);
           break;
         case 'federation':
@@ -861,14 +861,14 @@ export class Accreditation implements OnInit {
 
     const uploadNextOrganeMember = () => {
       if (organeIndex >= this.organeControlleMembers.length) {
-        // Tous les membres de l'organe ont Ã©tÃ© uploadÃ©s avec succÃ¨s
-        this.successMessage.set(`Demande soumise avec succÃ¨s !`);
+        // Tous les membres de l'organe ont été uploadés avec succès
+        this.successMessage.set(`Demande soumise avec succès !`);
         this.demandeCode.set(code);
         this.submitting.set(false);
         this.cdr.detectChanges();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         
-        // Recharger la page aprÃ¨s 3 secondes
+        // Recharger la page après 3 secondes
         setTimeout(() => {
           location.reload();
         }, 3000);
@@ -878,7 +878,7 @@ export class Accreditation implements OnInit {
 
       const member = this.organeControlleMembers[organeIndex];
 
-      // CrÃ©er FormData pour l'upload du membre de l'organe
+      // Créer FormData pour l'upload du membre de l'organe
       const formData = new FormData();
       formData.append('nom', member.nom);
       formData.append('prenom', member.prenom);
@@ -886,7 +886,7 @@ export class Accreditation implements OnInit {
       formData.append('fonction', member.fonction);
       formData.append('estAuConseilAdministration', 'false');
       
-      // Pour fÃ©dÃ©ration/union: ajouter le casier judiciaire
+      // Pour fédération/union: ajouter le casier judiciaire
       // Pour mutuelle: ne pas ajouter (fichier optionnel)
       if (type !== 'mutuelle' && member.casierFile) {
         formData.append('cassierFile', member.casierFile);
@@ -895,7 +895,7 @@ export class Accreditation implements OnInit {
         formData.append('cassierFile', member.casierFile);
       }
 
-      // DÃ©terminer le bon endpoint pour l'organe (MÃŠME endpoint que conseil, avec flag estAuConseilAdministration)
+      // Déterminer le bon endpoint pour l'organe (MÃŠME endpoint que conseil, avec flag estAuConseilAdministration)
       let uploadEndpoint: Observable<any>;
       
       switch (type) {
@@ -932,7 +932,7 @@ export class Accreditation implements OnInit {
       });
     };
 
-    uploadNextMember(); // DÃ©marrer l'upload du premier membre du conseil
+    uploadNextMember(); // Démarrer l'upload du premier membre du conseil
   }
 
   getDocumentFieldName(type: TypeDocumentAgrement): string {
@@ -954,7 +954,7 @@ export class Accreditation implements OnInit {
       if (field.errors?.['required']) return 'Ce champ est requis';
       if (field.errors?.['email']) return 'Email invalide';
       if (field.errors?.['min']) return `Valeur minimale: ${field.errors?.['min'].min}`;
-      if (field.errors?.['maxLength']) return `Maximum ${field.errors?.['maxLength'].requiredLength} caractÃ¨res`;
+      if (field.errors?.['maxLength']) return `Maximum ${field.errors?.['maxLength'].requiredLength} caractères`;
     }
     return null;
   }
@@ -971,7 +971,7 @@ export class Accreditation implements OnInit {
     const code = this.demandeCode();
     if (code) {
       navigator.clipboard.writeText(code).then(() => {
-        alert('Code copiÃ© dans le presse-papiers !');
+        alert('Code copié dans le presse-papiers !');
       });
     }
   }

@@ -60,7 +60,7 @@ export class MutuelleService {
     private apiUrl = `${environment.apiUrl}/organisations`;
 
     /**
-     * RÃ©cupÃ©rer la liste des mutuelles de l'organisation connectÃ©e avec filtres optionnels
+     * Récupérer la liste des mutuelles de l'organisation connectée avec filtres optionnels
      */
     getMutuelles(filters?: { nom?: string; abbreviation?: string }): Observable<ApiResponse<Mutuelle[]>> {
         const token = localStorage.getItem('public_auth_token');
@@ -69,7 +69,7 @@ export class MutuelleService {
             'Content-Type': 'application/json'
         });
 
-        // Construire les paramÃ¨tres query
+        // Construire les paramètres query
         let params = '';
         if (filters) {
             const queryParts: string[] = [];
@@ -96,7 +96,7 @@ export class MutuelleService {
     }
 
     /**
-     * RÃ©cupÃ©rer les dÃ©tails d'une mutuelle avec statistiques
+     * Récupérer les détails d'une mutuelle avec statistiques
      */
     getMutuelleDetail(id: string): Observable<ApiResponse<MutuelleDetail>> {
         const token = localStorage.getItem('public_auth_token');

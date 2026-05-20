@@ -60,10 +60,10 @@ export class PublicLayout implements OnInit {
     // Charger les configurations
     this.loadConfigurations();
     
-    // VÃ©rifier l'Ã©tat de l'authentification
+    // Vérifier l'état de l'authentification
     this.checkAuthentication();
     
-    // Observer les changements d'utilisateur connectÃ©
+    // Observer les changements d'utilisateur connecté
     this.authService.currentUser$.subscribe(user => {
       this.currentUser.set(user);
       this.isAuthenticated.set(!!user);
@@ -89,7 +89,7 @@ export class PublicLayout implements OnInit {
     });
   }
 
-  // Basculer le menu mobile ouvert/fermÃ©
+  // Basculer le menu mobile ouvert/fermé
   toggleMobileMenu(): void {
     this.mobileMenuOpen.set(!this.mobileMenuOpen());
   }
@@ -99,7 +99,7 @@ export class PublicLayout implements OnInit {
     this.mobileMenuOpen.set(false);
   }
   
-  // DÃ©connexion
+  // Déconnexion
   logout(): void {
     this.authService.logout();
     this.isAuthenticated.set(false);

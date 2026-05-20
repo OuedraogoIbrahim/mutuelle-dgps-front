@@ -24,7 +24,7 @@ export class ComptabiliteService {
     return `${this.apiConfig.apiUrl}/mutuelle/comptabilite`;
   }
 
-  // RÃ©cupÃ©rer la liste des opÃ©rations avec filtres intÃ©grÃ©s
+  // Récupérer la liste des opérations avec filtres intégrés
   getOperations(
     page: number = 0, 
     size: number = 10, 
@@ -71,12 +71,12 @@ export class ComptabiliteService {
     );
   }
 
-  // CrÃ©er une nouvelle opÃ©ration
+  // Créer une nouvelle opération
   createOperation(request: OperationRequest): Observable<OperationResponse> {
     return this.http.post<OperationResponse>(`${this.baseUrl}/operations`, request);
   }
 
-  // Filtrer les opÃ©rations par date
+  // Filtrer les opérations par date
   getOperationsByDateRange(dateDebut: string, dateFin: string): Observable<OperationResponse[]> {
     let params = new HttpParams()
       .set('dateDebut', dateDebut)
@@ -86,7 +86,7 @@ export class ComptabiliteService {
       tap(response => {
       }),
       map(response => {
-        // GÃ©rer les deux formats possibles
+        // Gérer les deux formats possibles
         if (Array.isArray(response)) {
           return response;
         }
@@ -100,7 +100,7 @@ export class ComptabiliteService {
     );
   }
 
-  // Filtrer les opÃ©rations par sens (RECETTE/DEPENSE)
+  // Filtrer les opérations par sens (RECETTE/DEPENSE)
   getOperationsBySens(type: 'RECETTE' | 'DEPENSE'): Observable<OperationResponse[]> {
     let params = new HttpParams().set('type', type);
 
@@ -108,7 +108,7 @@ export class ComptabiliteService {
       tap(response => {
       }),
       map(response => {
-        // GÃ©rer les deux formats possibles
+        // Gérer les deux formats possibles
         if (Array.isArray(response)) {
           return response;
         }
@@ -122,13 +122,13 @@ export class ComptabiliteService {
     );
   }
 
-  // RÃ©cupÃ©rer une opÃ©ration par ID
+  // Récupérer une opération par ID
   getOperationById(operationId: string): Observable<OperationResponse> {
     return this.http.get<{ data: OperationResponse, success: boolean } | OperationResponse>(`${this.baseUrl}/operations/${operationId}`).pipe(
       tap(response => {
       }),
       map(response => {
-        // GÃ©rer les deux formats possibles
+        // Gérer les deux formats possibles
         if ('id' in response && 'montant' in response) {
           return response;
         }
@@ -142,12 +142,12 @@ export class ComptabiliteService {
     );
   }
 
-  // RÃ©cupÃ©rer le journal comptable complet
+  // Récupérer le journal comptable complet
   getJournal(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/journal`);
   }
 
-  // RÃ©cupÃ©rer le journal pour une pÃ©riode
+  // Récupérer le journal pour une période
   getJournalByDateRange(dateDebut: string, dateFin: string): Observable<any> {
     let params = new HttpParams()
       .set('dateDebut', dateDebut)
@@ -156,7 +156,7 @@ export class ComptabiliteService {
     return this.http.get<any>(`${this.baseUrl}/journal/dates`, { params });
   }
 
-  // RÃ©cupÃ©rer les natures d'opÃ©rations
+  // Récupérer les natures d'opérations
   getNatures(): Observable<NatureOperationResponse[]> {
     return this.http.get<{ data: NatureOperationResponse[], success: boolean }>(`${this.baseUrl}/natures`).pipe(
       tap(response => {
@@ -165,12 +165,12 @@ export class ComptabiliteService {
     );
   }
 
-  // RÃ©cupÃ©rer une nature par ID
+  // Récupérer une nature par ID
   getNatureById(id: number): Observable<NatureOperationResponse> {
     return this.http.get<NatureOperationResponse>(`${this.baseUrl}/natures/${id}`);
   }
 
-  // CrÃ©er une nature d'opÃ©ration
+  // Créer une nature d'opération
   createNature(nature: Omit<NatureOperationResponse, 'id' | 'estActif'>): Observable<NatureOperationResponse> {
     return this.http.post<NatureOperationResponse>(`${this.baseUrl}/natures`, nature).pipe(
       tap(response => {
@@ -180,10 +180,10 @@ export class ComptabiliteService {
         // Erreurs de validation (400)
         if (error.status === 400 && error.error?.errors) {
         }
-        // Erreurs mÃ©tier (409, 422, etc.)
+        // Erreurs métier (409, 422, etc.)
         else if (error.error?.message) {
         }
-        // Erreur rÃ©seau
+        // Erreur réseau
         else if (!error.status) {
         }
         
@@ -192,7 +192,7 @@ export class ComptabiliteService {
     );
   }
 
-  // Modifier une nature d'opÃ©ration
+  // Modifier une nature d'opération
   updateNature(id: number, nature: Omit<NatureOperationResponse, 'id' | 'estActif'>): Observable<NatureOperationResponse> {
     return this.http.put<NatureOperationResponse>(`${this.baseUrl}/natures/${id}`, nature).pipe(
       tap(response => {
@@ -202,10 +202,10 @@ export class ComptabiliteService {
         // Erreurs de validation (400)
         if (error.status === 400 && error.error?.errors) {
         }
-        // Erreurs mÃ©tier (409, 422, etc.)
+        // Erreurs métier (409, 422, etc.)
         else if (error.error?.message) {
         }
-        // Erreur rÃ©seau
+        // Erreur réseau
         else if (!error.status) {
         }
         
@@ -214,7 +214,7 @@ export class ComptabiliteService {
     );
   }
 
-  // Toggle le statut d'une nature d'opÃ©ration
+  // Toggle le statut d'une nature d'opération
   toggleNatureStatus(id: number): Observable<NatureOperationResponse> {
     return this.http.put<NatureOperationResponse>(`${this.baseUrl}/natures/${id}/toggle`, {}).pipe(
       tap(response => {
@@ -230,7 +230,7 @@ export class ComptabiliteService {
     );
   }
 
-  // Supprimer/DÃ©sactiver une nature d'opÃ©ration
+  // Supprimer/Désactiver une nature d'opération
   deleteNature(id: number): Observable<NatureOperationResponse> {
     return this.http.delete<NatureOperationResponse>(`${this.baseUrl}/natures/${id}`).pipe(
       tap(response => {
@@ -271,7 +271,7 @@ export class ComptabiliteService {
     );
   }
 
-  // Exporter les opÃ©rations en Excel
+  // Exporter les opérations en Excel
   exportOperations(type?: 'RECETTE' | 'DEPENSE', dateDebut?: string, dateFin?: string): Observable<Blob> {
     let params = new HttpParams();
     if (type) params = params.set('type', type);

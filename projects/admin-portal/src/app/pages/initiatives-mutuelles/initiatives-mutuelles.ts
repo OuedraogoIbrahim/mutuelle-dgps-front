@@ -51,16 +51,16 @@ export class InitiativesMutuelles implements OnInit {
     this.loading = true;
     this.error = '';
 
-    // Construire les filtres: si c'est la premiÃ¨re page (0), gÃ©nÃ©rer les filtres;
-    // sinon, rÃ©utiliser les filtres stocker de la recherche prÃ©cÃ©dente
+    // Construire les filtres: si c'est la première page (0), générer les filtres;
+    // sinon, réutiliser les filtres stocker de la recherche précédente
     let filters: any = {};
     if (this.currentPage === 0) {
-      // PremiÃ¨re page: gÃ©nÃ©rer les filtres depuis les champs
+      // Première page: générer les filtres depuis les champs
       if (this.filterType) filters.type = this.filterType;
       if (this.filterNom) filters.nom = this.filterNom;
       this.lastFilters = { ...filters }; // Stocker pour la pagination
     } else {
-      // Pagination: rÃ©utiliser les filtres de la derniÃ¨re recherche
+      // Pagination: réutiliser les filtres de la dernière recherche
       filters = { ...this.lastFilters };
     }
     
@@ -161,8 +161,8 @@ export class InitiativesMutuelles implements OnInit {
     const type = this.getItemType(item);
     const typeMap: any = {
       'MUTUELLE': 'Initiative Mutualiste',
-      'UNION': 'Union Non AgrÃ©Ã©e',
-      'FEDERATION': 'FÃ©dÃ©ration'
+      'UNION': 'Union Non Agréée',
+      'FEDERATION': 'Fédération'
     };
     return typeMap[type] || type;
   }

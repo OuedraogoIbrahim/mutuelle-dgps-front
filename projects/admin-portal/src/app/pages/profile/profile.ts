@@ -65,7 +65,7 @@ export class ProfileComponent implements OnInit {
                         telephone: response.data.telephone
                     });
                 } else {
-                    this.notificationService.error('Impossible de charger les donnÃ©es du profil');
+                    this.notificationService.error('Impossible de charger les données du profil');
                 }
                 this.loading = false;
                 this.cdr.detectChanges();
@@ -74,11 +74,11 @@ export class ProfileComponent implements OnInit {
                 let errorMessage = 'Erreur lors du chargement du profil';
                 
                 if (err.name === 'TimeoutError') {
-                    errorMessage = 'Le serveur met trop de temps Ã  rÃ©pondre. Veuillez rÃ©essayer.';
+                    errorMessage = 'Le serveur met trop de temps Ã  répondre. Veuillez réessayer.';
                 } else if (err.status === 0) {
-                    errorMessage = 'Impossible de contacter le serveur. VÃ©rifiez votre connexion.';
+                    errorMessage = 'Impossible de contacter le serveur. Vérifiez votre connexion.';
                 } else if (err.status === 401) {
-                    errorMessage = 'Session expirÃ©e. Veuillez vous reconnecter.';
+                    errorMessage = 'Session expirée. Veuillez vous reconnecter.';
                 } else if (err.error?.message) {
                     errorMessage = err.error.message;
                 }
@@ -113,7 +113,7 @@ export class ProfileComponent implements OnInit {
         this.profileService.updateProfile(formValue).subscribe({
             next: (response) => {
                 if (response.success) {
-                    this.notificationService.success('Profil mis Ã  jour avec succÃ¨s');
+                    this.notificationService.success('Profil mis Ã  jour avec succès');
                     if (response.data) {
                         this.currentUser = response.data;
                     }
@@ -147,7 +147,7 @@ export class ProfileComponent implements OnInit {
         }).subscribe({
             next: (response) => {
                 if (response.success) {
-                    this.notificationService.success(response.message || 'Mot de passe modifiÃ© avec succÃ¨s');
+                    this.notificationService.success(response.message || 'Mot de passe modifié avec succès');
                     this.passwordForm.reset();
                 }
                 this.saving = false;

@@ -12,7 +12,7 @@ export class MutuelleAgreeeService {
     private apiUrl = `${environment.apiUrl}/validateur-agrement`;
 
     /**
-     * RÃ©cupÃ¨re la liste des mutuelles agrÃ©Ã©es
+     * Récupère la liste des mutuelles agréées
      */
     getMutuellesAgreees(
         page: number = 0,

@@ -41,7 +41,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
   // Paiement
   payeParBeneficiaire = signal(false);
   
-  // DÃ©terminer si c'est une intermutualitÃ©
+  // Déterminer si c'est une intermutualité
   isIntermutualite = computed(() => {
     const uniqueId = this.eligibiliteForm?.get('centreSanteId')?.value;
     if (!uniqueId) return false;
@@ -57,23 +57,23 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
   searchService = signal('');
   showServiceDropdown = signal<number | null>(null); // Track which ligne has dropdown open
 
-  // Centres de santÃ© disponibles
+  // Centres de santé disponibles
   centresSante = signal<CentreSante[]>([]);
   centresPartenaires = signal<PartenaireCentre[]>([]);
   tousLesCentres = signal<CentreOption[]>([]);
   isLoadingCentres = signal(false);
 
-  // Step 1: VÃ©rification Ã©ligibilitÃ©
+  // Step 1: Vérification éligibilité
   eligibiliteForm!: FormGroup;
   isVerifying = signal(false);
   eligibilite = signal<EligibiliteResponse | null>(null);
   
-  // BÃ©nÃ©ficiaires
+  // Bénéficiaires
   adherents = signal<any[]>([]);
   personnesACharge = signal<any[]>([]);
   isLoadingBeneficiaires = signal(false);
   
-  // Recherche et sÃ©lection bÃ©nÃ©ficiaire
+  // Recherche et sélection bénéficiaire
   searchBeneficiaire = signal('');
   showBeneficiaireDropdown = signal(false);
   selectedBeneficiaire = signal<any | null>(null);
@@ -105,7 +105,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
       dateActe: [new Date().toISOString().split('T')[0], Validators.required]
     });
 
-    // RÃ©initialiser le bÃ©nÃ©ficiaire quand le type change
+    // Réinitialiser le bénéficiaire quand le type change
     this.eligibiliteForm.get('typeBeneficiaire')?.valueChanges.subscribe(() => {
       this.eligibiliteForm.patchValue({ beneficiaireId: '' });
       this.selectedBeneficiaire.set(null);
@@ -119,14 +119,14 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
       lignes: this.fb.array([])
     });
 
-    // Ajouter une premiÃ¨re ligne par dÃ©faut
+    // Ajouter une première ligne par défaut
     this.addLigne();
   }
 
   loadCentresSante(): void {
     this.isLoadingCentres.set(true);
     
-    // Charger les centres propres et les centres partenaires en parallÃ¨le
+    // Charger les centres propres et les centres partenaires en parallèle
     Promise.all([
       this.acteMedicalService.getCentresSanteAvecConventions().toPromise(),
       this.acteMedicalService.getCentresPartenairesAvecConventions().toPromise()
@@ -143,7 +143,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
       this.isLoadingCentres.set(false);
       setTimeout(() => createIcons({ icons }), 100);
     }).catch((error: any) => {
-      this.notificationService.error('Erreur lors du chargement des centres de santÃ©');
+      this.notificationService.error('Erreur lors du chargement des centres de santé');
       this.isLoadingCentres.set(false);
     });
   }
@@ -151,7 +151,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
   loadBeneficiaires(): void {
     this.isLoadingBeneficiaires.set(true);
     
-    // Charger les adhÃ©rents
+    // Charger les adhérents
     this.adherentService.getAdherents(0, 1000, 'nom,asc').subscribe({
       next: (response) => {
         this.adherents.set(response.content);
@@ -184,7 +184,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
   }
 
   loadPrestations(): void {
-    // Charger tous les services actifs avec pagination Ã©levÃ©e
+    // Charger tous les services actifs avec pagination élevée
     this.serviceAPIService.getServices(0, 1000, 'libelle,asc', undefined, 'ACTIVE').subscribe({
       next: (response) => {
         const services = response.data || [];
@@ -250,7 +250,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
     const filtered = this.services().filter(s => s.typeServiceId === typeServiceId);
     this.servicesFiltres.set(filtered);
     
-    // RÃ©initialiser le service sÃ©lectionnÃ© dans cette ligne
+    // Réinitialiser le service sélectionné dans cette ligne
     const ligne = this.lignes.at(ligneIndex);
     ligne.patchValue({ 
       serviceId: '',
@@ -320,7 +320,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
       montant: [0, [Validators.required, Validators.min(1)]]
     });
 
-    // Ã‰couter les changements de type de service pour filtrer les services
+    // écouter les changements de type de service pour filtrer les services
     ligneForm.get('typeServiceId')?.valueChanges.subscribe((typeServiceId) => {
       const index = this.lignes.controls.indexOf(ligneForm);
       this.filterServicesByType(typeServiceId, index);
@@ -360,7 +360,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
     return this.calculateMontantTotal() - this.calculateMontantPrisEnCharge();
   }
 
-  // Step 1: VÃ©rifier l'Ã©ligibilitÃ©
+  // Step 1: Vérifier l'éligibilité
   verifierEligibilite(): void {
     if (this.eligibiliteForm.invalid) {
       this.markFormGroupTouched(this.eligibiliteForm);
@@ -373,10 +373,10 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
 
     const uniqueId = this.eligibiliteForm.value.centreSanteId;
     
-    // RÃ©cupÃ©rer le centre sÃ©lectionnÃ© pour vÃ©rifier si c'est un partenaire
+    // Récupérer le centre sélectionné pour vérifier si c'est un partenaire
     const centreSante = this.tousLesCentres().find(c => c.uniqueId === uniqueId);
     
-    // Extraire l'ID rÃ©el du centre depuis l'objet
+    // Extraire l'ID réel du centre depuis l'objet
     const centreSanteId = centreSante?.id || '';
     
     const request: any = {
@@ -393,7 +393,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
 
     this.acteMedicalService.verifierEligibilite(centreSanteId, request).subscribe({
       next: (response: any) => {
-        // Remplir les services et types de services Ã  partir de la rÃ©ponse
+        // Remplir les services et types de services Ã  partir de la réponse
         if (response.typesServices) {
           this.typesServices.set(response.typesServices);
         }
@@ -403,32 +403,32 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
         }
         
         this.eligibilite.set(response);
-        // Forcer la dÃ©tection de changement
+        // Forcer la détection de changement
         setTimeout(() => createIcons({ icons }), 50);
         this.isVerifying.set(false);
 
         if (response.eligible) {
-          this.notificationService.success('BÃ©nÃ©ficiaire Ã©ligible ! Vous pouvez maintenant saisir les actes.');
-          // Passer automatiquement Ã  l'Ã©tape suivante aprÃ¨s 1 seconde
+          this.notificationService.success('Bénéficiaire éligible ! Vous pouvez maintenant saisir les actes.');
+          // Passer automatiquement Ã  l'étape suivante après 1 seconde
           setTimeout(() => {
             this.currentStep.set(2);
             setTimeout(() => createIcons({ icons }), 100);
           }, 1000);
         } else {
-          this.notificationService.error(response.message || 'BÃ©nÃ©ficiaire non Ã©ligible');
+          this.notificationService.error(response.message || 'Bénéficiaire non éligible');
         }
       },
       error: (error: any) => {
         const errorMessage = error.error?.errors 
           ? Object.values(error.error.errors).join(', ') 
-          : error.error?.message || 'Erreur lors de la vÃ©rification d\'Ã©ligibilitÃ©';
+          : error.error?.message || 'Erreur lors de la vérification d\'éligibilité';
         this.notificationService.error(errorMessage);
         this.isVerifying.set(false);
       }
     });
   }
 
-  // Step 2: Enregistrer l'acte mÃ©dical
+  // Step 2: Enregistrer l'acte médical
   saveActeMedical(): void {
     if (this.acteMedicalForm.invalid || !this.eligibilite()?.beneficiaire) {
       this.markFormGroupTouched(this.acteMedicalForm);
@@ -445,14 +445,14 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
 
     const uniqueId = this.eligibiliteForm.value.centreSanteId;
     
-    // RÃ©cupÃ©rer le centre sÃ©lectionnÃ© depuis son uniqueId
+    // Récupérer le centre sélectionné depuis son uniqueId
     const centreSante = this.tousLesCentres().find(c => c.uniqueId === uniqueId);
     const centreSanteId = centreSante?.id || '';
     
     const formValue = this.acteMedicalForm.value;
 
     const lignes: CreateLigneActeMedicalRequest[] = formValue.lignes.map((ligne: any) => {
-      // Trouver les libellÃ©s Ã  partir des IDs
+      // Trouver les libellés Ã  partir des IDs
       const typeService = this.typesServices().find(t => t.id === ligne.typeServiceId);
       const service = this.services().find(s => s.id === ligne.serviceId);
       
@@ -480,8 +480,8 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
 
     this.acteMedicalService.createActeMedical(centreSanteId, request).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Acte mÃ©dical crÃ©Ã© avec succÃ¨s');
-        // Si l'acte est payÃ© par le bÃ©nÃ©ficiaire, rediriger vers la liste au lieu des dÃ©tails
+        this.notificationService.success('Acte médical créé avec succès');
+        // Si l'acte est payé par le bénéficiaire, rediriger vers la liste au lieu des détails
         if (this.payeParBeneficiaire()) {
           this.router.navigate(['/actes-medicaux']);
         } else {
@@ -491,7 +491,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
       error: (error: any) => {
         const errorMessage = error.error?.errors 
           ? Object.values(error.error.errors).join(', ') 
-          : error.error?.message || 'Erreur lors de la crÃ©ation de l\'acte mÃ©dical';
+          : error.error?.message || 'Erreur lors de la création de l\'acte médical';
         this.notificationService.error(errorMessage);
         this.isSaving.set(false);
       }
@@ -501,7 +501,7 @@ export class ActeMedicalCreateComponent implements OnInit, AfterViewInit {
   // Navigation
   goToStep(step: 1 | 2): void {
     if (step === 2 && !this.eligibilite()?.eligible) {
-      this.notificationService.error('Veuillez d\'abord vÃ©rifier l\'Ã©ligibilitÃ©');
+      this.notificationService.error('Veuillez d\'abord vérifier l\'éligibilité');
       return;
     }
     this.currentStep.set(step);

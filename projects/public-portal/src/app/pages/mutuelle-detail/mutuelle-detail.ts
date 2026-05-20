@@ -34,12 +34,12 @@ export class MutuelleDetailComponent implements OnInit {
                 if (response.success && response.data) {
                     this.mutuelle.set(response.data);
                 } else {
-                    this.error.set('Erreur lors du chargement des dÃ©tails');
+                    this.error.set('Erreur lors du chargement des détails');
                 }
                 this.loading.set(false);
             },
             error: (error) => {
-                this.error.set('Impossible de charger les dÃ©tails. Veuillez rÃ©essayer.');
+                this.error.set('Impossible de charger les détails. Veuillez réessayer.');
                 this.loading.set(false);
             }
         });

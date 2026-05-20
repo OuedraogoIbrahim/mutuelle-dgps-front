@@ -34,12 +34,12 @@ export class AuthService {
   }
 
   /**
-   * DÃ©connexion utilisateur
+   * Déconnexion utilisateur
    */
   logout(): void {
     const refreshToken = this.getRefreshToken();
     
-    // Tentative de logout cÃ´tÃ© serveur (best effort)
+    // Tentative de logout cÃ´té serveur (best effort)
     if (refreshToken) {
       this.http.post(`${this.API_URL}/auth/logout`, { refreshToken }).subscribe({
         error: (err) => console.error('Logout backend failed', err)
@@ -51,7 +51,7 @@ export class AuthService {
   }
 
   /**
-   * RafraÃ®chir le token
+   * Rafraîchir le token
    */
   refreshToken(): Observable<LoginResponse> {
     const refreshToken = this.getRefreshToken();
@@ -67,35 +67,35 @@ export class AuthService {
   }
 
   /**
-   * RÃ©cupÃ©rer le token d'accÃ¨s
+   * Récupérer le token d'accès
    */
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
   /**
-   * RÃ©cupÃ©rer le refresh token
+   * Récupérer le refresh token
    */
   getRefreshToken(): string | null {
     return localStorage.getItem(this.REFRESH_TOKEN_KEY);
   }
 
   /**
-   * VÃ©rifier si l'utilisateur est connectÃ©
+   * Vérifier si l'utilisateur est connecté
    */
   isLoggedIn(): boolean {
     return !!this.getToken();
   }
 
   /**
-   * RÃ©cupÃ©rer l'utilisateur actuel
+   * Récupérer l'utilisateur actuel
    */
   getCurrentUser(): UserDto | null {
     return this.currentUserSubject.value;
   }
 
   /**
-   * VÃ©rifier si l'utilisateur a un rÃ´le spÃ©cifique
+   * Vérifier si l'utilisateur a un rÃ´le spécifique
    */
   hasRole(roleName: string): boolean {
     const user = this.getCurrentUser();
@@ -103,14 +103,14 @@ export class AuthService {
   }
 
   /**
-   * VÃ©rifier si l'utilisateur est super admin
+   * Vérifier si l'utilisateur est super admin
    */
   isSuperAdmin(): boolean {
     return this.hasRole('SUPER_ADMIN');
   }
 
   /**
-   * GÃ©rer le succÃ¨s de la connexion
+   * Gérer le succès de la connexion
    */
   private handleLoginSuccess(response: LoginResponse): void {
     localStorage.setItem(this.TOKEN_KEY, response.accessToken);

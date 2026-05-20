@@ -230,7 +230,7 @@ export class DocumentsComponent implements OnInit {
     }
 
     downloadDocument(document: Document) {
-        // Utiliser l'ID au lieu du cheminFichier pour Ã©viter les problÃ¨mes avec les URLs complÃ¨tes en prod
+        // Utiliser l'ID au lieu du cheminFichier pour éviter les problèmes avec les URLs complètes en prod
         this.documentService.triggerDownload(document.id, document.nomFichierOriginal);
     }
 
@@ -254,11 +254,11 @@ export class DocumentsComponent implements OnInit {
     getStatutLabel(statut: StatutDocument): string {
         switch (statut) {
             case 'PUBLIE':
-                return 'PubliÃ©';
+                return 'Publié';
             case 'BROUILLON':
                 return 'Brouillon';
             case 'ARCHIVE':
-                return 'ArchivÃ©';
+                return 'Archivé';
             default:
                 return statut;
         }

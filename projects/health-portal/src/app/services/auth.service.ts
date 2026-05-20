@@ -33,8 +33,8 @@ export class AuthService {
         const token = this.getToken();
         if (token) {
             this.http.post(`${this.apiUrl}/auth/logout`, {}).subscribe({
-                next: () => console.log('âœ… DÃ©connexion rÃ©ussie'),
-                error: (err) => console.error('âŒ Erreur lors de la dÃ©connexion', err)
+                next: () => console.log('âœ… Déconnexion réussie'),
+                error: (err) => console.error('âŒ Erreur lors de la déconnexion', err)
             });
         }
         this.clearSession();

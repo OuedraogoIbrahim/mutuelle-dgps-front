@@ -69,7 +69,7 @@ export class Home implements OnInit, OnDestroy, AfterViewInit {
           id: actualite.id,
           title: actualite.titre,
           date: this.formatDate(actualite.datePublication),
-          category: actualite.mutuelleNom || 'ActualitÃ©',
+          category: actualite.mutuelleNom || 'Actualité',
           summary: this.extractSummary(actualite.contenu),
           image: actualite.image || 'assets/images/placeholders/actualite-default.png'
         }));
@@ -88,7 +88,7 @@ export class Home implements OnInit, OnDestroy, AfterViewInit {
   }
 
   extractSummary(contenu: string): string {
-    // Enlever les balises HTML et limiter Ã  150 caractÃ¨res
+    // Enlever les balises HTML et limiter Ã  150 caractères
     const text = contenu.replace(/<[^>]*>/g, '');
     return text.length > 150 ? text.substring(0, 150) + '...' : text;
   }

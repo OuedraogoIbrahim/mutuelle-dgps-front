@@ -49,7 +49,7 @@ export class TypesCentresSanteComponent implements OnInit {
       next: () => {
         this.loadTypes();
         this.notificationService.success(
-          type.actif ? 'Type de centre dÃ©sactivÃ©' : 'Type de centre activÃ©'
+          type.actif ? 'Type de centre désactivé' : 'Type de centre activé'
         );
       },
       error: (err: any) => {
@@ -75,7 +75,7 @@ export class TypesCentresSanteComponent implements OnInit {
       next: () => {
         this.loadTypes();
         this.closeModals();
-        this.notificationService.success('Type de centre supprimÃ© avec succÃ¨s');
+        this.notificationService.success('Type de centre supprimé avec succès');
       },
       error: (err: any) => {
         this.notificationService.error('Erreur lors de la suppression');

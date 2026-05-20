@@ -46,7 +46,7 @@ export class RegionListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les rÃ©gions. VÃ©rifiez votre connexion.';
+                this.error = 'Impossible de charger les régions. Vérifiez votre connexion.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -65,7 +65,7 @@ export class RegionListComponent implements OnInit {
             );
         }
 
-        // Trier par ordre alphabÃ©tique
+        // Trier par ordre alphabétique
         filtered.sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }));
 
         this.filteredRegions = filtered;
@@ -107,11 +107,11 @@ export class RegionListComponent implements OnInit {
         this.regionService.deleteRegion(this.regionToDelete.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('RÃ©gion supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Région supprimée avec succès');
                 this.loadRegions();
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de supprimer la rÃ©gion.';
+                this.error = err.error?.message || 'Impossible de supprimer la région.';
                 this.notificationService.error(this.error);
                 this.loading = false;
                 this.closeDeleteModal();

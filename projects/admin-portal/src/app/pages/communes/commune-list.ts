@@ -86,7 +86,7 @@ export class CommuneListComponent implements OnInit {
     this.communeService.deleteCommune(this.communeToDelete.id).subscribe({
       next: () => {
         this.closeDeleteModal();
-        this.notificationService.success('Commune supprimÃ©e avec succÃ¨s');
+        this.notificationService.success('Commune supprimée avec succès');
         this.loadCommunes();
       },
       error: (err) => {

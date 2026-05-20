@@ -77,7 +77,7 @@ export class TypeCentreSanteFormComponent implements OnInit {
         if (this.isEditMode && this.typeId) {
             this.typeService.update(this.typeId, this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Type de centre modifiÃ© avec succÃ¨s');
+                    this.notificationService.success('Type de centre modifié avec succès');
                     this.router.navigate(['/types-centres-sante']);
                 },
                 error: (err: any) => {
@@ -88,11 +88,11 @@ export class TypeCentreSanteFormComponent implements OnInit {
         } else {
             this.typeService.create(this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Type de centre crÃ©Ã© avec succÃ¨s');
+                    this.notificationService.success('Type de centre créé avec succès');
                     this.router.navigate(['/types-centres-sante']);
                 },
                 error: (err: any) => {
-                    this.notificationService.error('Erreur lors de la crÃ©ation');
+                    this.notificationService.error('Erreur lors de la création');
                     this.loading = false;
                 }
             });

@@ -35,7 +35,7 @@ export class Actualites implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set('Erreur lors du chargement des actualitÃ©s');
+        this.error.set('Erreur lors du chargement des actualités');
         this.loading.set(false);
       }
     });

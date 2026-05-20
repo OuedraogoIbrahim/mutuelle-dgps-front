@@ -80,13 +80,13 @@ export class ActesMedicauxPayesBeneficiairesComponent implements OnInit, AfterVi
       },
       error: (error) => {
         
-        let message = 'Impossible de charger les actes mÃ©dicaux payÃ©s.';
+        let message = 'Impossible de charger les actes médicaux payés.';
         if (error.status === 0) {
-          message = 'Le serveur backend n\'est pas accessible. Veuillez dÃ©marrer le serveur backend.';
+          message = 'Le serveur backend n\'est pas accessible. Veuillez démarrer le serveur backend.';
         } else if (error.status === 404) {
-          message = 'Endpoint API non trouvÃ©. Veuillez vÃ©rifier que l\'API backend est configurÃ©e correctement.';
+          message = 'Endpoint API non trouvé. Veuillez vérifier que l\'API backend est configurée correctement.';
         } else if (error.status === 401 || error.status === 403) {
-          message = 'AccÃ¨s non autorisÃ©. Veuillez vous reconnecter.';
+          message = 'Accès non autorisé. Veuillez vous reconnecter.';
         } else if (error.error?.message) {
           message = error.error.message;
         }

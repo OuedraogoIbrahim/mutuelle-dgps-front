@@ -46,7 +46,7 @@ export class RegionDetailsComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de charger la rÃ©gion.';
+                this.error = err.error?.message || 'Impossible de charger la région.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -67,7 +67,7 @@ export class RegionDetailsComponent implements OnInit {
         this.regionService.deleteRegion(this.region.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.successMessage = 'RÃ©gion supprimÃ©e avec succÃ¨s';
+                this.successMessage = 'Région supprimée avec succès';
                 this.cdr.detectChanges();
                 setTimeout(() => {
                     this.showSuccessModal = true;
@@ -75,7 +75,7 @@ export class RegionDetailsComponent implements OnInit {
                 }, 100);
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de supprimer la rÃ©gion.';
+                this.error = err.error?.message || 'Impossible de supprimer la région.';
                 this.notificationService.error(this.error);
                 this.closeDeleteModal();
                 this.cdr.detectChanges();
@@ -91,7 +91,7 @@ export class RegionDetailsComponent implements OnInit {
 
     closeSuccessModal() {
         this.showSuccessModal = false;
-        if (this.successMessage.includes('supprimÃ©e')) {
+        if (this.successMessage.includes('supprimée')) {
             this.router.navigate(['/regions']);
         }
     }

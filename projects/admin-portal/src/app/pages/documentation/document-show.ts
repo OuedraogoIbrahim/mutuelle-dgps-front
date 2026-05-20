@@ -72,9 +72,9 @@ export class DocumentShowComponent implements OnInit {
 
     getStatutLabel(statut: string): string {
         switch (statut) {
-            case 'PUBLIE': return 'PubliÃ©';
+            case 'PUBLIE': return 'Publié';
             case 'BROUILLON': return 'Brouillon';
-            case 'ARCHIVE': return 'ArchivÃ©';
+            case 'ARCHIVE': return 'Archivé';
             default: return statut;
         }
     }

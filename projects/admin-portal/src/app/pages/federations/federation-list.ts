@@ -64,7 +64,7 @@ export class FederationListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les fÃ©dÃ©rations. VÃ©rifiez votre connexion.';
+                this.error = 'Impossible de charger les fédérations. Vérifiez votre connexion.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -72,7 +72,7 @@ export class FederationListComponent implements OnInit {
     }
 
     applyFilters() {
-        // Pas de filtre cÃ´tÃ© client, on affiche toutes les fÃ©dÃ©rations de la page
+        // Pas de filtre cÃ´té client, on affiche toutes les fédérations de la page
         this.filteredFederations = [...this.federations];
     }
 
@@ -117,11 +117,11 @@ export class FederationListComponent implements OnInit {
         this.federationService.deleteFederation(this.federationToDelete.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('FÃ©dÃ©ration supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Fédération supprimée avec succès');
                 this.loadFederations();
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de supprimer la fÃ©dÃ©ration.';
+                this.error = err.error?.message || 'Impossible de supprimer la fédération.';
                 this.notificationService.error(this.error);
                 this.loading = false;
                 this.closeDeleteModal();
@@ -141,7 +141,7 @@ export class FederationListComponent implements OnInit {
                     this.federations[index] = updatedFederation;
                     this.applyFilters();
                 }
-                this.notificationService.success('Statut de la fÃ©dÃ©ration modifiÃ© avec succÃ¨s');
+                this.notificationService.success('Statut de la fédération modifié avec succès');
             },
             error: (err) => {
                 this.error = err.error?.message || 'Impossible de modifier le statut.';

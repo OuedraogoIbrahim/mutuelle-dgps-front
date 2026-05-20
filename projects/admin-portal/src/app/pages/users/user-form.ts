@@ -84,7 +84,7 @@ export class UserFormComponent implements OnInit {
     }
 
     ngOnInit() {
-        // Ã‰couter les changements de rÃ´le
+        // écouter les changements de rÃ´le
         this.userForm.get('roleId')?.valueChanges.subscribe(roleId => {
             this.onRoleChange(roleId);
         });
@@ -102,7 +102,7 @@ export class UserFormComponent implements OnInit {
             structuresAppui: this.structureAccompagnementService.getStructures(0, 1000)
         }).subscribe({
             next: (responses: any) => {
-                // Remplir les listes avec les donnÃ©es chargÃ©es
+                // Remplir les listes avec les données chargées
                 this.roles = responses.roles;
                 this.mutuelles = responses.mutuelles;
                 this.centresSante = responses.centresSante.content;
@@ -111,7 +111,7 @@ export class UserFormComponent implements OnInit {
                 this.structuresAppui = responses.structuresAppui.content || responses.structuresAppui;
                 
                 
-                // Maintenant charger l'utilisateur si en mode Ã©dition
+                // Maintenant charger l'utilisateur si en mode édition
                 if (this.userId && this.userId !== 'new') {
                     this.isEditMode = true;
                     this.loadUser(this.userId);
@@ -122,7 +122,7 @@ export class UserFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err: any) => {
-                this.error = 'Impossible de charger les donnÃ©es. Veuillez rÃ©essayer.';
+                this.error = 'Impossible de charger les données. Veuillez réessayer.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -216,19 +216,19 @@ export class UserFormComponent implements OnInit {
         // Afficher le select mutuelle si le rÃ´le contient "mutuelle"
         this.showMutuelleSelect = roleName.includes('mutuelle');
         
-        // Afficher le select centre de santÃ© si le rÃ´le est AGENT_CENTRE
+        // Afficher le select centre de santé si le rÃ´le est AGENT_CENTRE
         this.showCentreSanteSelect = roleName.includes('agent_centre') || roleName.includes('agent centre');
         
         // Afficher le select union si le rÃ´le contient "union"
         this.showUnionSelect = roleName.includes('union');
         
-        // Afficher le select fÃ©dÃ©ration si le rÃ´le contient "federation"
+        // Afficher le select fédération si le rÃ´le contient "federation"
         this.showFederationSelect = roleName.includes('federation');
         
         // Afficher le select structure d'appui si le rÃ´le contient "structure_appui" ou "appui"
         this.showStructureAppuiSelect = roleName.includes('structure_appui') || roleName.includes('appui');
         
-        // GÃ©rer les validateurs pour mutuelle
+        // Gérer les validateurs pour mutuelle
         const mutuelleControl = this.userForm.get('mutuelleId');
         if (this.showMutuelleSelect) {
             mutuelleControl?.setValidators([Validators.required]);
@@ -238,7 +238,7 @@ export class UserFormComponent implements OnInit {
         }
         mutuelleControl?.updateValueAndValidity();
         
-        // GÃ©rer les validateurs pour centre de santÃ©
+        // Gérer les validateurs pour centre de santé
         const centreSanteControl = this.userForm.get('centreSanteId');
         if (this.showCentreSanteSelect) {
             centreSanteControl?.setValidators([Validators.required]);
@@ -248,7 +248,7 @@ export class UserFormComponent implements OnInit {
         }
         centreSanteControl?.updateValueAndValidity();
         
-        // GÃ©rer les validateurs pour union
+        // Gérer les validateurs pour union
         const unionControl = this.userForm.get('unionId');
         if (this.showUnionSelect) {
             unionControl?.setValidators([Validators.required]);
@@ -258,7 +258,7 @@ export class UserFormComponent implements OnInit {
         }
         unionControl?.updateValueAndValidity();
         
-        // GÃ©rer les validateurs pour fÃ©dÃ©ration
+        // Gérer les validateurs pour fédération
         const federationControl = this.userForm.get('federationId');
         if (this.showFederationSelect) {
             federationControl?.setValidators([Validators.required]);
@@ -268,7 +268,7 @@ export class UserFormComponent implements OnInit {
         }
         federationControl?.updateValueAndValidity();
         
-        // GÃ©rer les validateurs pour structure d'appui
+        // Gérer les validateurs pour structure d'appui
         const structureControl = this.userForm.get('structureAppuiId');
         if (this.showStructureAppuiSelect) {
             structureControl?.setValidators([Validators.required]);
@@ -299,7 +299,7 @@ export class UserFormComponent implements OnInit {
                     structureAppuiId: user.structureAppuiId || '',
                     statut: user.statut
                 });
-                // DÃ©clencher onRoleChange aprÃ¨s avoir chargÃ© les donnÃ©es
+                // Déclencher onRoleChange après avoir chargé les données
                 this.onRoleChange(user.role.id);
                 this.loading = false;
                 this.cdr.detectChanges();
@@ -325,7 +325,7 @@ export class UserFormComponent implements OnInit {
         const formValue = this.userForm.value;
 
         if (this.isEditMode && this.userId) {
-            // Mode Ã©dition
+            // Mode édition
             const updateData: UpdateUserDto = {
                 nom: formValue.nom,
                 prenom: formValue.prenom,
@@ -366,7 +366,7 @@ export class UserFormComponent implements OnInit {
             this.userService.updateUser(this.userId, updateData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('Utilisateur modifiÃ© avec succÃ¨s');
+                    this.notificationService.success('Utilisateur modifié avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/users']);
                     }, 1000);
@@ -378,7 +378,7 @@ export class UserFormComponent implements OnInit {
                 }
             });
         } else {
-            // Mode crÃ©ation
+            // Mode création
             const createData: any = {
                 nom: formValue.nom,
                 prenom: formValue.prenom,
@@ -419,13 +419,13 @@ export class UserFormComponent implements OnInit {
             this.userService.createUser(createData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('Utilisateur crÃ©Ã© avec succÃ¨s');
+                    this.notificationService.success('Utilisateur créé avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/users']);
                     }, 1000);
                 },
                 error: (err) => {
-                    this.error = err.error?.message || 'Impossible de crÃ©er l\'utilisateur.';
+                    this.error = err.error?.message || 'Impossible de créer l\'utilisateur.';
                     this.saving = false;
                     this.cdr.detectChanges();
                 }
@@ -441,7 +441,7 @@ export class UserFormComponent implements OnInit {
         return this.userForm.controls;
     }
 
-    // MÃ©thodes pour les selects saisissables
+    // Méthodes pour les selects saisissables
     get filteredMutuelles(): Mutuelle[] {
         const search = this.searchMutuelle().toLowerCase();
         if (!search) return this.mutuelles;

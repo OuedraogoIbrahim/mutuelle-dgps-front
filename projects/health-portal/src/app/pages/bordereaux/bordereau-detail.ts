@@ -56,7 +56,7 @@ export class BordereauDetail implements OnInit, AfterViewInit {
   envoyerBordereau(): void {
     if (!this.bordereau()?.id) return;
 
-    if (!confirm('ÃŠtes-vous sÃ»r de vouloir envoyer cette facture ? Cette action est irrÃ©versible.')) {
+    if (!confirm('ÃŠtes-vous sÃ»r de vouloir envoyer cette facture ? Cette action est irréversible.')) {
       return;
     }
 

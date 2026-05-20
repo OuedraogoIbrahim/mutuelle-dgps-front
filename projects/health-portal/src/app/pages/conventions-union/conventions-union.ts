@@ -81,14 +81,14 @@ export class ConventionsUnionComponent implements OnInit, AfterViewInit {
         this.loading.set(false);
       },
       error: (error) => {
-        this.error.set('Erreur lors du chargement des conventions. Veuillez rÃ©essayer.');
+        this.error.set('Erreur lors du chargement des conventions. Veuillez réessayer.');
         this.loading.set(false);
       }
     });
   }
 
   /**
-   * Applique les filtres et rÃ©initialise la pagination
+   * Applique les filtres et réinitialise la pagination
    */
   applyFilters() {
     this.currentPage.set(0);
@@ -96,7 +96,7 @@ export class ConventionsUnionComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * RÃ©initialise tous les filtres
+   * Réinitialise tous les filtres
    */
   resetFilters() {
     this.filterReference.set('');
@@ -109,7 +109,7 @@ export class ConventionsUnionComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Va Ã  la page spÃ©cifiÃ©e
+   * Va Ã  la page spécifiée
    */
   goToPage(page: number) {
     if (page >= 0 && page < this.totalPages()) {
@@ -119,11 +119,11 @@ export class ConventionsUnionComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * TÃ©lÃ©charge le fichier d'une convention
+   * Télécharge le fichier d'une convention
    */
   downloadFile(convention: ConventionUnionCentreSanteResponse) {
     if (!convention.fichierConvention) {
-      this.error.set('Aucun fichier associÃ© Ã  cette convention.');
+      this.error.set('Aucun fichier associé Ã  cette convention.');
       return;
     }
 
@@ -135,11 +135,11 @@ export class ConventionsUnionComponent implements OnInit, AfterViewInit {
         link.download = `convention_${convention.reference}.pdf`;
         link.click();
         window.URL.revokeObjectURL(url);
-        this.successMessage.set('Fichier tÃ©lÃ©chargÃ© avec succÃ¨s');
+        this.successMessage.set('Fichier téléchargé avec succès');
         setTimeout(() => this.successMessage.set(''), 4000);
       },
       error: (error) => {
-        this.error.set('Erreur lors du tÃ©lÃ©chargement du fichier.');
+        this.error.set('Erreur lors du téléchargement du fichier.');
       }
     });
   }

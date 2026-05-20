@@ -40,7 +40,7 @@ export class UnionFormComponent implements OnInit {
             email: ['', Validators.email],
             adresse: [''],
             description: [''],
-            // âœ… Champs d'agrÃ©ment - optionnels par dÃ©faut (pas de validation avant de les remplir)
+            // âœ… Champs d'agrément - optionnels par défaut (pas de validation avant de les remplir)
             numeroImmatriculation: [''],
             numeroArrete: ['']
         });
@@ -50,7 +50,7 @@ export class UnionFormComponent implements OnInit {
         this.loadRegions();
         this.loadFederations();
         
-        // âœ… Ã‰coute les changements sur les champs d'agrÃ©ment
+        // âœ… écoute les changements sur les champs d'agrément
         // Si l'un des deux est rempli, l'autre devient REQUIRED
         this.unionForm.get('numeroImmatriculation')?.valueChanges.subscribe((value) => {
             this.updateAgrementValidation();
@@ -67,7 +67,7 @@ export class UnionFormComponent implements OnInit {
         }
     }
 
-    // âœ… Logique : si un champ d'agrÃ©ment est rempli, l'autre devient REQUIRED
+    // âœ… Logique : si un champ d'agrément est rempli, l'autre devient REQUIRED
     private updateAgrementValidation() {
         const numeroImmatriculation = this.unionForm.get('numeroImmatriculation');
         const numeroArrete = this.unionForm.get('numeroArrete');
@@ -96,7 +96,7 @@ export class UnionFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les rÃ©gions.';
+                this.error = 'Impossible de charger les régions.';
                 this.cdr.detectChanges();
             }
         });
@@ -109,7 +109,7 @@ export class UnionFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les fÃ©dÃ©rations.';
+                this.error = 'Impossible de charger les fédérations.';
                 this.cdr.detectChanges();
             }
         });
@@ -133,7 +133,7 @@ export class UnionFormComponent implements OnInit {
                     numeroArrete: union.numeroArrete || ''
                 });
 
-                // âœ… Appliquer la validation d'agrÃ©ment selon les champs remplis
+                // âœ… Appliquer la validation d'agrément selon les champs remplis
                 this.updateAgrementValidation();
 
                 this.loading = false;
@@ -159,7 +159,7 @@ export class UnionFormComponent implements OnInit {
 
         const formValue = this.unionForm.value;
         
-        // âœ… DÃ©terminer si agrÃ©Ã© : vrai si les deux numÃ©ros sont remplis
+        // âœ… Déterminer si agréé : vrai si les deux numéros sont remplis
         const isAgree = formValue.numeroImmatriculation?.trim() && formValue.numeroArrete?.trim();
 
         if (this.isEditMode && this.unionId) {
@@ -181,7 +181,7 @@ export class UnionFormComponent implements OnInit {
             this.unionService.updateUnion(this.unionId, updateData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('Union modifiÃ©e avec succÃ¨s');
+                    this.notificationService.success('Union modifiée avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/unions']);
                     }, 1000);
@@ -213,13 +213,13 @@ export class UnionFormComponent implements OnInit {
             this.unionService.createUnion(createData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('Union crÃ©Ã©e avec succÃ¨s');
+                    this.notificationService.success('Union créée avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/unions']);
                     }, 1000);
                 },
                 error: (err) => {
-                    this.error = err.error?.message || 'Impossible de crÃ©er l\'union.';
+                    this.error = err.error?.message || 'Impossible de créer l\'union.';
                     this.notificationService.error(this.error);
                     this.saving = false;
                     this.cdr.detectChanges();

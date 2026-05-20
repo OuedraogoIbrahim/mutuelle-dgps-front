@@ -58,9 +58,9 @@ export class LayoutComponent implements OnInit, AfterViewInit {
     //   type: 'item'
     // },
 
-    { type: 'divider', title: 'RÃ‰FÃ‰RENTIELS GÃ‰OGRAPHIQUES' },
+    { type: 'divider', title: 'REFERENTIELS GEOGRAPHIQUES' },
     {
-      title: 'RÃ©gions',
+      title: 'Régions',
       icon: 'globe',
       link: '/regions',
       type: 'item'
@@ -78,7 +78,7 @@ export class LayoutComponent implements OnInit, AfterViewInit {
       type: 'item'
     },
 
-    { type: 'divider', title: 'AGRÃ‰MENT' },
+    { type: 'divider', title: 'AGREMENT' },
     {
       title: 'Liste des dossiers',
       icon: 'file-check',
@@ -100,12 +100,12 @@ export class LayoutComponent implements OnInit, AfterViewInit {
 
     { type: 'divider', title: 'GESTION DES MUTUELLES SOCIALES' },
     {
-      title: 'Structures faÃ®tiÃ¨res',
+      title: 'Structures faîtières',
       icon: 'network',
       type: 'group',
       children: [
         {
-          title: 'FÃ©dÃ©rations',
+          title: 'Fédérations',
           icon: 'network',
           link: '/federations',
           type: 'item'
@@ -131,7 +131,7 @@ export class LayoutComponent implements OnInit, AfterViewInit {
       type: 'item'
     },
     {
-      title: 'BÃ©nÃ©ficiaires',
+      title: 'Bénéficiaires',
       icon: 'users',
       link: '/beneficiaires',
       type: 'item'
@@ -149,9 +149,9 @@ export class LayoutComponent implements OnInit, AfterViewInit {
       type: 'item'
     },
 
-    { type: 'divider', title: 'CENTRES de sANTÃ‰' },
+    { type: 'divider', title: 'CENTRES de SANTE' },
     {
-      title: 'Centres de santÃ©',
+      title: 'Centres de santé',
       icon: 'hospital',
       link: '/centres-sante',
       type: 'item'
@@ -171,7 +171,7 @@ export class LayoutComponent implements OnInit, AfterViewInit {
     //   type: 'item'
     // },
 
-    // { type: 'divider', title: 'CENTRES DE SANTÃ‰' },
+    // { type: 'divider', title: 'CENTRES DE SANTé' },
     // {
     //   title: 'Types de Centres',
     //   icon: 'tag',
@@ -179,7 +179,7 @@ export class LayoutComponent implements OnInit, AfterViewInit {
     //   type: 'item'
     // },
     // {
-    //   title: 'Centres de SantÃ©',
+    //   title: 'Centres de Santé',
     //   icon: 'stethoscope',
     //   link: '/centres-sante',
     //   type: 'item'
@@ -193,7 +193,7 @@ export class LayoutComponent implements OnInit, AfterViewInit {
 
     { type: 'divider', title: 'COMMUNICATION' },
     {
-      title: 'ActualitÃ©s',
+      title: 'Actualités',
       icon: 'newspaper',
       link: '/actualites',
       type: 'item'

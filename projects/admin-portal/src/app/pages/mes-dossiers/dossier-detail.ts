@@ -65,12 +65,12 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
     editingComment = signal<Commentaire | null>(null);
     savingComment = signal(false);
 
-    // SynthÃ¨se
+    // Synthèse
     showSyntheseForm = signal(false);
     syntheseForm = signal({ contenu: '' });
     savingSynthese = signal(false);
 
-    // DÃ©cision
+    // Décision
     showDecisionModal = signal(false);
     decisionForm = signal({ decision: 'APPROUVEE' as 'APPROUVEE' | 'REJETEE', motif: '' });
     savingDecision = signal(false);
@@ -97,7 +97,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
         this.loading.set(true);
         this.error.set(null);
 
-        // Charger l'assignation (contient dÃ©jÃ  toutes les infos de la demande)
+        // Charger l'assignation (contient déjÃ  toutes les infos de la demande)
         this.assignationService.getDossierAssigne(demandeId).subscribe({
             next: (assignation) => {
                 this.assignation.set(assignation);
@@ -181,7 +181,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 window.URL.revokeObjectURL(url);
             },
             error: (err: any) => {
-                this.error.set(err.error?.message || 'Erreur lors du tÃ©lÃ©chargement');
+                this.error.set(err.error?.message || 'Erreur lors du téléchargement');
             }
         });
     }
@@ -256,7 +256,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
         return user?.id === comment.auteur.id;
     }
 
-    // Gestion de la synthÃ¨se
+    // Gestion de la synthèse
     openSyntheseForm() {
         this.showSyntheseForm.set(true);
         const existing = this.synthese();
@@ -283,13 +283,13 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 this.savingSynthese.set(false);
             },
             error: (err) => {
-                this.error.set(err.error?.message || 'Erreur lors de la sauvegarde de la synthÃ¨se');
+                this.error.set(err.error?.message || 'Erreur lors de la sauvegarde de la synthèse');
                 this.savingSynthese.set(false);
             }
         });
     }
 
-    // Gestion de la dÃ©cision
+    // Gestion de la décision
     openDecisionModal(decision: 'APPROUVEE' | 'REJETEE') {
         this.decisionForm.set({ decision, motif: '' });
         this.showDecisionModal.set(true);
@@ -320,7 +320,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 this.loadDossier(demandeId);
             },
             error: (err: any) => {
-                this.error.set(err.error?.message || 'Erreur lors de la prise de dÃ©cision');
+                this.error.set(err.error?.message || 'Erreur lors de la prise de décision');
                 this.savingDecision.set(false);
             }
         });
@@ -352,9 +352,9 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
         const libelles: Record<string, string> = {
             'EN_ATTENTE': 'En attente',
             'EN_COURS_TRAITEMENT': 'En cours de traitement',
-            'APPROUVEE': 'ApprouvÃ©e',
-            'REJETEE': 'RejetÃ©e',
-            'ANNULEE': 'AnnulÃ©e'
+            'APPROUVEE': 'Approuvée',
+            'REJETEE': 'Rejetée',
+            'ANNULEE': 'Annulée'
         };
         return libelles[statut] || statut;
     }

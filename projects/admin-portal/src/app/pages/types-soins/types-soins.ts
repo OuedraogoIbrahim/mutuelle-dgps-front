@@ -49,7 +49,7 @@ export class TypesSoinsComponent implements OnInit {
       next: () => {
         this.loadTypes();
         this.notificationService.success(
-          type.actif ? 'Type de soin dÃ©sactivÃ©' : 'Type de soin activÃ©'
+          type.actif ? 'Type de soin désactivé' : 'Type de soin activé'
         );
       },
       error: (err: any) => {
@@ -75,7 +75,7 @@ export class TypesSoinsComponent implements OnInit {
       next: () => {
         this.loadTypes();
         this.closeModals();
-        this.notificationService.success('Type de soin supprimÃ© avec succÃ¨s');
+        this.notificationService.success('Type de soin supprimé avec succès');
       },
       error: (err: any) => {
         this.notificationService.error('Erreur lors de la suppression');

@@ -31,7 +31,7 @@ export class MutuelleFormComponent implements OnInit {
     unions: Union[] = [];
     structures: StructureAccompagnement[] = [];
     
-    // Signaux pour les listes filtrÃ©es
+    // Signaux pour les listes filtrées
     filteredProvinces = signal<Province[]>([]);
     filteredCommunes = signal<Commune[]>([]);
     
@@ -86,7 +86,7 @@ export class MutuelleFormComponent implements OnInit {
         );
     });
 
-    // Computed pour les types disponibles (exclure Initiative Mutualiste si agrÃ©Ã©e)
+    // Computed pour les types disponibles (exclure Initiative Mutualiste si agréée)
     availableTypes = computed(() => {
         const estAgreee = this.mutuelleForm?.get('estAgreee')?.value;
         const allTypes = [
@@ -110,7 +110,7 @@ export class MutuelleFormComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
     private notificationService = inject(NotificationService);
 
-    // PropriÃ©tÃ©s pour les initiatives
+    // Propriétés pour les initiatives
     initiativeType: string | null = null;
     federations: any[] = [];
 
@@ -141,14 +141,14 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     ngOnInit() {
-        // VÃ©rifier si c'est une initiative ou une mutuelle
+        // Vérifier si c'est une initiative ou une mutuelle
         const type = this.route.snapshot.queryParamMap.get('type');
         this.initiativeType = type && ['MUTUELLE', 'UNION', 'FEDERATION'].includes(type) ? type : null;
         
         const id = this.route.snapshot.paramMap.get('id');
         
         if (this.initiativeType) {
-            // C'est une initiative - charger les donnÃ©es appropriÃ©es
+            // C'est une initiative - charger les données appropriées
             if (id && id !== 'new') {
                 this.isEditMode = true;
                 this.mutuelleId = id;
@@ -165,32 +165,32 @@ export class MutuelleFormComponent implements OnInit {
             this.loadUnions();
             this.loadStructures();
             
-            // Ã‰couter les changements de rÃ©gion pour filtrer les provinces
+            // écouter les changements de région pour filtrer les provinces
             this.mutuelleForm.get('regionId')?.valueChanges.subscribe((regionId) => {
                 this.onRegionChange(regionId);
             });
 
-            // Ã‰couter les changements de province pour filtrer les communes
+            // écouter les changements de province pour filtrer les communes
             this.mutuelleForm.get('provinceId')?.valueChanges.subscribe((provinceId) => {
                 this.onProvinceChange(provinceId);
             });
             
-            // Ã‰couter les changements de "estAgreee" pour gÃ©rer le champ code et les types disponibles
+            // écouter les changements de "estAgreee" pour gérer le champ code et les types disponibles
             this.mutuelleForm.get('estAgreee')?.valueChanges.subscribe((estAgreee) => {
                 const codeControl = this.mutuelleForm.get('code');
                 const typeControl = this.mutuelleForm.get('type');
                 
                 if (estAgreee) {
-                    // Si agrÃ©e = true
+                    // Si agrée = true
                     codeControl?.setValidators([Validators.required]);
                     codeControl?.enable();
                     
-                    // Si le type sÃ©lectionnÃ© est INITIATIVE_MUTUALISTE, le changer Ã  COMMUNAUTAIRE
+                    // Si le type sélectionné est INITIATIVE_MUTUALISTE, le changer Ã  COMMUNAUTAIRE
                     if (typeControl?.value === 'INITIATIVE_MUTUALISTE') {
                         typeControl?.setValue('COMMUNAUTAIRE', { emitEvent: false });
                     }
                 } else {
-                    // Si agrÃ©e = false
+                    // Si agrée = false
                     codeControl?.setValidators([]);
                     codeControl?.disable();
                     codeControl?.reset();
@@ -199,7 +199,7 @@ export class MutuelleFormComponent implements OnInit {
                 this.cdr.detectChanges();
             });
             
-            // Ã‰couter les changements de "type" pour gÃ©rer le champ categorie
+            // écouter les changements de "type" pour gérer le champ categorie
             this.mutuelleForm.get('type')?.valueChanges.subscribe((type) => {
                 const categorieControl = this.mutuelleForm.get('categorie');
                 
@@ -231,7 +231,7 @@ export class MutuelleFormComponent implements OnInit {
             },
             error: (err) => {
                 this.regions = [];
-                this.error = 'Impossible de charger les rÃ©gions.';
+                this.error = 'Impossible de charger les régions.';
                 this.cdr.detectChanges();
             }
         });
@@ -295,18 +295,18 @@ export class MutuelleFormComponent implements OnInit {
         this.mutuelleService.getMutuelleById(id).subscribe({
             next: (mutuelle) => {
                 
-                // Ã‰TAPE 1: Filtrer les provinces par la rÃ©gion
+                // éTAPE 1: Filtrer les provinces par la région
                 if (mutuelle.region?.id) {
                     this.filterProvincesByRegion(mutuelle.region.id);
                 }
                 
-                // Ã‰TAPE 2: Filtrer les communes par la province
+                // éTAPE 2: Filtrer les communes par la province
                 if (mutuelle.province?.id) {
                     this.filterCommunesByProvince(mutuelle.province.id);
                 }
                 
-                // Ã‰TAPE 3: Ensuite mettre Ã  jour le formulaire avec toutes les valeurs
-                // Les signaux filteredProvinces et filteredCommunes sont maintenant peuplÃ©s
+                // éTAPE 3: Ensuite mettre Ã  jour le formulaire avec toutes les valeurs
+                // Les signaux filteredProvinces et filteredCommunes sont maintenant peuplés
                 // Donc getSelectedProvinceName() et getSelectedCommuneName() trouveront les valeurs
                 this.mutuelleForm.patchValue({
                     code: mutuelle.code,
@@ -365,7 +365,7 @@ export class MutuelleFormComponent implements OnInit {
                 this.initiativeMutuelleService.updateInitiativeMutuelle(this.mutuelleId, payload, this.initiativeType).subscribe({
                     next: () => {
                         this.saving = false;
-                        this.notificationService.success(`Initiative ${this.initiativeType} modifiÃ©e avec succÃ¨s`);
+                        this.notificationService.success(`Initiative ${this.initiativeType} modifiée avec succès`);
                         this.cdr.detectChanges();
                         // Rediriger vers la liste des initiatives
                         setTimeout(() => this.router.navigate(['/initiatives-mutuelles']), 500);
@@ -381,13 +381,13 @@ export class MutuelleFormComponent implements OnInit {
                 this.initiativeMutuelleService.createInitiativeMutuelle(payload, this.initiativeType).subscribe({
                     next: () => {
                         this.saving = false;
-                        this.notificationService.success(`Initiative ${this.initiativeType} crÃ©Ã©e avec succÃ¨s`);
+                        this.notificationService.success(`Initiative ${this.initiativeType} créée avec succès`);
                         this.cdr.detectChanges();
                         // Rediriger vers la liste des initiatives
                         setTimeout(() => this.router.navigate(['/initiatives-mutuelles']), 500);
                     },
                     error: (err: any) => {
-                        this.error = err.error?.message || 'Erreur lors de la crÃ©ation de l\'initiative';
+                        this.error = err.error?.message || 'Erreur lors de la création de l\'initiative';
                         this.saving = false;
                         this.cdr.detectChanges();
                     }
@@ -425,9 +425,9 @@ export class MutuelleFormComponent implements OnInit {
                 this.mutuelleService.updateMutuelle(this.mutuelleId, updateData).subscribe({
                     next: () => {
                         this.saving = false;
-                        this.notificationService.success('Mutuelle modifiÃ©e avec succÃ¨s');
+                        this.notificationService.success('Mutuelle modifiée avec succès');
                         this.cdr.detectChanges();
-                        // Rediriger vers la liste avec un message de succÃ¨s
+                        // Rediriger vers la liste avec un message de succès
                         setTimeout(() => this.router.navigate(['/mutuelles']), 500);
                     },
                     error: (err: any) => {
@@ -465,13 +465,13 @@ export class MutuelleFormComponent implements OnInit {
                 this.mutuelleService.createMutuelle(createData).subscribe({
                     next: () => {
                         this.saving = false;
-                        this.notificationService.success('Mutuelle crÃ©Ã©e avec succÃ¨s');
+                        this.notificationService.success('Mutuelle créée avec succès');
                         this.cdr.detectChanges();
-                        // Rediriger vers la liste avec un message de succÃ¨s
+                        // Rediriger vers la liste avec un message de succès
                         setTimeout(() => this.router.navigate(['/mutuelles']), 500);
                     },
                     error: (err: any) => {
-                        this.error = err.error?.message || 'Erreur lors de la crÃ©ation de la mutuelle';
+                        this.error = err.error?.message || 'Erreur lors de la création de la mutuelle';
                         this.saving = false;
                         this.cdr.detectChanges();
                     }
@@ -486,7 +486,7 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     reloadComponent() {
-        // Rediriger vers la liste appropriÃ©e
+        // Rediriger vers la liste appropriée
         if (this.initiativeType) {
             this.router.navigate(['/initiatives-mutuelles']);
         } else {
@@ -495,31 +495,31 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * Gestionnaire de changement de rÃ©gion
-     * Filtre les provinces et rÃ©initialise les sÃ©lections dÃ©pendantes
+     * Gestionnaire de changement de région
+     * Filtre les provinces et réinitialise les sélections dépendantes
      */
     onRegionChange(regionId: string) {
         
         if (regionId && regionId !== '') {
             this.filterProvincesByRegion(regionId);
         } else {
-            // Si aucune rÃ©gion sÃ©lectionnÃ©e, afficher toutes les provinces
+            // Si aucune région sélectionnée, afficher toutes les provinces
             this.filteredProvinces.set([...this.provinces]);
         }
         
-        // RÃ©initialiser les sÃ©lections dÃ©pendantes
+        // Réinitialiser les sélections dépendantes
         this.mutuelleForm.patchValue({
             provinceId: '',
             communeId: ''
         }, { emitEvent: false });
         
-        // RÃ©initialiser les signaux de recherche et dropdowns
+        // Réinitialiser les signaux de recherche et dropdowns
         this.searchProvince.set('');
         this.showProvinceDropdown.set(false);
         this.searchCommune.set('');
         this.showCommuneDropdown.set(false);
         
-        // RÃ©initialiser les communes filtrÃ©es
+        // Réinitialiser les communes filtrées
         this.filteredCommunes.set([]);
         this.cdr.detectChanges();
     }
@@ -533,16 +533,16 @@ export class MutuelleFormComponent implements OnInit {
         if (provinceId && provinceId !== '') {
             this.filterCommunesByProvince(provinceId);
         } else {
-            // Si aucune province sÃ©lectionnÃ©e, vider les communes
+            // Si aucune province sélectionnée, vider les communes
             this.filteredCommunes.set([]);
         }
         
-        // RÃ©initialiser la sÃ©lection de commune
+        // Réinitialiser la sélection de commune
         this.mutuelleForm.patchValue({
             communeId: ''
         }, { emitEvent: false });
         
-        // RÃ©initialiser les signaux de recherche et dropdown
+        // Réinitialiser les signaux de recherche et dropdown
         this.searchCommune.set('');
         this.showCommuneDropdown.set(false);
         
@@ -550,7 +550,7 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * Filtre les provinces en fonction de la rÃ©gion sÃ©lectionnÃ©e
+     * Filtre les provinces en fonction de la région sélectionnée
      */
     private filterProvincesByRegion(regionId: string) {
         const filtered = this.provinces.filter(p => p.region?.id === regionId).sort((a, b) => a.nom.localeCompare(b.nom));
@@ -558,14 +558,14 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * Filtre les communes en fonction de la province sÃ©lectionnÃ©e
+     * Filtre les communes en fonction de la province sélectionnée
      */
     private filterCommunesByProvince(provinceId: string) {
         const filtered = this.communes.filter(c => c.province?.id === provinceId).sort((a, b) => a.nom.localeCompare(b.nom));
         this.filteredCommunes.set(filtered);
     }
 
-    // ========== MÃ‰THODES POUR SEARCHABLE SELECTS ==========
+    // ========== MéTHODES POUR SEARCHABLE SELECTS ==========
 
     onSearchInput(signal: any, event: any) {
         const value = (event.target as HTMLInputElement)?.value || '';
@@ -672,13 +672,13 @@ export class MutuelleFormComponent implements OnInit {
         return structure ? `${structure.sigle} - ${structure.raisonSociale}` : '';
     }
 
-    // ========== MÃ‰THODES POUR INITIATIVES ==========
+    // ========== MéTHODES POUR INITIATIVES ==========
 
     /**
      * Configure le formulaire en fonction du type d'initiative
      */
     setupInitiativeForm() {
-        // RÃ©initialiser le groupe de formulaire avec les contrÃ´les appropriÃ©s au type
+        // Réinitialiser le groupe de formulaire avec les contrÃ´les appropriés au type
         if (this.initiativeType === 'MUTUELLE') {
             this.mutuelleForm = this.fb.group({
                 code: [{ value: '', disabled: true }, Validators.required],
@@ -702,13 +702,13 @@ export class MutuelleFormComponent implements OnInit {
                 structureAccompagnementId: ['']
             });
             
-            // Charger les donnÃ©es rÃ©fÃ©rentiels pour MUTUELLE
+            // Charger les données référentiels pour MUTUELLE
             this.loadRegions();
             this.loadProvinces();
             this.loadCommunes();
             this.loadStructures();
             
-            // Setup des Ã©couteurs de changement
+            // Setup des écouteurs de changement
             this.setupMutuelleListeners();
         } else if (this.initiativeType === 'FEDERATION') {
             this.mutuelleForm = this.fb.group({
@@ -743,30 +743,30 @@ export class MutuelleFormComponent implements OnInit {
                 numeroArrete: ['']
             });
             
-            // Charger les donnÃ©es rÃ©fÃ©rentiels pour UNION
+            // Charger les données référentiels pour UNION
             this.loadRegions();
             this.loadFederations();
             
-            // Setup des Ã©couteurs de changement
+            // Setup des écouteurs de changement
             this.setupUnionListeners();
         }
     }
 
     /**
-     * Setup des Ã©couteurs pour les initiatives MUTUELLE
+     * Setup des écouteurs pour les initiatives MUTUELLE
      */
     setupMutuelleListeners() {
-        // Ã‰couter les changements de rÃ©gion
+        // écouter les changements de région
         this.mutuelleForm.get('regionId')?.valueChanges.subscribe((regionId) => {
             this.onRegionChange(regionId);
         });
 
-        // Ã‰couter les changements de province
+        // écouter les changements de province
         this.mutuelleForm.get('provinceId')?.valueChanges.subscribe((provinceId) => {
             this.onProvinceChange(provinceId);
         });
 
-        // Ã‰couter les changements de "estAgreee" pour gÃ©rer le champ code et les types disponibles
+        // écouter les changements de "estAgreee" pour gérer le champ code et les types disponibles
         this.mutuelleForm.get('estAgreee')?.valueChanges.subscribe((estAgreee) => {
             const codeControl = this.mutuelleForm.get('code');
             
@@ -784,14 +784,14 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * Setup des Ã©couteurs pour les initiatives UNION
+     * Setup des écouteurs pour les initiatives UNION
      */
     setupUnionListeners() {
-        // Les Ã©couteurs spÃ©cifiques Ã  UNION si nÃ©cessaire
+        // Les écouteurs spécifiques Ã  UNION si nécessaire
     }
 
     /**
-     * Charge les fÃ©dÃ©rations (pour les UNION)
+     * Charge les fédérations (pour les UNION)
      */
     loadFederations() {
         this.initiativeMutuelleService.getAllFederations().subscribe({
@@ -807,7 +807,7 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * Charge l'initiative d'un type spÃ©cifique
+     * Charge l'initiative d'un type spécifique
      */
     loadInitiative(id: string, type: string) {
         this.loading = true;
@@ -826,11 +826,11 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * Remplit le formulaire avec les donnÃ©es de l'initiative
+     * Remplit le formulaire avec les données de l'initiative
      */
     loadInitiativeDataIntoForm(initiative: any, type: string) {
         if (type === 'MUTUELLE') {
-            // Filtrer les provinces et communes si nÃ©cessaire
+            // Filtrer les provinces et communes si nécessaire
             if (initiative.region?.id) {
                 this.filterProvincesByRegion(initiative.region.id);
             }
@@ -878,7 +878,7 @@ export class MutuelleFormComponent implements OnInit {
                 numeroArrete: initiative.numeroArrete || ''
             }, { emitEvent: false });
         } else if (type === 'UNION') {
-            // Filtrer les provinces si nÃ©cessaire
+            // Filtrer les provinces si nécessaire
             if (initiative.region?.id) {
                 this.filterProvincesByRegion(initiative.region.id);
             }
@@ -901,7 +901,7 @@ export class MutuelleFormComponent implements OnInit {
     }
 
     /**
-     * PrÃ©pare le payload d'envoi selon le type d'initiative
+     * Prépare le payload d'envoi selon le type d'initiative
      */
     buildInitiativePayload(formValue: any, type: string): any {
         if (type === 'MUTUELLE') {

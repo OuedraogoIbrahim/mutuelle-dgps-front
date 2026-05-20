@@ -81,7 +81,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
     assignationLoading = signal(false);
     selectedAssignations: AssignationRequest[] = [];
 
-    // VÃ©rifier si l'utilisateur est secrÃ©tariat COTEMS
+    // Vérifier si l'utilisateur est secrétariat COTEMS
     isSecretariatCotems = computed(() => {
         const currentUser = this.authService.getCurrentUser();
         return currentUser?.role?.nom === 'SECRETARIAT_COTEMS';
@@ -94,7 +94,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
     typeDocumentLabels = TYPE_DOCUMENT_LABELS;
 
     ngOnInit() {
-        // DÃ©terminer le type Ã  partir de l'URL
+        // Déterminer le type Ã  partir de l'URL
         const url = this.activatedRoute.snapshot.url;
         if (url.length > 1) {
             if (url[1].path === 'federations') {
@@ -133,7 +133,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
                 this.loading.set(false);
                 setTimeout(() => createIcons({ icons }), 50);
                 
-                // Charger les assignations si secrÃ©tariat
+                // Charger les assignations si secrétariat
                 if (this.isSecretariatCotems()) {
                     this.loadAssignations();
                 }
@@ -165,7 +165,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
         this.showAssignationModal.set(true);
         this.loadUtilisateursCotems();
         
-        // PrÃ©-remplir avec les assignations existantes
+        // Pré-remplir avec les assignations existantes
         const currentAssignations = this.assignations();
         this.selectedAssignations = currentAssignations.map(a => ({
             userId: a.utilisateurCotems.id,
@@ -251,12 +251,12 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
     peutAssigner(): boolean {
         const demande = this.demande();
         if (!demande) return false;
-        // Impossible d'assigner si la demande est dÃ©jÃ  approuvÃ©e, rejetÃ©e ou terminÃ©e
+        // Impossible d'assigner si la demande est déjÃ  approuvée, rejetée ou terminée
         return demande.statut !== 'APPROUVEE' && demande.statut !== 'REJETEE' && demande.statut !== 'TERMINEE';
     }
 
     toggleResponsableSynthese(userId: string) {
-        // Seul un utilisateur peut Ãªtre responsable de la synthÃ¨se
+        // Seul un utilisateur peut Ãªtre responsable de la synthèse
         this.selectedAssignations.forEach(a => {
             a.peutFaireSynthese = a.userId === userId;
         });
@@ -272,26 +272,26 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
-        // Validation : documents autorisÃ©s requis si accÃ¨s non complet
+        // Validation : documents autorisés requis si accès non complet
         const invalidAssignations = this.selectedAssignations.filter(
             a => !a.accesTousDocuments && a.documentsAutorises.length === 0
         );
         if (invalidAssignations.length > 0) {
-            this.error.set('Veuillez autoriser au moins un document pour les utilisateurs sans accÃ¨s complet');
+            this.error.set('Veuillez autoriser au moins un document pour les utilisateurs sans accès complet');
             return;
         }
 
-        // Validation : un responsable de synthÃ¨se requis
+        // Validation : un responsable de synthèse requis
         const responsable = this.selectedAssignations.find(a => a.peutFaireSynthese);
         if (!responsable) {
-            this.error.set('Veuillez dÃ©signer un responsable de la synthÃ¨se');
+            this.error.set('Veuillez désigner un responsable de la synthèse');
             return;
         }
 
         this.assignationLoading.set(true);
         const payload = { assignations: this.selectedAssignations };
         
-        // Utiliser PUT si des assignations existent dÃ©jÃ , POST sinon
+        // Utiliser PUT si des assignations existent déjÃ , POST sinon
         const request = this.assignations().length > 0
             ? this.assignationService.modifierAssignations(this.id(), payload)
             : this.assignationService.assignerDossier(this.id(), payload);
@@ -301,7 +301,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
                 this.assignations.set(assignations);
                 this.assignationLoading.set(false);
                 this.showAssignationModal.set(false);
-                this.actionSuccess.set('Assignations enregistrÃ©es avec succÃ¨s');
+                this.actionSuccess.set('Assignations enregistrées avec succès');
                 setTimeout(() => this.actionSuccess.set(''), 3000);
             },
             error: (err) => {
@@ -320,7 +320,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
         this.assignationService.retirerAssignation(assignationId).subscribe({
             next: () => {
                 this.loadAssignations();
-                this.actionSuccess.set('Assignation retirÃ©e avec succÃ¨s');
+                this.actionSuccess.set('Assignation retirée avec succès');
                 setTimeout(() => this.actionSuccess.set(''), 3000);
             },
             error: (err) => {
@@ -334,7 +334,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
         this.actionLoading.set(true);
         this.demandeService.approuver(this.id()).subscribe({
             next: () => {
-                this.actionSuccess.set('Demande approuvÃ©e avec succÃ¨s. La mutuelle a Ã©tÃ© crÃ©Ã©e.');
+                this.actionSuccess.set('Demande approuvée avec succès. La mutuelle a été créée.');
                 this.actionLoading.set(false);
                 this.loadDemande();
             },
@@ -352,7 +352,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
         this.actionLoading.set(true);
         this.demandeService.rejeter(this.id(), this.motifRejet).subscribe({
             next: () => {
-                this.actionSuccess.set('Demande rejetÃ©e.');
+                this.actionSuccess.set('Demande rejetée.');
                 this.showRejectModal.set(false);
                 this.actionLoading.set(false);
                 this.loadDemande();
@@ -371,7 +371,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
         this.actionLoading.set(true);
         this.demandeService.marquerDocumentsIncomplets(this.id(), this.commentaireDocuments).subscribe({
             next: () => {
-                this.actionSuccess.set('Demande marquÃ©e comme documents incomplets.');
+                this.actionSuccess.set('Demande marquée comme documents incomplets.');
                 this.showDocsIncompletsModal.set(false);
                 this.actionLoading.set(false);
                 this.loadDemande();
@@ -423,7 +423,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
     viewDocument(documentId: string) {
         this.selectedDocumentId = documentId;
         
-        // LibÃ©rer l'ancienne URL si elle existe
+        // Libérer l'ancienne URL si elle existe
         if (this.pdfUrl) {
             URL.revokeObjectURL(this.pdfUrl);
         }
@@ -453,7 +453,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
                 window.URL.revokeObjectURL(url);
             },
             error: (err: any) => {
-                const errorMessage = err.error?.message || 'Erreur lors du tÃ©lÃ©chargement du document';
+                const errorMessage = err.error?.message || 'Erreur lors du téléchargement du document';
                 this.error.set(errorMessage);
                 this.cdr.detectChanges();
             }
@@ -469,7 +469,7 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
     // Gestion du casier judiciaire des membres
     previsualiserCasierMembre(urlCasier: string) {
         if (urlCasier) {
-            // VÃ©rifier et corriger l'URL si nÃ©cessaire (enlever les doubles //)
+            // Vérifier et corriger l'URL si nécessaire (enlever les doubles //)
             let urlComplet = urlCasier;
             if (!urlComplet.startsWith('http://') && !urlComplet.startsWith('https://')) {
                 urlComplet = 'http://' + urlComplet;
@@ -488,10 +488,10 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
             }
             urlComplet = urlComplet.replace(/([^:]\/)\/+/g, '$1');
             
-            // TÃ©lÃ©charger via fetch avec blob
+            // Télécharger via fetch avec blob
             fetch(urlComplet)
                 .then(response => {
-                    if (!response.ok) throw new Error('Erreur lors du tÃ©lÃ©chargement');
+                    if (!response.ok) throw new Error('Erreur lors du téléchargement');
                     return response.blob();
                 })
                 .then(blob => {
@@ -505,13 +505,13 @@ export class DemandeAgrementDetail implements OnInit, AfterViewInit, OnDestroy {
                     window.URL.revokeObjectURL(blobUrl);
                 })
                 .catch(err => {
-                    this.error.set('Erreur lors du tÃ©lÃ©chargement du fichier');
+                    this.error.set('Erreur lors du téléchargement du fichier');
                 });
         }
     }
 
     ngOnDestroy() {
-        // LibÃ©rer l'URL object lors de la destruction du composant
+        // Libérer l'URL object lors de la destruction du composant
         if (this.pdfUrl) {
             URL.revokeObjectURL(this.pdfUrl);
         }

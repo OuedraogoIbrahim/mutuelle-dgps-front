@@ -19,7 +19,7 @@ export class RimsDetailComponent implements OnInit, AfterViewInit {
     sourceLabels = SOURCE_LABELS;
 
     ngOnInit() {
-        // RÃ©cupÃ©rer les donnÃ©es depuis l'Ã©tat de navigation
+        // Récupérer les données depuis l'état de navigation
         const navigation = this.router.getCurrentNavigation();
         const state = navigation?.extras?.state || history.state;
 

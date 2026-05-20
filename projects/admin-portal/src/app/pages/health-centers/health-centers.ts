@@ -35,7 +35,7 @@ export class HealthCentersComponent implements OnInit {
                 this.loading = false;
             },
             error: (err: any) => {
-                this.error = 'Erreur lors du chargement des centres de santÃ©';
+                this.error = 'Erreur lors du chargement des centres de santé';
                 this.loading = false;
                 this.healthCenters = [];
             }
@@ -59,10 +59,10 @@ export class HealthCentersComponent implements OnInit {
             next: () => {
                 this.loadHealthCenters();
                 this.closeModals();
-                this.notificationService.success('Centre de santÃ© supprimÃ© avec succÃ¨s');
+                this.notificationService.success('Centre de santé supprimé avec succès');
             },
             error: (err: any) => {
-                this.notificationService.error('Erreur lors de la suppression du centre de santÃ©');
+                this.notificationService.error('Erreur lors de la suppression du centre de santé');
             }
         });
     }

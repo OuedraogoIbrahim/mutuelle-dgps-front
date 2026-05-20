@@ -66,7 +66,7 @@ export class StatistiquesMutuelleComponent implements OnInit {
     });
   }
 
-  // MÃ©thodes pour searchable select mutuelle
+  // Méthodes pour searchable select mutuelle
   selectMutuelle(mutuelle: any) {
     this.selectedMutuelleId.set(mutuelle.id);
     this.searchMutuelle.set('');
@@ -87,7 +87,7 @@ export class StatistiquesMutuelleComponent implements OnInit {
     return mutuelle?.nom || '';
   }
 
-  // MÃ©thode utilitaire pour formater les montants
+  // Méthode utilitaire pour formater les montants
   formatMontant(montant: number): string {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
@@ -96,7 +96,7 @@ export class StatistiquesMutuelleComponent implements OnInit {
     }).format(montant);
   }
 
-  // MÃ©thode pour formater les pourcentages
+  // Méthode pour formater les pourcentages
   calculerPourcentage(valeur: number, total: number): number {
     if (total === 0) return 0;
     return Math.round((valeur / total) * 100);

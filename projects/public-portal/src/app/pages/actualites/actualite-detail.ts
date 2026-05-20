@@ -41,7 +41,7 @@ export class ActualiteDetailComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set('ActualitÃ© non trouvÃ©e');
+        this.error.set('Actualité non trouvée');
         this.loading.set(false);
       }
     });
@@ -50,7 +50,7 @@ export class ActualiteDetailComponent implements OnInit {
   loadRelatedActualites(mutuelleId: string) {
     this.actualitesService.getActualitesByMutuelle(mutuelleId, 0, 3).subscribe({
       next: (response) => {
-        // Filtrer pour exclure l'actualitÃ© courante
+        // Filtrer pour exclure l'actualité courante
         const related = response.content.filter(a => a.id !== this.actualite()?.id);
         this.relatedActualites.set(related.slice(0, 2));
       },

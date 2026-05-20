@@ -17,7 +17,7 @@ export class BordereauxList implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private bordereauService = inject(BordereauService);
 
-  // DonnÃ©es
+  // Données
   bordereaux = signal<Bordereau[]>([]);
   mutuelles = signal<Mutuelle[]>([]);
   isLoading = signal(false);
@@ -46,7 +46,7 @@ export class BordereauxList implements OnInit, AfterViewInit {
   protected readonly Math = Math;
 
   ngOnInit(): void {
-    // RÃ©cupÃ©rer le mutuelleId depuis les query params si prÃ©sent
+    // Récupérer le mutuelleId depuis les query params si présent
     const mutuelleId = this.route.snapshot.queryParams['mutuelleId'];
     if (mutuelleId) {
       this.selectedMutuelleId.set(mutuelleId);

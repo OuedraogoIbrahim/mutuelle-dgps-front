@@ -63,8 +63,8 @@ export class MutuelleDetailsComponent implements OnInit {
             next: (updated) => {
                 this.mutuelle = updated;
                 this.closeToggleModal();
-                const newStatut = updated.statut === 'ACTIVE' ? 'activÃ©e' : 'dÃ©sactivÃ©e';
-                this.notificationService.success(`Mutuelle ${newStatut} avec succÃ¨s`);
+                const newStatut = updated.statut === 'ACTIVE' ? 'activée' : 'désactivée';
+                this.notificationService.success(`Mutuelle ${newStatut} avec succès`);
                 this.cdr.detectChanges();
             },
             error: (err: any) => {

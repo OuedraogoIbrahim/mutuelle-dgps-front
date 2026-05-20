@@ -57,7 +57,7 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Charge la liste des mutuelles pour le filtre (mÃªme logique que les actes mÃ©dicaux)
+   * Charge la liste des mutuelles pour le filtre (mÃªme logique que les actes médicaux)
    */
   loadMutuelles(): void {
     this.acteMedicalService.getMutuelles().subscribe({
@@ -94,7 +94,7 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
       this.pageSize()
     ).subscribe({
       next: (response) => {
-        console.log('âœ… DÃ©tail conventions:', response.data?.map((c: Convention) => ({
+        console.log('âœ… Détail conventions:', response.data?.map((c: Convention) => ({
           id: c.id,
           reference: c.reference,
           fichierConvention: c.fichierConvention,
@@ -115,9 +115,9 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
         if (error.status === 0) {
           message = 'Le serveur backend n\'est pas accessible.';
         } else if (error.status === 404) {
-          message = 'Endpoint API non trouvÃ©.';
+          message = 'Endpoint API non trouvé.';
         } else if (error.status === 401 || error.status === 403) {
-          message = 'AccÃ¨s non autorisÃ©. Veuillez vous reconnecter.';
+          message = 'Accès non autorisé. Veuillez vous reconnecter.';
         } else if (error.error?.message) {
           message = error.error.message;
         }
@@ -137,7 +137,7 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * RÃ©initialise tous les filtres
+   * Réinitialise tous les filtres
    */
   resetFilters(): void {
     this.selectedStatut.set('ACTIVE');
@@ -170,7 +170,7 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * TÃ©lÃ©charge le document PDF d'une convention
+   * Télécharge le document PDF d'une convention
    */
   downloadDocument(convention: Convention): void {
     if (!convention.fichierConvention) {
@@ -189,7 +189,7 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
         URL.revokeObjectURL(url);
       },
       error: (error) => {
-        alert('Erreur lors du tÃ©lÃ©chargement du document');
+        alert('Erreur lors du téléchargement du document');
       }
     });
   }
@@ -230,17 +230,17 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
         );
         this.conventions.set(updatedConventions);
         
-        const action = updatedConvention.estActif ? 'activÃ©e' : 'dÃ©sactivÃ©e';
-        const message = `La convention "${updatedConvention.reference}" a Ã©tÃ© ${action} avec succÃ¨s`;
+        const action = updatedConvention.estActif ? 'activée' : 'désactivée';
+        const message = `La convention "${updatedConvention.reference}" a été ${action} avec succès`;
         this.successMessage.set(message);
         this.errorMessage.set(null);
         
-        // Cacher le message aprÃ¨s 3 secondes
+        // Cacher le message après 3 secondes
         setTimeout(() => this.successMessage.set(null), 3000);
         setTimeout(() => createIcons({ icons }), 0);
       },
       error: (err) => {
-        // GÃ¨re les diffÃ©rentes structures d'erreur du backend
+        // Gère les différentes structures d'erreur du backend
         let errorMessage = 'Erreur lors du changement de statut de la convention';
         
         if (err.error?.message) {
@@ -254,7 +254,7 @@ export class ConventionsListComponent implements OnInit, AfterViewInit {
         this.errorMessage.set(errorMessage);
         this.successMessage.set(null);
         
-        // Cacher le message aprÃ¨s 5 secondes
+        // Cacher le message après 5 secondes
         setTimeout(() => this.errorMessage.set(null), 5000);
       }
     });

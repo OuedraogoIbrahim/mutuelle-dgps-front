@@ -18,7 +18,7 @@ export class ConventionDetail implements OnInit, AfterViewInit {
     private router = inject(Router);
     private notificationService = inject(NotificationService);
 
-    // Signaux pour gÃ©rer l'Ã©tat
+    // Signaux pour gérer l'état
     convention = signal<Convention | null>(null);
     isLoading = signal(true);
     isDownloading = signal(false);
@@ -37,7 +37,7 @@ export class ConventionDetail implements OnInit, AfterViewInit {
     }
 
     /**
-     * Charge les dÃ©tails de la convention
+     * Charge les détails de la convention
      */
     loadConvention(): void {
         this.isLoading.set(true);
@@ -68,7 +68,7 @@ export class ConventionDetail implements OnInit, AfterViewInit {
     }
 
     /**
-     * TÃ©lÃ©charge le document de la convention
+     * Télécharge le document de la convention
      */
     downloadDocument(): void {
         const conv = this.convention();
@@ -95,12 +95,12 @@ export class ConventionDetail implements OnInit, AfterViewInit {
                 
                 this.isDownloading.set(false);
                 setTimeout(() => {
-                    this.notificationService.success('Document tÃ©lÃ©chargÃ© avec succÃ¨s');
+                    this.notificationService.success('Document téléchargé avec succès');
                 });
             },
             error: (error) => {
                 this.isDownloading.set(false);
-                const errorMessage = error.error?.error || 'Erreur lors du tÃ©lÃ©chargement du document';
+                const errorMessage = error.error?.error || 'Erreur lors du téléchargement du document';
                 setTimeout(() => {
                     this.notificationService.error(errorMessage);
                 });
@@ -137,7 +137,7 @@ export class ConventionDetail implements OnInit, AfterViewInit {
     }
 
     /**
-     * Formatte un nombre avec 2 dÃ©cimales
+     * Formatte un nombre avec 2 décimales
      */
     formatPercentage(value: number): string {
         return value.toFixed(1);

@@ -54,7 +54,7 @@ export class RegionFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de charger la rÃ©gion.';
+                this.error = err.error?.message || 'Impossible de charger la région.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -83,13 +83,13 @@ export class RegionFormComponent implements OnInit {
             this.regionService.updateRegion(this.regionId, updateData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('RÃ©gion modifiÃ©e avec succÃ¨s');
+                    this.notificationService.success('Région modifiée avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/regions']);
                     }, 1000);
                 },
                 error: (err) => {
-                    this.error = err.error?.message || 'Impossible de modifier la rÃ©gion.';
+                    this.error = err.error?.message || 'Impossible de modifier la région.';
                     this.notificationService.error(this.error);
                     this.saving = false;
                     this.cdr.detectChanges();
@@ -105,13 +105,13 @@ export class RegionFormComponent implements OnInit {
             this.regionService.createRegion(createData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('RÃ©gion crÃ©Ã©e avec succÃ¨s');
+                    this.notificationService.success('Région créée avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/regions']);
                     }, 1000);
                 },
                 error: (err) => {
-                    this.error = err.error?.message || 'Impossible de crÃ©er la rÃ©gion.';
+                    this.error = err.error?.message || 'Impossible de créer la région.';
                     this.notificationService.error(this.error);
                     this.saving = false;
                     this.cdr.detectChanges();

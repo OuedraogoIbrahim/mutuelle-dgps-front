@@ -141,7 +141,7 @@ export class ConventionService {
     }
 
     downloadConventionFile(conventionId: string): Observable<Blob> {
-        // Utilise l'endpoint sÃ©curisÃ© pour tÃ©lÃ©charger le fichier
+        // Utilise l'endpoint sécurisé pour télécharger le fichier
         return this.http.get(`${this.baseUrl}/${conventionId}/fichier`, {
             responseType: 'blob'
         });

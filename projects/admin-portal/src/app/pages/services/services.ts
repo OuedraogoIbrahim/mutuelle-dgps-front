@@ -168,11 +168,11 @@ export class ServicesComponent implements OnInit {
       },
       error: (err) => {
         if (err.status === 409) {
-          this.deleteWarning = 'Ce service ne peut pas Ãªtre supprimÃ© car il est utilisÃ© par des packs ou des prestations.';
+          this.deleteWarning = 'Ce service ne peut pas Ãªtre supprimé car il est utilisé par des packs ou des prestations.';
         } else if (err.status === 400) {
-          this.deleteWarning = 'RequÃªte invalide. Veuillez vÃ©rifier les donnÃ©es.';
+          this.deleteWarning = 'RequÃªte invalide. Veuillez vérifier les données.';
         } else if (err.status === 403) {
-          this.deleteWarning = 'Vous n\'avez pas les permissions nÃ©cessaires pour supprimer ce service.';
+          this.deleteWarning = 'Vous n\'avez pas les permissions nécessaires pour supprimer ce service.';
         } else {
           this.deleteWarning = 'Erreur lors de la suppression du service.';
         }

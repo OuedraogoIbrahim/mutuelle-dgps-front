@@ -185,7 +185,7 @@ export class PacksSoinsList implements AfterViewInit {
 
         this.packService.deletePack(id).subscribe({
             next: () => {
-                this.notificationService.success('Pack de soins supprimÃ© avec succÃ¨s');
+                this.notificationService.success('Pack de soins supprimé avec succès');
                 if (this.editId() === id) {
                     this.resetForm();
                 }
@@ -208,10 +208,10 @@ export class PacksSoinsList implements AfterViewInit {
     }
 
     toggleStatut(pack: PackMutuelle) {
-        const action = pack.statut === 'ACTIVE' ? 'dÃ©sactivÃ©' : 'activÃ©';
+        const action = pack.statut === 'ACTIVE' ? 'désactivé' : 'activé';
         this.packService.toggleStatut(pack.id).subscribe({
             next: () => {
-                this.notificationService.success(`Pack de soins ${action} avec succÃ¨s`);
+                this.notificationService.success(`Pack de soins ${action} avec succès`);
                 this.loadPacks();
             },
             error: (error: any) => {
@@ -241,8 +241,8 @@ export class PacksSoinsList implements AfterViewInit {
         operation.subscribe({
             next: () => {
                 const message = isEdit 
-                    ? 'Pack de soins modifiÃ© avec succÃ¨s' 
-                    : 'Pack de soins crÃ©Ã© avec succÃ¨s';
+                    ? 'Pack de soins modifié avec succès' 
+                    : 'Pack de soins créé avec succès';
                 this.notificationService.success(message);
                 this.resetForm();
                 this.loadPacks();
@@ -251,7 +251,7 @@ export class PacksSoinsList implements AfterViewInit {
             error: (error: any) => {
                 const message = isEdit 
                     ? 'Erreur lors de la modification du pack' 
-                    : 'Erreur lors de la crÃ©ation du pack';
+                    : 'Erreur lors de la création du pack';
                 this.notificationService.error(message);
                 this.isSaving.set(false);
             }
@@ -276,13 +276,13 @@ export class PacksSoinsList implements AfterViewInit {
         const service = this.servicesDisponibles().find(s => s.id === serviceId);
         if (!service) return;
 
-        // VÃ©rifier si le service n'est pas dÃ©jÃ  sÃ©lectionnÃ©
+        // Vérifier si le service n'est pas déjÃ  sélectionné
         if (this.servicesSelectionnes().some(s => s.id === serviceId)) {
-            this.notificationService.error('Ce service est dÃ©jÃ  ajoutÃ© au pack');
+            this.notificationService.error('Ce service est déjÃ  ajouté au pack');
             return;
         }
 
-        // Ajouter le service Ã  la liste des sÃ©lectionnÃ©s
+        // Ajouter le service Ã  la liste des sélectionnés
         this.servicesSelectionnes.update(services => [...services, service]);
 
         // Mettre Ã  jour le formControl
@@ -291,7 +291,7 @@ export class PacksSoinsList implements AfterViewInit {
             serviceIds: [...currentIds, serviceId]
         });
 
-        // RÃ©initialiser la sÃ©lection
+        // Réinitialiser la sélection
         this.serviceSelectionne.set('');
 
         setTimeout(() => {
@@ -314,7 +314,7 @@ export class PacksSoinsList implements AfterViewInit {
     }
 
     retirerService(serviceId: string) {
-        // Retirer le service de la liste des sÃ©lectionnÃ©s
+        // Retirer le service de la liste des sélectionnés
         this.servicesSelectionnes.update(services => services.filter(s => s.id !== serviceId));
 
         // Mettre Ã  jour le formControl

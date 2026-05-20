@@ -67,7 +67,7 @@ export class CentreSanteListComponent implements OnInit {
     loadRegions() {
         this.regionService.getAllRegions().subscribe({
             next: (regions: Region[]) => this.regions.set(regions),
-            error: (err: any) => console.error('Erreur chargement rÃ©gions:', err)
+            error: (err: any) => console.error('Erreur chargement régions:', err)
         });
     }
 
@@ -91,7 +91,7 @@ export class CentreSanteListComponent implements OnInit {
                 this.loading.set(false);
             },
             error: (err) => {
-                this.error.set(err.error?.message || 'Erreur lors du chargement des centres de santÃ©');
+                this.error.set(err.error?.message || 'Erreur lors du chargement des centres de santé');
                 this.loading.set(false);
             }
         });
@@ -162,7 +162,7 @@ export class CentreSanteListComponent implements OnInit {
         }
     }
 
-    // MÃ©thodes pour le select saisissable rÃ©gion
+    // Méthodes pour le select saisissable région
     get filteredRegions(): Region[] {
         const search = this.searchRegion().toLowerCase();
         if (!search) return this.regions();

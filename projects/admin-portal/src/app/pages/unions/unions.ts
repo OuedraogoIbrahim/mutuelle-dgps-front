@@ -73,7 +73,7 @@ export class UnionsComponent implements OnInit {
             next: () => {
                 this.loadUnions();
                 this.closeModals();
-                this.notificationService.success('Union supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Union supprimée avec succès');
             },
             error: (err: any) => {
                 this.notificationService.error('Erreur lors de la suppression de l\'union');

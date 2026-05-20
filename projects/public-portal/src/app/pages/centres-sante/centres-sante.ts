@@ -115,7 +115,7 @@ export class CentresSanteComponent implements OnInit, AfterViewInit {
         return false;
       }
 
-      // Filtre recherche (nom, tÃ©lÃ©phone, email)
+      // Filtre recherche (nom, téléphone, email)
       if (this.searchTerm) {
         const term = this.searchTerm.toLowerCase();
         const matchNom = centre.nom?.toLowerCase().includes(term);
@@ -126,7 +126,7 @@ export class CentresSanteComponent implements OnInit, AfterViewInit {
         }
       }
 
-      // Filtre rÃ©gion
+      // Filtre région
       if (this.selectedRegion && centre.region !== this.selectedRegion) {
         return false;
       }
@@ -146,7 +146,7 @@ export class CentresSanteComponent implements OnInit, AfterViewInit {
         return false;
       }
 
-      // Filtre niveau pyramide (nÃ©cessite recherche du type)
+      // Filtre niveau pyramide (nécessite recherche du type)
       if (this.selectedNiveauPyramide) {
         const type = this.typesCentre.find(t => t.id === centre.typeCentreSanteId);
         if (!type || type.niveau !== this.selectedNiveauPyramide) {

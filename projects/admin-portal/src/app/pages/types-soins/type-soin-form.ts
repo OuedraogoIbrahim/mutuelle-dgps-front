@@ -71,7 +71,7 @@ export class TypeSoinFormComponent implements OnInit {
         if (this.isEditMode && this.typeId) {
             this.typeService.update(this.typeId, this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Type de soin modifiÃ© avec succÃ¨s');
+                    this.notificationService.success('Type de soin modifié avec succès');
                     this.router.navigate(['/types-soins']);
                 },
                 error: (err: any) => {
@@ -82,11 +82,11 @@ export class TypeSoinFormComponent implements OnInit {
         } else {
             this.typeService.create(this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Type de soin crÃ©Ã© avec succÃ¨s');
+                    this.notificationService.success('Type de soin créé avec succès');
                     this.router.navigate(['/types-soins']);
                 },
                 error: (err: any) => {
-                    this.notificationService.error('Erreur lors de la crÃ©ation');
+                    this.notificationService.error('Erreur lors de la création');
                     this.loading = false;
                 }
             });

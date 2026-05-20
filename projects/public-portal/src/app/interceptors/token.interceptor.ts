@@ -8,24 +8,24 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
-    // RÃ©cupÃ©rer le token depuis localStorage
+    // Récupérer le token depuis localStorage
     const token = localStorage.getItem('public_auth_token');
 
-    // Si un token existe ET qu'il est expirÃ©, rediriger vers login
-    // Mais si pas de token du tout, on laisse l'utilisateur accÃ©der aux pages publiques
+    // Si un token existe ET qu'il est expiré, rediriger vers login
+    // Mais si pas de token du tout, on laisse l'utilisateur accéder aux pages publiques
     if (token && authService.isTokenExpired()) {
         
-        // Supprimer les donnÃ©es locales
+        // Supprimer les données locales
         clearLocalStorage();
         authService.clearSession();
         
         // Rediriger vers login
         router.navigate(['/login']);
         
-        return throwError(() => new Error('Token expirÃ©. Veuillez vous reconnecter.'));
+        return throwError(() => new Error('Token expiré. Veuillez vous reconnecter.'));
     }
 
-    // VÃ©rifier si c'est une requÃªte d'authentification
+    // Vérifier si c'est une requÃªte d'authentification
     const isAuthEndpoint = req.url.includes('/auth/login') 
         || req.url.includes('/auth/refresh');
 
@@ -41,13 +41,13 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
 
-            // Si erreur 401 (Unauthorized - token expirÃ© ou invalide)
+            // Si erreur 401 (Unauthorized - token expiré ou invalide)
             if (error.status === 401) {
                 
-                // Supprimer d'abord les donnÃ©es locales
+                // Supprimer d'abord les données locales
                 clearLocalStorage();
                 
-                // Mettre Ã  jour l'Ã©tat du service
+                // Mettre Ã  jour l'état du service
                 authService.clearSession();
                 
                 // Rediriger vers la page de login
@@ -55,7 +55,7 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
                     queryParams: { returnUrl: router.routerState.snapshot.url }
                 });
 
-                return throwError(() => new Error('Session expirÃ©e. Veuillez vous reconnecter.'));
+                return throwError(() => new Error('Session expirée. Veuillez vous reconnecter.'));
             }
 
             return throwError(() => error);

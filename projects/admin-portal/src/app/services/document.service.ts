@@ -29,7 +29,7 @@ export class DocumentService {
     }
 
     /**
-     * RÃ©cupÃ¨re tous les documents
+     * Récupère tous les documents
      */
     getAllDocuments(): Observable<Document[]> {
         return this.http.get<Document[]>(`${this.API_URL}/documents`).pipe(
@@ -38,7 +38,7 @@ export class DocumentService {
     }
 
     /**
-     * RÃ©cupÃ¨re un document par ID
+     * Récupère un document par ID
      */
     getDocumentById(id: string): Observable<Document> {
         return this.http.get<Document>(`${this.API_URL}/documents/${id}`).pipe(
@@ -47,7 +47,7 @@ export class DocumentService {
     }
 
     /**
-     * RÃ©cupÃ¨re les documents par statut
+     * Récupère les documents par statut
      */
     getDocumentsByStatut(statut: StatutDocument): Observable<Document[]> {
         return this.http.get<Document[]>(`${this.API_URL}/documents/statut/${statut}`).pipe(
@@ -56,7 +56,7 @@ export class DocumentService {
     }
 
     /**
-     * RÃ©cupÃ¨re les documents d'un utilisateur
+     * Récupère les documents d'un utilisateur
      */
     getDocumentsByUser(userId: string): Observable<Document[]> {
         return this.http.get<Document[]>(`${this.API_URL}/documents/user/${userId}`).pipe(
@@ -120,7 +120,7 @@ export class DocumentService {
     }
 
     /**
-     * TÃ©lÃ©charge un fichier
+     * Télécharge un fichier
      */
     downloadFile(fileName: string): Observable<Blob> {
         return this.http.get(`${this.API_URL}/documents/download/${fileName}`, {
@@ -131,7 +131,7 @@ export class DocumentService {
     }
 
     /**
-     * Helper pour dÃ©clencher le tÃ©lÃ©chargement dans le navigateur
+     * Helper pour déclencher le téléchargement dans le navigateur
      */
     triggerDownload(fileName: string, originalFileName: string): void {
         this.downloadFile(fileName).subscribe({

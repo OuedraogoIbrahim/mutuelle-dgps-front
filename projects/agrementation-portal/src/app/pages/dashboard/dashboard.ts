@@ -37,11 +37,11 @@ export class DashboardComponent implements OnInit, AfterViewInit {
                 this.stats.set(response.data);
                 this.loading.set(false);
                 
-                // Initialiser les icÃ´nes aprÃ¨s le rendu des donnÃ©es
+                // Initialiser les icÃ´nes après le rendu des données
                 setTimeout(() => createIcons({ icons }), 100);
             },
             error: (err) => {
-                this.error.set('Erreur lors du chargement des donnÃ©es du dashboard');
+                this.error.set('Erreur lors du chargement des données du dashboard');
                 this.loading.set(false);
             }
         });

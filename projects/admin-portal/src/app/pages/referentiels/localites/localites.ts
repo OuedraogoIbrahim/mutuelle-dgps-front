@@ -146,7 +146,7 @@ export class LocalitesComponent implements OnInit {
   }
 
   deleteLocalite(localite: Localite): void {
-    if (confirm(`Voulez-vous vraiment supprimer la localitÃ© "${localite.nom}" ?`)) {
+    if (confirm(`Voulez-vous vraiment supprimer la localité "${localite.nom}" ?`)) {
       this.localiteService.delete(localite.id).subscribe({
         next: () => this.loadLocalites(),
         error: (err) => console.error('Erreur:', err),

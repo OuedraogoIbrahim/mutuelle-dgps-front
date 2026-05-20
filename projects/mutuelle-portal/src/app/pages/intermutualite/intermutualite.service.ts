@@ -29,7 +29,7 @@ export class IntermutualiteService {
   }
 
   /**
-   * RÃ©cupÃ©rer la liste paginÃ©e des conventions
+   * Récupérer la liste paginée des conventions
    */
   getConventions(
     page: number = 0,
@@ -51,7 +51,7 @@ export class IntermutualiteService {
   }
 
   /**
-   * RÃ©cupÃ©rer une convention par ID
+   * Récupérer une convention par ID
    */
   getConventionById(id: string): Observable<ConventionIntermutuelle> {
     return this.http.get<ConventionIntermutuelle>(`${this.baseUrl}/${id}`).pipe(
@@ -64,7 +64,7 @@ export class IntermutualiteService {
   }
 
   /**
-   * CrÃ©er une ou plusieurs conventions (batch)
+   * Créer une ou plusieurs conventions (batch)
    */
   createConventions(request: ConventionCreateRequest): Observable<ConventionCreateResponse> {
     return this.http.post<ConventionCreateResponse>(`${this.baseUrl}`, request).pipe(
@@ -83,7 +83,7 @@ export class IntermutualiteService {
   }
 
   /**
-   * Modifier une convention (seul le crÃ©ateur peut le faire)
+   * Modifier une convention (seul le créateur peut le faire)
    */
   updateConvention(id: string, request: ConventionUpdateRequest): Observable<ConventionIntermutuelle> {
     return this.http.put<ConventionIntermutuelle>(`${this.baseUrl}/${id}`, request).pipe(
@@ -101,7 +101,7 @@ export class IntermutualiteService {
   }
 
   /**
-   * Basculer le statut d'une convention (crÃ©ateur ET partenaire peuvent le faire)
+   * Basculer le statut d'une convention (créateur ET partenaire peuvent le faire)
    */
   toggleConventionStatus(id: string): Observable<ConventionIntermutuelle> {
     return this.http.put<ConventionIntermutuelle>(`${this.baseUrl}/${id}/toggle`, {}).pipe(
@@ -118,7 +118,7 @@ export class IntermutualiteService {
   }
 
   /**
-   * RÃ©cupÃ©rer la liste des mutuelles (endpoint public, sans authentification)
+   * Récupérer la liste des mutuelles (endpoint public, sans authentification)
    */
   getMutuelles(page: number = 0, size: number = 100, nom?: string): Observable<MutuellesListResponse> {
     let params = new HttpParams()

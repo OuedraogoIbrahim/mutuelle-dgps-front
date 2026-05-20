@@ -63,7 +63,7 @@
                 <span class="font-semibold">{{ actualite()?.mutuelleNom }}</span>
             </div>
             <span class="text-slate-400">•</span>
-            <span class="text-slate-300">{{ actualite()?.datePublication | date: 'd MMMM yyyy à HH:mm':'':'fr' }}</span>
+            <span class="text-slate-300">{{ actualite()?.datePublication | date: 'dd/MM/yyyy' }}</span>
         </div>
 
         <!-- Title -->
@@ -107,6 +107,7 @@
                 </div>
             </div>
 
+            @if (actualite()?.mutuelleNom) {
             <!-- Author/Source Card -->
             <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl border border-orange-200 p-8">
                 <div class="flex items-start gap-4">
@@ -122,6 +123,7 @@
                     </div>
                 </div>
             </div>
+        }
 
             <!-- Related Articles -->
             @if (relatedActualites().length > 0) {

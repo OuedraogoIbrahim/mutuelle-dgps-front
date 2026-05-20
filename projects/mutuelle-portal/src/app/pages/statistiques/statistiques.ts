@@ -33,7 +33,7 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
     }
 
     ngAfterViewInit() {
-        // Ne pas initialiser les graphiques ici, ils seront initialisÃ©s aprÃ¨s le chargement des donnÃ©es
+        // Ne pas initialiser les graphiques ici, ils seront initialisés après le chargement des données
     }
 
     loadStats() {
@@ -45,13 +45,13 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
                 next: (response) => {
                     this.stats.set(response);
                     this.loading.set(false);
-                    // Initialiser les graphiques avec un dÃ©lai
+                    // Initialiser les graphiques avec un délai
                     setTimeout(() => {
                         this.initCharts();
                     }, 500);
                 },
                 error: (err) => {
-                    this.error.set('Impossible de charger les statistiques. VÃ©rifiez votre connexion.');
+                    this.error.set('Impossible de charger les statistiques. Vérifiez votre connexion.');
                     this.loading.set(false);
                 }
             });
@@ -72,9 +72,9 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
                 return;
             }
             
-            // ExÃ©cuter en dehors de la zone NgZone pour Ã©viter les dÃ©tections de changement continues
+            // Exécuter en dehors de la zone NgZone pour éviter les détections de changement continues
             this.ngZone.runOutsideAngular(() => {
-                // Initialiser les graphiques avec un dÃ©lai entre chacun
+                // Initialiser les graphiques avec un délai entre chacun
                 setTimeout(() => {
                     this.initCotisationsChart();
                 }, 100);
@@ -171,14 +171,14 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
                 data: {
                     labels: data.adhesions.montantsParMois.map(m => m.nomMois),
                     datasets: [{
-                        label: 'Montant adhÃ©sions',
+                        label: 'Montant adhésions',
                         data: data.adhesions.montantsParMois.map(m => m.montant),
                         backgroundColor: '#06b6d4',
                         borderColor: '#0891b2',
                         borderWidth: 1
                     },
                     {
-                        label: 'Nombre adhÃ©sions',
+                        label: 'Nombre adhésions',
                         data: data.adhesions.montantsParMois.map(m => m.nombre),
                         backgroundColor: '#fbbf24',
                         borderColor: '#f59e0b',
@@ -225,7 +225,7 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
                 data: {
                     labels: data.remboursements.montantsParMois.map(m => m.nomMois),
                     datasets: [{
-                        label: 'Facture non payÃ©e',
+                        label: 'Facture non payée',
                         data: data.remboursements.montantsParMois.map(m => m.aRembouser),
                         borderColor: '#ef4444',
                         backgroundColor: 'rgba(239, 68, 68, 0.1)',
@@ -236,7 +236,7 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
                         pointBackgroundColor: '#ef4444'
                     },
                     {
-                        label: 'Facture payÃ©e',
+                        label: 'Facture payée',
                         data: data.remboursements.montantsParMois.map(m => m.deja_rembourse),
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -292,7 +292,7 @@ export class StatistiquesComponent implements OnInit, AfterViewInit {
                 data: {
                     labels: data.beneficiaires.beneficiairesParMois.map(m => m.nomMois),
                     datasets: [{
-                        label: 'BÃ©nÃ©ficiaires',
+                        label: 'Bénéficiaires',
                         data: data.beneficiaires.beneficiairesParMois.map(m => m.nombre),
                         borderColor: '#3b82f6',
                         backgroundColor: 'rgba(59, 130, 246, 0.2)',

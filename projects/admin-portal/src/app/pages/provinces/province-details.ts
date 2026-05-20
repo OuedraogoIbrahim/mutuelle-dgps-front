@@ -73,7 +73,7 @@ export class ProvinceDetailsComponent implements OnInit {
         this.provinceService.deleteProvince(this.province.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.successMessage = 'Province supprimÃ©e avec succÃ¨s';
+                this.successMessage = 'Province supprimée avec succès';
                 this.cdr.detectChanges();
                 setTimeout(() => {
                     this.showSuccessModal = true;

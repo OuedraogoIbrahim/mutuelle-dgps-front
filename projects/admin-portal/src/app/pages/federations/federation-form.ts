@@ -119,7 +119,7 @@ export class FederationFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de charger la fÃ©dÃ©ration.';
+                this.error = err.error?.message || 'Impossible de charger la fédération.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -139,7 +139,7 @@ export class FederationFormComponent implements OnInit {
         const formValue = this.federationForm.value;
 
         if (this.isEditMode && this.federationId) {
-            // Mode Ã©dition
+            // Mode édition
             const updateData: UpdateFederationDto = {
                 code: formValue.code,
                 nom: formValue.nom,
@@ -162,20 +162,20 @@ export class FederationFormComponent implements OnInit {
             this.federationService.updateFederation(this.federationId, updateData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('FÃ©dÃ©ration modifiÃ©e avec succÃ¨s');
+                    this.notificationService.success('Fédération modifiée avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/federations']);
                     }, 1000);
                 },
                 error: (err) => {
-                    this.error = err.error?.message || 'Impossible de modifier la fÃ©dÃ©ration.';
+                    this.error = err.error?.message || 'Impossible de modifier la fédération.';
                     this.notificationService.error(this.error);
                     this.saving = false;
                     this.cdr.detectChanges();
                 }
             });
         } else {
-            // Mode crÃ©ation
+            // Mode création
             const createData: CreateFederationDto = {
                 code: formValue.code,
                 nom: formValue.nom,
@@ -198,13 +198,13 @@ export class FederationFormComponent implements OnInit {
             this.federationService.createFederation(createData).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.notificationService.success('FÃ©dÃ©ration crÃ©Ã©e avec succÃ¨s');
+                    this.notificationService.success('Fédération créée avec succès');
                     setTimeout(() => {
                         this.router.navigate(['/federations']);
                     }, 1000);
                 },
                 error: (err) => {
-                    this.error = err.error?.message || 'Impossible de crÃ©er la fÃ©dÃ©ration.';
+                    this.error = err.error?.message || 'Impossible de créer la fédération.';
                     this.notificationService.error(this.error);
                     this.saving = false;
                     this.cdr.detectChanges();

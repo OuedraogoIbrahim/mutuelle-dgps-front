@@ -82,7 +82,7 @@ export class RoleFormComponent implements OnInit {
         const formValue = this.roleForm.value;
         
         if (this.isEditMode && this.roleId) {
-            // Mode Ã©dition
+            // Mode édition
             const updateDto: UpdateRoleDto = {
                 nom: formValue.nom,
                 description: formValue.description
@@ -91,7 +91,7 @@ export class RoleFormComponent implements OnInit {
             this.roleService.updateRole(this.roleId, updateDto).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.successMessage = 'RÃ´le modifiÃ© avec succÃ¨s';
+                    this.successMessage = 'RÃ´le modifié avec succès';
                     this.cdr.detectChanges();
                     setTimeout(() => {
                         this.showSuccessModal = true;
@@ -105,7 +105,7 @@ export class RoleFormComponent implements OnInit {
                 }
             });
         } else {
-            // Mode crÃ©ation
+            // Mode création
             const createDto: CreateRoleDto = {
                 nom: formValue.nom,
                 description: formValue.description
@@ -114,7 +114,7 @@ export class RoleFormComponent implements OnInit {
             this.roleService.createRole(createDto).subscribe({
                 next: () => {
                     this.saving = false;
-                    this.successMessage = 'RÃ´le crÃ©Ã© avec succÃ¨s';
+                    this.successMessage = 'RÃ´le créé avec succès';
                     this.cdr.detectChanges();
                     setTimeout(() => {
                         this.showSuccessModal = true;
@@ -122,7 +122,7 @@ export class RoleFormComponent implements OnInit {
                     }, 100);
                 },
                 error: (err: any) => {
-                    this.error = err.error?.message || 'Erreur lors de la crÃ©ation du rÃ´le.';
+                    this.error = err.error?.message || 'Erreur lors de la création du rÃ´le.';
                     this.saving = false;
                     this.cdr.detectChanges();
                 }

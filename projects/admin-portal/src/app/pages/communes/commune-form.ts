@@ -117,13 +117,13 @@ export class CommuneFormComponent implements OnInit {
 
         this.communeService.createCommune(dto).subscribe({
             next: (commune) => {
-                this.notificationService.success('Commune crÃ©Ã©e avec succÃ¨s');
+                this.notificationService.success('Commune créée avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/communes', commune.id]);
                 }, 1000);
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de crÃ©er la commune.';
+                this.error = err.error?.message || 'Impossible de créer la commune.';
                 this.notificationService.error(this.error);
                 this.loading = false;
                 this.cdr.detectChanges();
@@ -142,7 +142,7 @@ export class CommuneFormComponent implements OnInit {
 
         this.communeService.updateCommune(this.communeId, dto).subscribe({
             next: () => {
-                this.notificationService.success('Commune modifiÃ©e avec succÃ¨s');
+                this.notificationService.success('Commune modifiée avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/communes', this.communeId]);
                 }, 1000);
@@ -177,7 +177,7 @@ export class CommuneFormComponent implements OnInit {
             return 'Ce champ est requis';
         }
         if (field.hasError('minlength')) {
-            return 'Minimum 2 caractÃ¨res requis';
+            return 'Minimum 2 caractères requis';
         }
         return '';
     }

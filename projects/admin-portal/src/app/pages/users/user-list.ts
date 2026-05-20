@@ -75,7 +75,7 @@ export class UserListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error.set('Impossible de charger les utilisateurs. VÃ©rifiez votre connexion.');
+                this.error.set('Impossible de charger les utilisateurs. Vérifiez votre connexion.');
                 this.loading.set(false);
                 this.cdr.detectChanges();
             }
@@ -159,11 +159,11 @@ export class UserListComponent implements OnInit {
 
         this.userService.resetPassword(this.userForPassword.id).subscribe({
             next: () => {
-                alert('Mot de passe rÃ©initialisÃ© avec succÃ¨s');
+                alert('Mot de passe réinitialisé avec succès');
                 this.closePasswordModal();
             },
             error: (err) => {
-                alert('Erreur lors de la rÃ©initialisation du mot de passe');
+                alert('Erreur lors de la réinitialisation du mot de passe');
             }
         });
     }

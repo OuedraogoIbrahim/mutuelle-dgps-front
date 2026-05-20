@@ -22,7 +22,7 @@ export class Login implements OnInit {
     error = signal('');
     showPassword = signal(false);
     
-    // SÃ©lection du type d'authentification
+    // Sélection du type d'authentification
     selectedAuthType = signal<AuthType | null>(null);
 
     constructor() {
@@ -33,14 +33,14 @@ export class Login implements OnInit {
     }
 
     ngOnInit() {
-        // Si dÃ©jÃ  connectÃ©, rediriger vers le dashboard
+        // Si déjÃ  connecté, rediriger vers le dashboard
         if (this.authService.isLoggedIn()) {
             this.router.navigate(['/dashboard']);
         }
     }
 
     /**
-     * SÃ©lectionner le type d'authentification
+     * Sélectionner le type d'authentification
      */
     selectAuthType(authType: AuthType) {
         this.selectedAuthType.set(authType);
@@ -90,11 +90,11 @@ export class Login implements OnInit {
     }
 
     /**
-     * Obtenir le label du type d'auth sÃ©lectionnÃ©
+     * Obtenir le label du type d'auth sélectionné
      */
     getAuthTypeLabel(authType: AuthType): string {
         const labels: Record<AuthType, string> = {
-            'federation': 'FÃ©dÃ©ration',
+            'federation': 'Fédération',
             'union': 'Union',
             'structure': 'Structure d\'Appui'
         };

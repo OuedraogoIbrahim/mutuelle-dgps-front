@@ -89,7 +89,7 @@ export class HealthCenterTypesComponent implements OnInit {
         }
 
         // TODO: Implement create/update when backend endpoints are ready
-        this.notificationService.error('FonctionnalitÃ© non implÃ©mentÃ©e - endpoints manquants');
+        this.notificationService.error('Fonctionnalité non implémentée - endpoints manquants');
         this.closeModals();
     }
 
@@ -97,7 +97,7 @@ export class HealthCenterTypesComponent implements OnInit {
         if (!this.currentItem?.id) return;
 
         // TODO: Implement delete when backend endpoint is ready
-        this.notificationService.error('Suppression non implÃ©mentÃ©e - endpoint manquant');
+        this.notificationService.error('Suppression non implémentée - endpoint manquant');
         this.closeModals();
     }
 }

@@ -17,7 +17,7 @@ export class ConventionService {
   }
 
   /**
-   * RÃ©cupÃ¨re la liste des conventions du centre de santÃ©
+   * Récupère la liste des conventions du centre de santé
    */
   getConventions(
     statut: string = 'ACTIVE',
@@ -46,7 +46,7 @@ export class ConventionService {
   }
 
   /**
-   * TÃ©lÃ©charge le document PDF d'une convention
+   * Télécharge le document PDF d'une convention
    */
   downloadDocument(conventionId: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/${conventionId}/document`, {

@@ -62,7 +62,7 @@ export class ServiceFormComponent implements OnInit {
   //       this.cdr.markForCheck();
   //     },
   //     error: (err) => {
-  //       this.error = 'Erreur lors du chargement des catÃ©gories';
+  //       this.error = 'Erreur lors du chargement des catégories';
   //       console.error('Error loading categories:', err);
   //       this.cdr.markForCheck();
   //     }
@@ -136,9 +136,9 @@ export class ServiceFormComponent implements OnInit {
         },
         error: (err) => {
           if (err.status === 409) {
-            this.error = 'Un service avec ce code existe dÃ©jÃ ';
+            this.error = 'Un service avec ce code existe déjÃ ';
           } else {
-            this.error = 'Erreur lors de la crÃ©ation du service';
+            this.error = 'Erreur lors de la création du service';
           }
           this.saving = false;
           this.cdr.markForCheck();

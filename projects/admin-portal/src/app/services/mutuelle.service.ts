@@ -22,7 +22,7 @@ export class MutuelleService {
     private readonly API_URL = inject(API_BASE_URL);
 
     /**
-     * RÃ©cupÃ¨re la liste paginÃ©e des mutuelles
+     * Récupère la liste paginée des mutuelles
      */
     getMutuelles(page: number = 0, size: number = 10, filters?: {regionId?: string, unionId?: string, estAgree?: boolean | string, structureId?: string, code?: string, nom?: string, type?: string}): Observable<PagedResponse<Mutuelle>> {
         let params: any = { page: page.toString(), size: size.toString() };
@@ -58,9 +58,9 @@ export class MutuelleService {
                 }
             }),
             map(response => {
-                // Le serveur enveloppe la rÃ©ponse dans une propriÃ©tÃ© 'data'
+                // Le serveur enveloppe la réponse dans une propriété 'data'
                 const data = response.data || response;
-                // Les stats sont au mÃªme niveau que 'data', pas Ã  l'intÃ©rieur
+                // Les stats sont au mÃªme niveau que 'data', pas Ã  l'intérieur
                 const stats = response.stats;
                 
                 // Combiner data avec stats
@@ -79,7 +79,7 @@ export class MutuelleService {
     }
 
     /**
-     * RÃ©cupÃ¨re toutes les mutuelles sans pagination
+     * Récupère toutes les mutuelles sans pagination
      */
     getAllMutuelles(): Observable<Mutuelle[]> {
         return this.http.get<Mutuelle[]>(`${this.API_URL}/mutuelles/all`).pipe(
@@ -88,7 +88,7 @@ export class MutuelleService {
     }
 
     /**
-     * RÃ©cupÃ¨re une mutuelle par son ID
+     * Récupère une mutuelle par son ID
      */
     getMutuelleById(id: string): Observable<Mutuelle> {
         return this.http.get<Mutuelle>(`${this.API_URL}/mutuelles/${id}`).pipe(
@@ -97,7 +97,7 @@ export class MutuelleService {
     }
 
     /**
-     * CrÃ©e une nouvelle mutuelle
+     * Crée une nouvelle mutuelle
      */
     createMutuelle(dto: CreateMutuelleDto): Observable<Mutuelle> {
         return this.http.post<Mutuelle>(`${this.API_URL}/mutuelles`, dto).pipe(
@@ -123,24 +123,24 @@ export class MutuelleService {
         );
     }
 
-    // ========== RÃ©cupÃ©ration des donnÃ©es pour les dropdowns ==========
+    // ========== Récupération des données pour les dropdowns ==========
 
     /**
-     * RÃ©cupÃ¨re toutes les rÃ©gions
+     * Récupère toutes les régions
      */
     getAllRegions(): Observable<Region[]> {
         return this.http.get<Region[]>(`${this.API_URL}/regions`);
     }
 
     /**
-     * RÃ©cupÃ¨re toutes les provinces
+     * Récupère toutes les provinces
      */
     getAllProvinces(): Observable<Province[]> {
         return this.http.get<Province[]>(`${this.API_URL}/provinces`);
     }
 
     /**
-     * RÃ©cupÃ¨re toutes les communes
+     * Récupère toutes les communes
      */
     getAllCommunes(): Observable<Commune[]> {
         const params = new HttpParams().set('page', '0').set('size', '1000');
@@ -150,7 +150,7 @@ export class MutuelleService {
     }
 
     /**
-     * RÃ©cupÃ¨re toutes les unions
+     * Récupère toutes les unions
      */
     getAllUnions(): Observable<Union[]> {
         const params = new HttpParams().set('page', '0').set('size', '1000');

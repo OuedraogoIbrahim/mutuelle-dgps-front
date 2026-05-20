@@ -74,7 +74,7 @@ export class PrestationsComponent implements OnInit {
       next: () => {
         this.loadPrestations();
         this.notificationService.success(
-          prestation.actif ? 'Prestation dÃ©sactivÃ©e' : 'Prestation activÃ©e'
+          prestation.actif ? 'Prestation désactivée' : 'Prestation activée'
         );
       },
       error: (err: any) => {
@@ -100,7 +100,7 @@ export class PrestationsComponent implements OnInit {
       next: () => {
         this.loadPrestations();
         this.closeModals();
-        this.notificationService.success('Prestation supprimÃ©e avec succÃ¨s');
+        this.notificationService.success('Prestation supprimée avec succès');
       },
       error: (err: any) => {
         this.notificationService.error('Erreur lors de la suppression');
@@ -117,8 +117,8 @@ export class PrestationsComponent implements OnInit {
     const labels: Record<string, string> = {
       'BASE': 'Base',
       'ESSENTIELLE': 'Essentielle',
-      'COMPLEMENTAIRE': 'ComplÃ©mentaire',
-      'SPECIALE': 'SpÃ©ciale'
+      'COMPLEMENTAIRE': 'Complémentaire',
+      'SPECIALE': 'Spéciale'
     };
     return labels[categorie] || categorie;
   }

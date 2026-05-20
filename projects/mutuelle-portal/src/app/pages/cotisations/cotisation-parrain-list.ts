@@ -18,7 +18,7 @@ export class CotisationParrainList implements OnInit, AfterViewInit {
     private adherentService = inject(AdherentAPIService);
     private personneAChargeService = inject(PersonneAChargeService);
 
-    // Signaux pour gÃ©rer l'Ã©tat
+    // Signaux pour gérer l'état
     cotisations = signal<Cotisation[]>([]);
     parrains = signal<Parrain[]>([]);
     adherents = signal<AdherentAPI[]>([]);
@@ -51,7 +51,7 @@ export class CotisationParrainList implements OnInit, AfterViewInit {
     totalPages = signal(0);
     totalElements = signal(0);
 
-    // AnnÃ©es disponibles
+    // Années disponibles
     annees = signal<number[]>([]);
 
     ngOnInit(): void {
@@ -110,7 +110,7 @@ export class CotisationParrainList implements OnInit, AfterViewInit {
         this.isLoading.set(true);
         this.errorMessage.set(null);
 
-        // Appel avec avecParrain=true pour rÃ©cupÃ©rer uniquement les cotisations parrains
+        // Appel avec avecParrain=true pour récupérer uniquement les cotisations parrains
         this.cotisationService
             .getCotisations(
                 this.currentPage(),

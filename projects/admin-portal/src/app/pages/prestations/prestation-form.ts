@@ -41,8 +41,8 @@ export class PrestationFormComponent implements OnInit {
     uniteOptions = [
         { value: 'ACTE', label: 'Acte' },
         { value: 'JOUR', label: 'Jour' },
-        { value: 'SEANCE', label: 'SÃ©ance' },
-        { value: 'UNITE', label: 'UnitÃ©' }
+        { value: 'SEANCE', label: 'Séance' },
+        { value: 'UNITE', label: 'Unité' }
     ];
 
     private prestationService = inject(PrestationService);
@@ -108,7 +108,7 @@ export class PrestationFormComponent implements OnInit {
         if (this.isEditMode && this.prestationId) {
             this.prestationService.update(this.prestationId, this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Prestation modifiÃ©e avec succÃ¨s');
+                    this.notificationService.success('Prestation modifiée avec succès');
                     this.router.navigate(['/prestations']);
                 },
                 error: (err: any) => {
@@ -119,11 +119,11 @@ export class PrestationFormComponent implements OnInit {
         } else {
             this.prestationService.create(this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Prestation crÃ©Ã©e avec succÃ¨s');
+                    this.notificationService.success('Prestation créée avec succès');
                     this.router.navigate(['/prestations']);
                 },
                 error: (err: any) => {
-                    this.notificationService.error('Erreur lors de la crÃ©ation');
+                    this.notificationService.error('Erreur lors de la création');
                     this.loading = false;
                 }
             });

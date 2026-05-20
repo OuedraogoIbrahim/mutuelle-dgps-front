@@ -46,7 +46,7 @@ export class InitiativeMutuelleService {
   constructor() {
   }
 
-  // RÃ©cupÃ©rer la liste paginÃ©e avec filtres (endpoint unifiÃ©)
+  // Récupérer la liste paginée avec filtres (endpoint unifié)
   getInitiativesMutuelles(filters?: {
     type?: string,
     nom?: string,
@@ -67,7 +67,7 @@ export class InitiativeMutuelleService {
     return this.http.get<InitiativesMutuellsListResponse>(`${this.API_URL}`, { params });
   }
 
-  // RÃ©cupÃ©rer la liste paginÃ©e avec recherche avancÃ©e
+  // Récupérer la liste paginée avec recherche avancée
   getInitiativesMutuellSearch(filters?: {
     code?: string,
     nom?: string,
@@ -90,7 +90,7 @@ export class InitiativeMutuelleService {
     return this.http.get<any>(`${this.API_URL}/search`, { params });
   }
 
-  // RÃ©cupÃ©rer une initiative mutualiste par ID avec le type
+  // Récupérer une initiative mutualiste par ID avec le type
   getInitiativeMutuellById(id: string, type: string): Observable<any> {
     return this.http.get<any>(`${this.API_URL}/${id}`, { 
       params: { type }
@@ -109,19 +109,19 @@ export class InitiativeMutuelleService {
     return this.http.delete(`${this.API_URL}/${id}`);
   }
 
-  // CrÃ©er une nouvelle initiative mutualiste avec le type
+  // Créer une nouvelle initiative mutualiste avec le type
   createInitiativeMutuelle(data: any, type: string): Observable<any> {
     return this.http.post<any>(`${this.API_URL}`, data, { 
       params: { type }
     });
   }
 
-  // RÃ©cupÃ©rer toutes les initiatives (non paginÃ©)
+  // Récupérer toutes les initiatives (non paginé)
   getAllInitiativesMutuelles(): Observable<Mutuelle[]> {
     return this.http.get<Mutuelle[]>(`${this.API_URL}/all`);
   }
 
-  // RÃ©cupÃ©rer toutes les fÃ©dÃ©rations
+  // Récupérer toutes les fédérations
   getAllFederations(): Observable<any[]> {
     const url = `${this.apiBaseUrl}/federations`;
     return this.http.get<any>(url).pipe(
@@ -133,7 +133,7 @@ export class InitiativeMutuelleService {
     );
   }
 
-  // RÃ©cupÃ©rer toutes les provinces
+  // Récupérer toutes les provinces
   getAllProvinces(): Observable<Province[]> {
     const url = `${this.apiBaseUrl}/provinces`;
     return this.http.get<Province[]>(url).pipe(
@@ -143,7 +143,7 @@ export class InitiativeMutuelleService {
     );
   }
 
-  // RÃ©cupÃ©rer toutes les communes
+  // Récupérer toutes les communes
   getAllCommunes(): Observable<Commune[]> {
     const url = `${this.apiBaseUrl}/communes`;
     const params = new HttpParams().set('page', '0').set('size', '1000');
@@ -153,7 +153,7 @@ export class InitiativeMutuelleService {
       map(response => {
         let communes = [];
         
-        // VÃ©rifier si c'est une rÃ©ponse paginÃ©e
+        // Vérifier si c'est une réponse paginée
         if (response.content && Array.isArray(response.content)) {
           communes = response.content;
         } else if (Array.isArray(response)) {

@@ -24,7 +24,7 @@ export class DocumentUploadComponent implements OnInit {
     
     currentUser: any = null;
 
-    // Extensions autorisÃ©es selon la documentation
+    // Extensions autorisées selon la documentation
     private readonly ALLOWED_EXTENSIONS = ['pdf'];
     private readonly MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
@@ -58,16 +58,16 @@ export class DocumentUploadComponent implements OnInit {
         const file = input.files[0];
         this.error.set('');
 
-        // VÃ©rifier l'extension
+        // Vérifier l'extension
         const extension = file.name.split('.').pop()?.toLowerCase();
         if (!extension || !this.ALLOWED_EXTENSIONS.includes(extension)) {
-            this.error.set(`Extension de fichier non autorisÃ©e. Extensions autorisÃ©es : ${this.ALLOWED_EXTENSIONS.join(', ')}`);
+            this.error.set(`Extension de fichier non autorisée. Extensions autorisées : ${this.ALLOWED_EXTENSIONS.join(', ')}`);
             this.notificationService.error(this.error());
             input.value = '';
             return;
         }
 
-        // VÃ©rifier la taille
+        // Vérifier la taille
         if (file.size > this.MAX_FILE_SIZE) {
             this.error.set('Le fichier est trop volumineux. Taille maximale : 10 MB');
             this.notificationService.error(this.error());
@@ -79,7 +79,7 @@ export class DocumentUploadComponent implements OnInit {
         this.selectedFileName.set(file.name);
         this.uploadForm.patchValue({ file: file });
 
-        // PrÃ©visualisation pour les images
+        // Prévisualisation pour les images
         if (file.type.startsWith('image/')) {
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -126,12 +126,12 @@ export class DocumentUploadComponent implements OnInit {
             file
         ).subscribe({
             next: (response) => {
-                this.notificationService.success('Document uploadÃ© avec succÃ¨s');
+                this.notificationService.success('Document uploadé avec succès');
                 this.uploading.set(false);
                 this.success.set(true);
                 this.cdr.detectChanges();
                 
-                // Rediriger aprÃ¨s 2 secondes
+                // Rediriger après 2 secondes
                 setTimeout(() => {
                     this.router.navigate(['/documentation']);
                 }, 2000);

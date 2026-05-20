@@ -16,7 +16,7 @@ export class ConventionService {
     private apiUrl = `${environment.apiUrl}/admin/conventions`;
 
     /**
-     * RÃ©cupÃ¨re la liste paginÃ©e des conventions avec filtres
+     * Récupère la liste paginée des conventions avec filtres
      */
     getConventions(params: ConventionSearchParams = {}): Observable<ConventionPageResponse> {
         let httpParams = new HttpParams();
@@ -47,14 +47,14 @@ export class ConventionService {
     }
 
     /**
-     * RÃ©cupÃ¨re les dÃ©tails d'une convention
+     * Récupère les détails d'une convention
      */
     getConventionById(id: string): Observable<Convention> {
         return this.http.get<Convention>(`${this.apiUrl}/${id}`);
     }
 
     /**
-     * TÃ©lÃ©charge le document d'une convention
+     * Télécharge le document d'une convention
      */
     downloadDocument(id: string): Observable<Blob> {
         return this.http.get(`${this.apiUrl}/${id}/document`, {
@@ -63,7 +63,7 @@ export class ConventionService {
     }
 
     /**
-     * TÃ©lÃ©charge le document et lance le tÃ©lÃ©chargement
+     * Télécharge le document et lance le téléchargement
      */
     downloadConventionDocument(id: string, filename: string): void {
         this.downloadDocument(id).subscribe({

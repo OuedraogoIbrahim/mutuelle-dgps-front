@@ -73,7 +73,7 @@ export class CommuneDetailsComponent implements OnInit {
         this.communeService.deleteCommune(this.commune.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.successMessage = 'Commune supprimÃ©e avec succÃ¨s';
+                this.successMessage = 'Commune supprimée avec succès';
                 this.cdr.detectChanges();
                 setTimeout(() => {
                     this.showSuccessModal = true;

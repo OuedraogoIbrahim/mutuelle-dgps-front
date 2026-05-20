@@ -33,7 +33,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.initForm();
     
-    // VÃ©rifier si mode Ã©dition
+    // Vérifier si mode édition
     this.actualiteId = this.route.snapshot.paramMap.get('id');
     if (this.actualiteId) {
       this.isEditMode.set(true);
@@ -61,16 +61,16 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
       next: (actualite) => {
         this.currentActualite.set(actualite);
         
-        // VÃ©rifier si l'actualitÃ© est modifiable (mutuelleId doit Ãªtre null)
+        // Vérifier si l'actualité est modifiable (mutuelleId doit Ãªtre null)
         if (actualite.mutuelleId !== null) {
-          this.notificationService.warning('Cette actualitÃ© appartient Ã  une mutuelle et ne peut pas Ãªtre modifiÃ©e par l\'admin');
+          this.notificationService.warning('Cette actualité appartient Ã  une mutuelle et ne peut pas Ãªtre modifiée par l\'admin');
           this.router.navigate(['/actualites']);
           return;
         }
 
-        // VÃ©rifier le statut
+        // Vérifier le statut
         if (actualite.statut !== 'SOUMIS') {
-          this.notificationService.warning('Seules les actualitÃ©s soumises peuvent Ãªtre modifiÃ©es');
+          this.notificationService.warning('Seules les actualités soumises peuvent Ãªtre modifiées');
           this.router.navigate(['/actualites']);
           return;
         }
@@ -80,7 +80,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
           description: actualite.description
         });
         
-        // DÃ©finir l'URL de prÃ©visualisation si l'image existe
+        // Définir l'URL de prévisualisation si l'image existe
         if (actualite.image) {
           this.imagePreviewUrl.set(actualite.image);
         }
@@ -89,7 +89,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
         setTimeout(() => createIcons({ icons }), 100);
       },
       error: (error) => {
-        this.notificationService.error('Erreur lors du chargement de l\'actualitÃ©');
+        this.notificationService.error('Erreur lors du chargement de l\'actualité');
         this.router.navigate(['/actualites']);
       }
     });
@@ -105,7 +105,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
     this.isSaving.set(true);
 
     if (this.isEditMode()) {
-      // En mode Ã©dition, mettre Ã  jour les donnÃ©es texte
+      // En mode édition, mettre Ã  jour les données texte
       const updateData = {
         titre: this.form.value.titre.trim(),
         description: this.form.value.description.trim()
@@ -113,21 +113,21 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
       
       this.actualiteService.updateActualite(this.actualiteId!, updateData).subscribe({
         next: () => {
-          // Si une nouvelle image a Ã©tÃ© sÃ©lectionnÃ©e, la mettre Ã  jour sÃ©parÃ©ment
+          // Si une nouvelle image a été sélectionnée, la mettre Ã  jour séparément
           if (this.selectedImageFile) {
             this.updateImage();
           } else {
-            this.notificationService.success('ActualitÃ© modifiÃ©e avec succÃ¨s');
+            this.notificationService.success('Actualité modifiée avec succès');
             this.router.navigate(['/actualites']);
           }
         },
         error: (error) => {
-          this.notificationService.error(error.error?.message || 'Erreur lors de la modification de l\'actualitÃ©');
+          this.notificationService.error(error.error?.message || 'Erreur lors de la modification de l\'actualité');
           this.isSaving.set(false);
         }
       });
     } else {
-      // En mode crÃ©ation, utiliser FormData avec l'image
+      // En mode création, utiliser FormData avec l'image
       const formData = new FormData();
       
       const actualiteData = {
@@ -143,11 +143,11 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
       
       this.actualiteService.createActualite(formData).subscribe({
         next: () => {
-          this.notificationService.success('ActualitÃ© crÃ©Ã©e avec succÃ¨s');
+          this.notificationService.success('Actualité créée avec succès');
           this.router.navigate(['/actualites']);
         },
         error: (error) => {
-          this.notificationService.error(error.error?.message || 'Erreur lors de la crÃ©ation de l\'actualitÃ©');
+          this.notificationService.error(error.error?.message || 'Erreur lors de la création de l\'actualité');
           this.isSaving.set(false);
         }
       });
@@ -162,7 +162,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
     
     this.actualiteService.updateActualiteImage(this.actualiteId, formData).subscribe({
       next: () => {
-        this.notificationService.success('ActualitÃ© et image mises Ã  jour avec succÃ¨s');
+        this.notificationService.success('Actualité et image mises Ã  jour avec succès');
         this.router.navigate(['/actualites']);
       },
       error: (error: any) => {
@@ -177,15 +177,15 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
     if (input.files && input.files[0]) {
       const file = input.files[0];
       
-      // VÃ©rifier le type de fichier
+      // Vérifier le type de fichier
       if (!file.type.startsWith('image/')) {
-        this.notificationService.error('Veuillez sÃ©lectionner une image valide');
+        this.notificationService.error('Veuillez sélectionner une image valide');
         return;
       }
       
       this.selectedImageFile = file;
       
-      // CrÃ©er une prÃ©visualisation
+      // Créer une prévisualisation
       const reader = new FileReader();
       reader.onload = (e) => {
         this.imagePreviewUrl.set(e.target?.result as string);
@@ -198,7 +198,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
     this.selectedImageFile = null;
     this.imagePreviewUrl.set(null);
     
-    // RÃ©initialiser l'input file
+    // Réinitialiser l'input file
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInput) {
       fileInput.value = '';
@@ -234,7 +234,7 @@ export class ActualiteFormComponent implements OnInit, AfterViewInit {
     
     if (field?.hasError('maxlength')) {
       const maxLength = field.errors?.['maxlength'].requiredLength;
-      return `Maximum ${maxLength} caractÃ¨res`;
+      return `Maximum ${maxLength} caractères`;
     }
     
     return '';

@@ -37,7 +37,7 @@ export class StatistiquesComponent {
         this.statistics.set(data);
         this.loading.set(false);
         
-        // DÃ©clencher les animations aprÃ¨s que les donnÃ©es soient chargÃ©es
+        // Déclencher les animations après que les données soient chargées
         setTimeout(() => {
           this.animateNumbers();
         }, 300);
@@ -56,7 +56,7 @@ export class StatistiquesComponent {
     if (!this.statistics()) return;
     
     const stats = this.statistics()!;
-    const duration = 1500; // DurÃ©e de l'animation en ms
+    const duration = 1500; // Durée de l'animation en ms
     const steps = 60;
     const stepDuration = duration / steps;
 
@@ -84,7 +84,7 @@ export class StatistiquesComponent {
       stepDuration
     );
 
-    // Animation structures faitiÃ¨res
+    // Animation structures faitières
     this.animateValue(
       this.animatedStructuresFaitieres,
       this.totalStructuresFaitieres,
@@ -100,7 +100,7 @@ export class StatistiquesComponent {
       stepDuration
     );
 
-    // Animation centres de santÃ©
+    // Animation centres de santé
     this.animateValue(
       this.animatedCentresSante,
       this.centresSante,
@@ -118,7 +118,7 @@ export class StatistiquesComponent {
   }
 
   /**
-   * Fonction gÃ©nÃ©rique pour animer une valeur avec overshoot
+   * Fonction générique pour animer une valeur avec overshoot
    */
   private animateValue(
     signal: any,
@@ -127,8 +127,8 @@ export class StatistiquesComponent {
     stepDuration: number
   ) {
     let currentStep = 0;
-    const totalSteps = steps + 20; // Ajouter des Ã©tapes pour le retour
-    const overshoot = 1.3; // 30% de dÃ©passement
+    const totalSteps = steps + 20; // Ajouter des étapes pour le retour
+    const overshoot = 1.3; // 30% de dépassement
 
     const interval = setInterval(() => {
       currentStep++;
@@ -138,7 +138,7 @@ export class StatistiquesComponent {
       let easedValue: number;
 
       if (progress <= steps / totalSteps) {
-        // Phase de dÃ©passement
+        // Phase de dépassement
         easedValue = Math.floor(targetValue * overshoot * progress / (steps / totalSteps));
       } else {
         // Phase de retour Ã  la valeur exacte avec easing
@@ -183,7 +183,7 @@ export class StatistiquesComponent {
   }
 
   /**
-   * Calcule le nombre total de structures faitiÃ¨res (fÃ©dÃ©rations + unions)
+   * Calcule le nombre total de structures faitières (fédérations + unions)
    */
   get totalStructuresFaitieres(): number {
     if (!this.statistics()) return 0;
@@ -192,42 +192,42 @@ export class StatistiquesComponent {
   }
 
   /**
-   * Retourne les mutuelles communautaires agrÃ©Ã©es
+   * Retourne les mutuelles communautaires agréées
    */
   get mutuellesCommunautairesAgreees(): number {
     return this.statistics()?.mutuellesCommunautairesAgreees || 0;
   }
 
   /**
-   * Retourne les mutuelles communautaires non agrÃ©Ã©es
+   * Retourne les mutuelles communautaires non agréées
    */
   get mutuellesCommunautairesNonAgreees(): number {
     return this.statistics()?.mutuellesCommunautairesNonAgreees || 0;
   }
 
   /**
-   * Retourne les mutuelles professionnelles agrÃ©Ã©es
+   * Retourne les mutuelles professionnelles agréées
    */
   get mutuellesProfessionnellesAgreees(): number {
     return this.statistics()?.mutuellesProfessionnellesAgreees || 0;
   }
 
   /**
-   * Retourne les mutuelles professionnelles non agrÃ©Ã©es
+   * Retourne les mutuelles professionnelles non agréées
    */
   get mutuellesProfessionnellesNonAgreees(): number {
     return this.statistics()?.mutuellesProfessionnellesNonAgreees || 0;
   }
 
   /**
-   * Retourne les fÃ©dÃ©rations agrÃ©Ã©es
+   * Retourne les fédérations agréées
    */
   get federationsAgreees(): number {
     return this.statistics()?.federationsAgreees || 0;
   }
 
   /**
-   * Retourne les unions agrÃ©Ã©es
+   * Retourne les unions agréées
    */
   get unionsAgreees(): number {
     return this.statistics()?.unionsAgreees || 0;
@@ -241,7 +241,7 @@ export class StatistiquesComponent {
   }
 
   /**
-   * Retourne les centres de santÃ©
+   * Retourne les centres de santé
    */
   get centresSante(): number {
     return this.statistics()?.centresSante || 0;

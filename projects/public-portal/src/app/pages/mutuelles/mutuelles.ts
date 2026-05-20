@@ -30,7 +30,7 @@ export class Mutuelles implements OnInit {
   error = signal<string | null>(null);
   totalMutuelles = signal(0);
   
-  // Pagination (changÃ©e Ã  10 par page)
+  // Pagination (changée Ã  10 par page)
   currentPage = signal(0);
   pageSize = signal(10);
   totalPages = signal(0);
@@ -73,7 +73,7 @@ export class Mutuelles implements OnInit {
     const search = this.provinceSearch().toLowerCase();
     let provinces = this.provinces();
     
-    // Filtrer par rÃ©gion si une rÃ©gion est sÃ©lectionnÃ©e
+    // Filtrer par région si une région est sélectionnée
     const regionId = this.selectedRegionId();
     if (regionId) {
       provinces = provinces.filter(p => p.region?.id === regionId);
@@ -91,7 +91,7 @@ export class Mutuelles implements OnInit {
     const search = this.communeSearch().toLowerCase();
     let communes = this.communes();
     
-    // Filtrer par province si une province est sÃ©lectionnÃ©e
+    // Filtrer par province si une province est sélectionnée
     const provinceId = this.selectedProvinceId();
     if (provinceId) {
       communes = communes.filter(c => c.province?.id === provinceId);
@@ -146,12 +146,12 @@ export class Mutuelles implements OnInit {
     private router: Router,
     private route: ActivatedRoute
   ) {
-    // Effet pour rÃ©initialiser la province quand la rÃ©gion change
+    // Effet pour réinitialiser la province quand la région change
     effect(() => {
       const regionId = this.selectedRegionId();
       const provinceId = this.selectedProvinceId();
       
-      // Si une province est sÃ©lectionnÃ©e mais qu'elle n'appartient pas Ã  la rÃ©gion sÃ©lectionnÃ©e
+      // Si une province est sélectionnée mais qu'elle n'appartient pas Ã  la région sélectionnée
       if (regionId && provinceId) {
         const province = this.provinces().find(p => p.id === provinceId);
         if (province && province.region?.id !== regionId) {
@@ -160,12 +160,12 @@ export class Mutuelles implements OnInit {
       }
     });
     
-    // Effet pour rÃ©initialiser la commune quand la province change
+    // Effet pour réinitialiser la commune quand la province change
     effect(() => {
       const provinceId = this.selectedProvinceId();
       const communeId = this.selectedCommuneId();
       
-      // Si une commune est sÃ©lectionnÃ©e mais qu'elle n'appartient pas Ã  la province sÃ©lectionnÃ©e
+      // Si une commune est sélectionnée mais qu'elle n'appartient pas Ã  la province sélectionnée
       if (provinceId && communeId) {
         const commune = this.communes().find(c => c.id === communeId);
         if (commune && commune.province?.id !== provinceId) {
@@ -176,7 +176,7 @@ export class Mutuelles implements OnInit {
   }
 
   ngOnInit() {
-    // Charger les rÃ©fÃ©rentiels d'abord
+    // Charger les référentiels d'abord
     this.loadReferentiels();
     
     // Initialiser les filtres depuis les query params
@@ -196,10 +196,10 @@ export class Mutuelles implements OnInit {
   }
 
   loadReferentiels() {
-    // Charger les rÃ©gions
+    // Charger les régions
     this.referentielService.getAllRegions().subscribe({
       next: (response: ReferentielResponse<Region>) => this.regions.set(response.data),
-      error: (err: Error) => console.error('Erreur chargement rÃ©gions:', err)
+      error: (err: Error) => console.error('Erreur chargement régions:', err)
     });
 
     // Charger les provinces
@@ -220,10 +220,10 @@ export class Mutuelles implements OnInit {
       error: (err: Error) => console.error('Erreur chargement unions:', err)
     });
 
-    // Charger les fÃ©dÃ©rations
+    // Charger les fédérations
     this.referentielService.getAllFederations().subscribe({
       next: (response: ReferentielResponse<Federation>) => this.federations.set(response.data),
-      error: (err: Error) => console.error('Erreur chargement fÃ©dÃ©rations:', err)
+      error: (err: Error) => console.error('Erreur chargement fédérations:', err)
     });
   }
 
@@ -317,7 +317,7 @@ export class Mutuelles implements OnInit {
     this.agreeeOnly.set(false);
     this.currentPage.set(0);
     
-    // RÃ©initialiser les recherches dans les filtres
+    // Réinitialiser les recherches dans les filtres
     this.regionSearch.set('');
     this.provinceSearch.set('');
     this.communeSearch.set('');

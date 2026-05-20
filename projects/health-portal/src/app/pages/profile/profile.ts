@@ -57,7 +57,7 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * Validateur personnalisÃ© pour vÃ©rifier que les mots de passe correspondent
+   * Validateur personnalisé pour vérifier que les mots de passe correspondent
    */
   private passwordMatchValidator(group: FormGroup): { [key: string]: any } | null {
     const newPassword = group.get('newPassword');
@@ -110,7 +110,7 @@ export class ProfileComponent implements OnInit {
     this.profileService.updateProfile(this.profileForm.value).subscribe({
       next: (profile: UserProfile) => {
         this.userProfile = profile;
-        this.successMessage = 'Profil mis Ã  jour avec succÃ¨s';
+        this.successMessage = 'Profil mis Ã  jour avec succès';
         this.errorMessage = null;
         this.isSaving = false;
         this.hideMessageAfter(3000);
@@ -118,7 +118,7 @@ export class ProfileComponent implements OnInit {
       error: (error: any) => {
         let errorMessage = 'Erreur lors de la mise Ã  jour du profil';
         if (error.status === 409) {
-          errorMessage = 'Cet email est dÃ©jÃ  utilisÃ©';
+          errorMessage = 'Cet email est déjÃ  utilisé';
         }
         this.errorMessage = errorMessage;
         this.successMessage = null;
@@ -146,7 +146,7 @@ export class ProfileComponent implements OnInit {
 
     this.profileService.changePassword({ oldPassword, newPassword, confirmPassword }).subscribe({
       next: () => {
-        this.successMessage = 'Mot de passe modifiÃ© avec succÃ¨s';
+        this.successMessage = 'Mot de passe modifié avec succès';
         this.errorMessage = null;
         this.passwordForm.reset();
         this.isSaving = false;
@@ -156,7 +156,7 @@ export class ProfileComponent implements OnInit {
 
         let errorMessage = 'Erreur lors du changement de mot de passe';
 
-        // VÃ©rifier si c'est une erreur de validation du backend
+        // Vérifier si c'est une erreur de validation du backend
         if (error.error?.errors && typeof error.error.errors === 'object') {
           const fieldErrors = error.error.errors;
           const errorMessages = Object.values(fieldErrors).filter(msg => typeof msg === 'string');
@@ -164,7 +164,7 @@ export class ProfileComponent implements OnInit {
             errorMessage = errorMessages.join(', ');
           }
         }
-        // VÃ©rifier si c'est une erreur de message gÃ©nÃ©rique
+        // Vérifier si c'est une erreur de message générique
         else if (error.error?.message) {
           errorMessage = error.error.message;
         }
@@ -189,7 +189,7 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * VÃ©rifie si un champ du formulaire est invalide et touchÃ©
+   * Vérifie si un champ du formulaire est invalide et touché
    */
   isFieldInvalid(form: FormGroup, fieldName: string): boolean {
     const field = form.get(fieldName);
@@ -208,7 +208,7 @@ export class ProfileComponent implements OnInit {
     }
     if (field.hasError('minlength')) {
       const minLength = field.errors['minlength'].requiredLength;
-      return `Minimum ${minLength} caractÃ¨res requis`;
+      return `Minimum ${minLength} caractères requis`;
     }
     if (field.hasError('email')) {
       return 'Email invalide';
@@ -220,14 +220,14 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * Retour Ã  la page prÃ©cÃ©dente
+   * Retour Ã  la page précédente
    */
   goBack(): void {
     this.router.navigate(['/dashboard']);
   }
 
   /**
-   * Cache les messages de succÃ¨s/erreur aprÃ¨s un dÃ©lai
+   * Cache les messages de succès/erreur après un délai
    */
   private hideMessageAfter(delayMs: number): void {
     setTimeout(() => {

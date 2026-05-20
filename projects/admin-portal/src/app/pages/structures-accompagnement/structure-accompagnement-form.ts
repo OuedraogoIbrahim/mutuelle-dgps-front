@@ -81,11 +81,11 @@ export class StructureAccompagnementFormComponent implements OnInit {
     this.loading = true;
     this.structureService.createStructure(this.formData).subscribe({
       next: (structure) => {
-        this.notificationService.success('Structure crÃ©Ã©e avec succÃ¨s');
+        this.notificationService.success('Structure créée avec succès');
         this.router.navigate(['/structures-accompagnement']);
       },
       error: (err) => {
-        this.notificationService.error(err.error?.message || 'Erreur lors de la crÃ©ation');
+        this.notificationService.error(err.error?.message || 'Erreur lors de la création');
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -100,7 +100,7 @@ export class StructureAccompagnementFormComponent implements OnInit {
     
     this.structureService.updateStructure(this.structureId, updateDto).subscribe({
       next: (structure) => {
-        this.notificationService.success('Structure mise Ã  jour avec succÃ¨s');
+        this.notificationService.success('Structure mise Ã  jour avec succès');
         this.router.navigate(['/structures-accompagnement', this.structureId]);
       },
       error: (err) => {

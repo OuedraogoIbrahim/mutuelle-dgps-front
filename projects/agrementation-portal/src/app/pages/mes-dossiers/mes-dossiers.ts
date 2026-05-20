@@ -60,7 +60,7 @@ export class MesDossiersComponent implements OnInit, AfterViewInit {
                 setTimeout(() => createIcons({ icons }), 0);
             },
             error: (err) => {
-                this.error.set(err.error?.message || 'Erreur lors du chargement des dossiers assignÃ©s');
+                this.error.set(err.error?.message || 'Erreur lors du chargement des dossiers assignés');
                 this.dossiers.set([]);
                 this.loading.set(false);
             }
@@ -99,9 +99,9 @@ export class MesDossiersComponent implements OnInit, AfterViewInit {
         const libelles: Record<string, string> = {
             'EN_ATTENTE': 'En attente',
             'EN_COURS_TRAITEMENT': 'En cours de traitement',
-            'APPROUVEE': 'ApprouvÃ©e',
-            'REJETEE': 'RejetÃ©e',
-            'ANNULEE': 'AnnulÃ©e'
+            'APPROUVEE': 'Approuvée',
+            'REJETEE': 'Rejetée',
+            'ANNULEE': 'Annulée'
         };
         return libelles[statut] || statut;
     }
@@ -122,7 +122,7 @@ export class MesDossiersComponent implements OnInit, AfterViewInit {
         
         if (total === 0) return [];
         
-        // Toujours afficher la premiÃ¨re page
+        // Toujours afficher la première page
         pages.push(1);
         
         // Afficher les pages autour de la page courante
@@ -132,7 +132,7 @@ export class MesDossiersComponent implements OnInit, AfterViewInit {
             }
         }
         
-        // Toujours afficher la derniÃ¨re page
+        // Toujours afficher la dernière page
         if (total > 1 && !pages.includes(total)) {
             pages.push(total);
         }

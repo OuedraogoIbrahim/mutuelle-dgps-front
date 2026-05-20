@@ -50,10 +50,10 @@ export class ServiceStandardFormComponent implements OnInit {
 
     initForm() {
         this.form = this.fb.group({
-            // code: ['', [Validators.required, Validators.maxLength(50)]], // GÃ©nÃ©rÃ© automatiquement
+            // code: ['', [Validators.required, Validators.maxLength(50)]], // Généré automatiquement
             libelle: ['', [Validators.required, Validators.maxLength(200)]],
             description: [''],
-            // typeServiceId: ['', Validators.required], // CommentÃ© temporairement - optionnel
+            // typeServiceId: ['', Validators.required], // Commenté temporairement - optionnel
             statut: ['ACTIVE', Validators.required]
         });
     }
@@ -78,10 +78,10 @@ export class ServiceStandardFormComponent implements OnInit {
             next: (service) => {
                 this.serviceCode.set(service.code); // Stocker le code pour affichage
                 this.form.patchValue({
-                    // code: service.code, // GÃ©nÃ©rÃ© automatiquement, non modifiable
+                    // code: service.code, // Généré automatiquement, non modifiable
                     libelle: service.libelle,
                     description: service.description || '',
-                    // typeServiceId: service.typeServiceId, // CommentÃ© temporairement
+                    // typeServiceId: service.typeServiceId, // Commenté temporairement
                     statut: service.statut
                 });
                 this.loading.set(false);
@@ -135,7 +135,7 @@ export class ServiceStandardFormComponent implements OnInit {
         const field = this.form.get(fieldName);
         if (field?.errors) {
             if (field.errors['required']) return 'Ce champ est obligatoire';
-            if (field.errors['maxLength']) return `Maximum ${field.errors['maxLength'].requiredLength} caractÃ¨res`;
+            if (field.errors['maxLength']) return `Maximum ${field.errors['maxLength'].requiredLength} caractères`;
         }
         return '';
     }

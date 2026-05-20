@@ -62,12 +62,12 @@ export class RimsListComponent implements OnInit, AfterViewInit {
                 setTimeout(() => createIcons({ icons }), 50);
             },
             error: (err) => {
-                console.error('DÃ©tails erreur:', {
+                console.error('Détails erreur:', {
                     status: err.status,
                     message: err.message,
                     error: err.error
                 });
-                this.error.set('Erreur lors du chargement des mutuelles agrÃ©Ã©es');
+                this.error.set('Erreur lors du chargement des mutuelles agréées');
                 this.loading.set(false);
             }
         });

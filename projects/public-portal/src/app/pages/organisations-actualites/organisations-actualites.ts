@@ -24,7 +24,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  // Ã‰tat
+  // état
   actualites = signal<OrganisationsActualiteDTO[]>([]);
   loading = signal(true);
   error = signal('');
@@ -82,7 +82,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Charge les actualitÃ©s de l'organisation
+   * Charge les actualités de l'organisation
    */
   loadActualites() {
     this.loading.set(true);
@@ -97,14 +97,14 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
         setTimeout(() => createIcons({ icons }), 50);
       },
       error: (error) => {
-        this.error.set('Erreur lors du chargement des actualitÃ©s.');
+        this.error.set('Erreur lors du chargement des actualités.');
         this.loading.set(false);
       }
     });
   }
 
   /**
-   * Ouvre le modal de crÃ©ation
+   * Ouvre le modal de création
    */
   openCreateModal() {
     this.formData.set({ titre: '', description: '', image: '' });
@@ -125,7 +125,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Ouvre le modal de dÃ©tail/Ã©dition
+   * Ouvre le modal de détail/édition
    */
   openDetailModal(actualite: OrganisationsActualiteDTO) {
     this.selectedActualite.set(actualite);
@@ -153,19 +153,19 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * CrÃ©e une nouvelle actualitÃ©
+   * Crée une nouvelle actualité
    */
   createActualite() {
     const form = this.formData();
 
     // Validation
     if (!form.titre || form.titre.length < 3 || form.titre.length > 200) {
-      this.error.set('Le titre doit contenir entre 3 et 200 caractÃ¨res.');
+      this.error.set('Le titre doit contenir entre 3 et 200 caractères.');
       return;
     }
 
     if (!form.description || form.description.length < 10 || form.description.length > 5000) {
-      this.error.set('La description doit contenir entre 10 et 5000 caractÃ¨res.');
+      this.error.set('La description doit contenir entre 10 et 5000 caractères.');
       return;
     }
 
@@ -176,20 +176,20 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     this.actualitesService.createActualite(dto, this.imageFile() || undefined).subscribe({
       next: (response) => {
-        this.successMessage.set('ActualitÃ© crÃ©Ã©e avec succÃ¨s');
+        this.successMessage.set('Actualité créée avec succès');
         this.closeModals();
         this.currentPage.set(0);
         this.loadActualites();
         setTimeout(() => this.successMessage.set(''), 4000);
       },
       error: (error) => {
-        this.error.set(error.error?.message || 'Erreur lors de la crÃ©ation');
+        this.error.set(error.error?.message || 'Erreur lors de la création');
       }
     });
   }
 
   /**
-   * Met Ã  jour une actualitÃ©
+   * Met Ã  jour une actualité
    */
   updateActualite() {
     const actualite = this.selectedActualite();
@@ -199,12 +199,12 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     // Validation
     if (!form.titre || form.titre.length < 3 || form.titre.length > 200) {
-      this.error.set('Le titre doit contenir entre 3 et 200 caractÃ¨res.');
+      this.error.set('Le titre doit contenir entre 3 et 200 caractères.');
       return;
     }
 
     if (!form.description || form.description.length < 10 || form.description.length > 5000) {
-      this.error.set('La description doit contenir entre 10 et 5000 caractÃ¨res.');
+      this.error.set('La description doit contenir entre 10 et 5000 caractères.');
       return;
     }
 
@@ -215,7 +215,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     this.actualitesService.updateActualite(actualite.id, dto, this.imageFile() || undefined).subscribe({
       next: (response) => {
-        this.successMessage.set('ActualitÃ© mise Ã  jour avec succÃ¨s');
+        this.successMessage.set('Actualité mise Ã  jour avec succès');
         this.closeModals();
         this.loadActualites();
         setTimeout(() => this.successMessage.set(''), 4000);
@@ -227,7 +227,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Publie une actualitÃ©
+   * Publie une actualité
    */
   publishActualite(actualite: OrganisationsActualiteDTO) {
     this.selectedActualite.set(actualite);
@@ -245,7 +245,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     this.actualitesService.publishActualite(actualite.id).subscribe({
       next: (response) => {
-        this.successMessage.set('ActualitÃ© soumise avec succÃ¨s');
+        this.successMessage.set('Actualité soumise avec succès');
         this.closeModals();
         this.loadActualites();
         setTimeout(() => this.successMessage.set(''), 4000);
@@ -258,7 +258,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Archive une actualitÃ©
+   * Archive une actualité
    */
   archiveActualite(actualite: OrganisationsActualiteDTO) {
     this.selectedActualite.set(actualite);
@@ -280,7 +280,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     this.actualitesService.updateActualite(actualite.id, dto).subscribe({
       next: (response) => {
-        this.successMessage.set('ActualitÃ© archivÃ©e avec succÃ¨s');
+        this.successMessage.set('Actualité archivée avec succès');
         this.closeModals();
         this.loadActualites();
         setTimeout(() => this.successMessage.set(''), 4000);
@@ -293,7 +293,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Supprime une actualitÃ©
+   * Supprime une actualité
    */
   deleteActualite(actualite: OrganisationsActualiteDTO) {
     this.selectedActualite.set(actualite);
@@ -311,7 +311,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     this.actualitesService.deleteActualite(actualite.id).subscribe({
       next: (response) => {
-        this.successMessage.set('ActualitÃ© supprimÃ©e avec succÃ¨s');
+        this.successMessage.set('Actualité supprimée avec succès');
         this.closeModals();
         this.loadActualites();
         setTimeout(() => this.successMessage.set(''), 4000);
@@ -324,7 +324,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Va Ã  une page spÃ©cifique
+   * Va Ã  une page spécifique
    */
   goToPage(page: number) {
     if (page >= 0 && page < this.totalPages()) {
@@ -334,7 +334,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * GÃ¨re la sÃ©lection d'un fichier image
+   * Gère la sélection d'un fichier image
    */
   onImageSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -342,7 +342,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * GÃ¨re le drag & drop d'image
+   * Gère le drag & drop d'image
    */
   onImageDrop(event: DragEvent) {
     event.preventDefault();
@@ -361,7 +361,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
 
     // Validation type
     if (!this.ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      this.imageError.set('Format non supportÃ©. Utilisez JPG, PNG, GIF ou WebP.');
+      this.imageError.set('Format non supporté. Utilisez JPG, PNG, GIF ou WebP.');
       return;
     }
 
@@ -372,10 +372,10 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // SuccÃ¨s - stocker et prÃ©visualiser
+    // Succès - stocker et prévisualiser
     this.imageFile.set(file);
     
-    // CrÃ©er aperÃ§u
+    // Créer aperÃ§u
     const reader = new FileReader();
     reader.onload = () => {
       this.imagePreview.set(reader.result as string);
@@ -384,13 +384,13 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Supprime l'image sÃ©lectionnÃ©e
+   * Supprime l'image sélectionnée
    */
   removeImage() {
     this.imageFile.set(null);
     this.imagePreview.set(null);
     this.imageError.set('');
-    // RÃ©initialiser l'input
+    // Réinitialiser l'input
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (input) input.value = '';
   }
@@ -413,7 +413,7 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
   getImageUrl(imagePath: string | undefined): string {
     if (!imagePath) return '';
     
-    // Si dÃ©jÃ  une URL complÃ¨te, retourner tel quel
+    // Si déjÃ  une URL complète, retourner tel quel
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
@@ -466,9 +466,9 @@ export class OrganisationsActualitesComponent implements OnInit, AfterViewInit {
     const texts: Record<OrganisationActualiteStatut, string> = {
       [OrganisationActualiteStatut.BROUILLON]: 'Brouillon',
       [OrganisationActualiteStatut.SOUMIS]: 'Soumis',
-      [OrganisationActualiteStatut.PUBLIE]: 'PubliÃ©',
+      [OrganisationActualiteStatut.PUBLIE]: 'Publié',
       [OrganisationActualiteStatut.REJETE]: 'Rejet',
-      [OrganisationActualiteStatut.ARCHIVE]: 'ArchivÃ©'
+      [OrganisationActualiteStatut.ARCHIVE]: 'Archivé'
     };
     return texts[statut];
   }

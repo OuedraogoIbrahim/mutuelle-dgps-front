@@ -29,7 +29,7 @@ export class Login implements OnInit {
         });
     }
     ngOnInit() {
-        // Si dÃ©jÃ  connectÃ©, rediriger vers le dashboard
+        // Si déjÃ  connecté, rediriger vers le dashboard
         if (this.authService.isLoggedIn()) {
             this.router.navigate(['/dashboard']);
         }

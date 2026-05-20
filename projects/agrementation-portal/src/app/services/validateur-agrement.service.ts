@@ -31,7 +31,7 @@ export class ValidateurAgrementService {
   private apiUrl = `${environment.apiUrl}/validateur-agrement`;
 
   /**
-   * RÃ©cupÃ¨re la liste des demandes approuvÃ©es
+   * Récupère la liste des demandes approuvées
    */
   getDemandesApprouvees(
     page: number = 0,
@@ -54,8 +54,8 @@ export class ValidateurAgrementService {
   }
 
   /**
-   * RÃ©cupÃ¨re les dÃ©tails d'une demande approuvÃ©e
-   * Utilise l'endpoint COTEMS pour rÃ©cupÃ©rer les documents complets
+   * Récupère les détails d'une demande approuvée
+   * Utilise l'endpoint COTEMS pour récupérer les documents complets
    */
   getDemandeById(id: string): Observable<{ success: boolean; data: DemandeAgrement }> {
     return this.http.get<{ success: boolean; data: DemandeAgrement }>(
@@ -64,7 +64,7 @@ export class ValidateurAgrementService {
   }
 
   /**
-   * Valide dÃ©finitivement une demande approuvÃ©e
+   * Valide définitivement une demande approuvée
    */
   validerDemande(id: string, payload?: { domaineActivite?: string }): Observable<ValidationResponse> {
     return this.http.post<ValidationResponse>(
@@ -74,7 +74,7 @@ export class ValidateurAgrementService {
   }
 
   /**
-   * Rejette une demande approuvÃ©e avec un motif
+   * Rejette une demande approuvée avec un motif
    */
   rejeterDemande(id: string, motifRejet: string): Observable<ValidationResponse> {
     const body: RejetRequest = { motifRejet };

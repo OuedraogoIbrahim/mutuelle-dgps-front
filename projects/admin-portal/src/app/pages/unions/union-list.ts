@@ -66,7 +66,7 @@ export class UnionListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les unions. VÃ©rifiez votre connexion.';
+                this.error = 'Impossible de charger les unions. Vérifiez votre connexion.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -74,7 +74,7 @@ export class UnionListComponent implements OnInit {
     }
 
     applyFilters() {
-        // Pas de filtre cÃ´tÃ© client, on affiche toutes les unions de la page
+        // Pas de filtre cÃ´té client, on affiche toutes les unions de la page
         this.filteredUnions = [...this.unions];
     }
 
@@ -119,7 +119,7 @@ export class UnionListComponent implements OnInit {
         this.unionService.deleteUnion(this.unionToDelete.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('Union supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Union supprimée avec succès');
                 this.loadUnions();
             },
             error: (err) => {
@@ -147,7 +147,7 @@ export class UnionListComponent implements OnInit {
                     this.unions[index] = updatedUnion;
                     this.applyFilters();
                 }
-                this.notificationService.success(`Union ${updatedUnion.statut ? 'activÃ©e' : 'dÃ©sactivÃ©e'} avec succÃ¨s`);
+                this.notificationService.success(`Union ${updatedUnion.statut ? 'activée' : 'désactivée'} avec succès`);
             },
             error: (err) => {
                 this.error = err.error?.message || 'Impossible de modifier le statut.';

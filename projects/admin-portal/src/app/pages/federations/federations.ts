@@ -36,7 +36,7 @@ export class FederationsComponent implements OnInit {
                 this.loading = false;
             },
             error: (err: any) => {
-                this.error = 'Erreur lors du chargement des fÃ©dÃ©rations';
+                this.error = 'Erreur lors du chargement des fédérations';
                 this.loading = false;
                 this.federations = [];
             }
@@ -60,10 +60,10 @@ export class FederationsComponent implements OnInit {
             next: () => {
                 this.loadFederations();
                 this.closeModals();
-                this.notificationService.success('FÃ©dÃ©ration supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Fédération supprimée avec succès');
             },
             error: (err: any) => {
-                this.notificationService.error('Erreur lors de la suppression de la fÃ©dÃ©ration');
+                this.notificationService.error('Erreur lors de la suppression de la fédération');
             }
         });
     }

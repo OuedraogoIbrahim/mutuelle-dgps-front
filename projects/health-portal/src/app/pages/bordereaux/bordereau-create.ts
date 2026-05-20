@@ -24,7 +24,7 @@ export class BordereauCreate implements OnInit, AfterViewInit {
   
   mutuelles = signal<Mutuelle[]>([]);
   
-  // RÃ©sultats de la gÃ©nÃ©ration
+  // Résultats de la génération
   bordereauxCrees = signal<any[]>([]);
   mutuellesIgnorees = signal<any[]>([]);
   statistiques = signal<any>(null);
@@ -40,7 +40,7 @@ export class BordereauCreate implements OnInit, AfterViewInit {
   }
 
   initForm(): void {
-    // Date par dÃ©faut : 1er jour du mois en cours au dernier jour du mois en cours
+    // Date par défaut : 1er jour du mois en cours au dernier jour du mois en cours
     const today = new Date();
     const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
     const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -70,12 +70,12 @@ export class BordereauCreate implements OnInit, AfterViewInit {
       return;
     }
 
-    // Validation : dateFin doit Ãªtre aprÃ¨s dateDebut
+    // Validation : dateFin doit Ãªtre après dateDebut
     const dateDebut = new Date(this.bordereauForm.value.dateDebut);
     const dateFin = new Date(this.bordereauForm.value.dateFin);
     
     if (dateFin <= dateDebut) {
-      this.errorMessage.set('La date de fin doit Ãªtre postÃ©rieure Ã  la date de dÃ©but');
+      this.errorMessage.set('La date de fin doit Ãªtre postérieure Ã  la date de début');
       return;
     }
 
@@ -94,16 +94,16 @@ export class BordereauCreate implements OnInit, AfterViewInit {
       next: (response) => {
         this.isSaving.set(false);
         
-        // VÃ©rifier si c'est une rÃ©ponse multiple en testant la prÃ©sence de la propriÃ©tÃ© 'data'
+        // Vérifier si c'est une réponse multiple en testant la présence de la propriété 'data'
         if (this.isMultipleResponse(response)) {
-          // RÃ©ponse multiple (plusieurs bordereaux)
+          // Réponse multiple (plusieurs bordereaux)
           this.bordereauxCrees.set(response.data);
           this.mutuellesIgnorees.set(response.mutuelles_ignorees || []);
           this.statistiques.set(response.statistiques || null);
           this.successMessage.set(response.message);
           this.showResults.set(true);
         } else {
-          // RÃ©ponse simple (un seul bordereau) - Navigation vers le bordereau crÃ©Ã©
+          // Réponse simple (un seul bordereau) - Navigation vers le bordereau créé
           this.router.navigate(['/bordereaux', response.id]);
         }
       },
@@ -113,7 +113,7 @@ export class BordereauCreate implements OnInit, AfterViewInit {
         if (error.error?.message) {
           this.errorMessage.set(error.error.message);
         } else {
-          this.errorMessage.set('Une erreur est survenue lors de la gÃ©nÃ©ration du bordereau');
+          this.errorMessage.set('Une erreur est survenue lors de la génération du bordereau');
         }
       }
     });
@@ -131,7 +131,7 @@ export class BordereauCreate implements OnInit, AfterViewInit {
     return !!(field && field.invalid && field.touched);
   }
 
-  // Type guard pour vÃ©rifier si la rÃ©ponse est multiple
+  // Type guard pour vérifier si la réponse est multiple
   private isMultipleResponse(response: any): response is CreateBordereauMultipleResponse {
     return 'data' in response && Array.isArray(response.data);
   }

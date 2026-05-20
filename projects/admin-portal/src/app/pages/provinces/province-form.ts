@@ -46,7 +46,7 @@ export class ProvinceFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les rÃ©gions.';
+                this.error = 'Impossible de charger les régions.';
                 this.loadingRegions = false;
                 this.cdr.detectChanges();
             }
@@ -119,13 +119,13 @@ export class ProvinceFormComponent implements OnInit {
 
         this.provinceService.createProvince(dto).subscribe({
             next: (province) => {
-                this.notificationService.success('Province crÃ©Ã©e avec succÃ¨s');
+                this.notificationService.success('Province créée avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/provinces', province.id]);
                 }, 1000);
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de crÃ©er la province.';
+                this.error = err.error?.message || 'Impossible de créer la province.';
                 this.notificationService.error(this.error);
                 this.loading = false;
                 this.cdr.detectChanges();
@@ -145,7 +145,7 @@ export class ProvinceFormComponent implements OnInit {
 
         this.provinceService.updateProvince(this.provinceId, dto).subscribe({
             next: () => {
-                this.notificationService.success('Province modifiÃ©e avec succÃ¨s');
+                this.notificationService.success('Province modifiée avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/provinces', this.provinceId]);
                 }, 1000);
@@ -180,7 +180,7 @@ export class ProvinceFormComponent implements OnInit {
             return 'Ce champ est requis';
         }
         if (field.hasError('minlength')) {
-            return 'Minimum 2 caractÃ¨res requis';
+            return 'Minimum 2 caractères requis';
         }
         return '';
     }

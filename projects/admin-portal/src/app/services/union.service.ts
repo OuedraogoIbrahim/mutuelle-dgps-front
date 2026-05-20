@@ -59,12 +59,12 @@ export class UnionService {
         return this.http.put<Union>(`${this.API_URL}/unions/${id}/desactiver`, {});
     }
 
-    // RÃ©cupÃ©ration des rÃ©gions pour le dropdown
+    // Récupération des régions pour le dropdown
     getAllRegions(): Observable<Region[]> {
         return this.http.get<Region[]>(`${this.API_URL}/regions`);
     }
 
-    // RÃ©cupÃ©ration des fÃ©dÃ©rations pour le dropdown
+    // Récupération des fédérations pour le dropdown
     getAllFederations(): Observable<FederationSummary[]> {
         return this.http.get<PagedResponse<FederationSummary>>(`${this.API_URL}/federations`).pipe(
             map(response => response.content)

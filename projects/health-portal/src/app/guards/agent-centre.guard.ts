@@ -10,7 +10,7 @@ interface AuthState {
 }
 
 /**
- * Guard pour vÃ©rifier que l'utilisateur a le rÃ´le AGENT_CENTRE
+ * Guard pour vérifier que l'utilisateur a le rÃ´le AGENT_CENTRE
  */
 export const agentCentreGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);

@@ -91,7 +91,7 @@ export class ConventionsComponent implements OnInit {
       next: () => {
         this.loadConventions();
         this.notificationService.success(
-          convention.statut === 'ACTIVE' ? 'Convention suspendue' : 'Convention activÃ©e'
+          convention.statut === 'ACTIVE' ? 'Convention suspendue' : 'Convention activée'
         );
       },
       error: (err: any) => {
@@ -117,7 +117,7 @@ export class ConventionsComponent implements OnInit {
       next: () => {
         this.loadConventions();
         this.closeModals();
-        this.notificationService.success('Convention supprimÃ©e avec succÃ¨s');
+        this.notificationService.success('Convention supprimée avec succès');
       },
       error: (err: any) => {
         this.notificationService.error('Erreur lors de la suppression');

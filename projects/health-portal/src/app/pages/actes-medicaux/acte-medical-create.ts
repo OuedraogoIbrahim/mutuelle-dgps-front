@@ -28,7 +28,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
   // Steps
   currentStep = signal<1 | 2>(1);
 
-  // Step 1: VÃ©rification Ã©ligibilitÃ©
+  // Step 1: Vérification éligibilité
   eligibiliteForm!: FormGroup;
   isVerifying = signal(false);
   eligibilite = signal<EligibiliteResponse | null>(null);
@@ -39,21 +39,21 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
   isSaving = signal(false);
   saveError = signal<string | null>(null);
 
-  // DonnÃ©es de l'API (depuis la rÃ©ponse d'Ã©ligibilitÃ©)
+  // Données de l'API (depuis la réponse d'éligibilité)
   typesServices = signal<any[]>([]);
   services = signal<any[]>([]);
   servicesFiltres = signal<any[]>([]);
   searchService = signal('');
   showServiceDropdown = signal<number | null>(null);
 
-  // Types de soins disponibles (dÃ©prÃ©ciÃ©, gardÃ© pour compatibilitÃ©)
+  // Types de soins disponibles (déprécié, gardé pour compatibilité)
   typesSoins = Object.values(TypeSoins);
   getTypeSoinsLabel = (type: TypeSoins) => TYPE_SOINS_LABELS[type];
 
-  // Paiement par bÃ©nÃ©ficiaire
+  // Paiement par bénéficiaire
   payeParBeneficiaire = signal(false);
 
-  // DÃ©tection de l'intermutualitÃ©
+  // Détection de l'intermutualité
   isIntermutualite = computed(() => !!(this.eligibilite()?.mutuelleViaInterMutuelle?.id));
 
   ngOnInit(): void {
@@ -77,7 +77,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
       lignes: this.fb.array([])
     });
 
-    // Ajouter une premiÃ¨re ligne par dÃ©faut
+    // Ajouter une première ligne par défaut
     this.addLigne();
   }
 
@@ -94,7 +94,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
       montant: [0, [Validators.required, Validators.min(0)]]
     });
 
-    // Ã‰couter les changements de type de service pour filtrer les services
+    // écouter les changements de type de service pour filtrer les services
     ligneForm.get('typeServiceId')?.valueChanges.subscribe((typeServiceId) => {
       const index = this.lignes.controls.indexOf(ligneForm);
       this.filterServicesByType(typeServiceId, index);
@@ -127,7 +127,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
     return this.calculateTotal() - this.calculatePartMutuelle();
   }
 
-  // Step 1: VÃ©rifier l'Ã©ligibilitÃ©
+  // Step 1: Vérifier l'éligibilité
   verifierEligibilite(): void {
     if (this.eligibiliteForm.invalid) {
       return;
@@ -158,7 +158,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
         this.isVerifying.set(false);
 
         if (response.eligible) {
-          // Passer automatiquement Ã  l'Ã©tape suivante aprÃ¨s 1.5 secondes
+          // Passer automatiquement Ã  l'étape suivante après 1.5 secondes
           setTimeout(() => {
             this.currentStep.set(2);
             setTimeout(() => createIcons({ icons }), 100);
@@ -166,13 +166,13 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-        this.eligibiliteError.set(error.error?.message || 'Erreur lors de la vÃ©rification de l\'Ã©ligibilitÃ©');
+        this.eligibiliteError.set(error.error?.message || 'Erreur lors de la vérification de l\'éligibilité');
         this.isVerifying.set(false);
       }
     });
   }
 
-  // Step 2: Enregistrer l'acte mÃ©dical
+  // Step 2: Enregistrer l'acte médical
   saveActeMedical(): void {
     if (this.acteMedicalForm.invalid || !this.eligibilite()?.beneficiaire) {
       this.markFormGroupTouched(this.acteMedicalForm);
@@ -188,7 +188,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
       dateActe: formValue.dateActe,
       beneficiaireId: this.eligibilite()!.beneficiaire!.id,
       lignes: formValue.lignes.map((ligne: any) => {
-        // Trouver les libellÃ©s Ã  partir des IDs
+        // Trouver les libellés Ã  partir des IDs
         const typeService = this.typesServices().find(t => t.id === ligne.typeServiceId);
         const service = this.services().find(s => s.id === ligne.serviceId);
         
@@ -207,7 +207,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
     this.acteMedicalService.createActeMedical(request).subscribe({
       next: (response) => {
         this.isSaving.set(false);
-        // Si l'acte est payÃ© par le bÃ©nÃ©ficiaire ou si c'est intermutuelle, rediriger vers la liste au lieu du dÃ©tail
+        // Si l'acte est payé par le bénéficiaire ou si c'est intermutuelle, rediriger vers la liste au lieu du détail
         if (this.payeParBeneficiaire() || this.eligibilite()?.mutuelleViaInterMutuelle?.id) {
           this.router.navigate(['/actes-medicaux']);
         } else {
@@ -215,7 +215,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-        this.saveError.set(error.error?.message || 'Erreur lors de l\'enregistrement de l\'acte mÃ©dical');
+        this.saveError.set(error.error?.message || 'Erreur lors de l\'enregistrement de l\'acte médical');
         this.isSaving.set(false);
       }
     });
@@ -231,7 +231,7 @@ export class ActeMedicalCreate implements OnInit, AfterViewInit {
     const filtered = this.services().filter(s => s.typeServiceId === typeServiceId);
     this.servicesFiltres.set(filtered);
     
-    // RÃ©initialiser le service sÃ©lectionnÃ© dans cette ligne
+    // Réinitialiser le service sélectionné dans cette ligne
     const ligne = this.lignes.at(ligneIndex);
     ligne.patchValue({ 
       serviceId: '',

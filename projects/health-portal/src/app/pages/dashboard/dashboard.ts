@@ -17,7 +17,7 @@ export class DashboardComponent implements OnInit {
     suiviMutuelles = signal<SuiviRemboursementMutuelle[]>([]);
     loading = signal(false);
 
-    // Stats globales calculÃ©es
+    // Stats globales calculées
     get totalMutuelles(): number {
         return this.suiviMutuelles().length;
     }

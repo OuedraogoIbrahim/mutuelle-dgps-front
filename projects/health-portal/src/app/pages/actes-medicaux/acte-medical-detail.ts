@@ -26,7 +26,7 @@ export class ActeMedicalDetail implements OnInit, AfterViewInit {
     if (type in TYPE_SOINS_LABELS) {
       return TYPE_SOINS_LABELS[type as TypeSoins];
     }
-    // Sinon retourner le type tel quel (pour les types personnalisÃ©s)
+    // Sinon retourner le type tel quel (pour les types personnalisés)
     return type;
   };
   getStatutLabel = (statut: any) => STATUT_ACTE_LABELS[statut as keyof typeof STATUT_ACTE_LABELS] || statut;
@@ -50,7 +50,7 @@ export class ActeMedicalDetail implements OnInit, AfterViewInit {
     const type = this.route.snapshot.queryParamMap.get('type');
 
     if (type === 'payes') {
-      // Charger l'acte mÃ©dical payÃ© par bÃ©nÃ©ficiaire
+      // Charger l'acte médical payé par bénéficiaire
       this.acteMedicalService.getActeMedicalPayeParBeneficiaire(id).subscribe({
         next: (response) => {
           this.acteMedical.set(response);
@@ -58,12 +58,12 @@ export class ActeMedicalDetail implements OnInit, AfterViewInit {
           setTimeout(() => createIcons({ icons }), 50);
         },
         error: (error) => {
-          this.errorMessage.set('Impossible de charger les dÃ©tails de l\'acte mÃ©dical');
+          this.errorMessage.set('Impossible de charger les détails de l\'acte médical');
           this.isLoading.set(false);
         }
       });
     } else {
-      // Charger l'acte mÃ©dical normal
+      // Charger l'acte médical normal
       this.acteMedicalService.getActeMedical(id).subscribe({
         next: (response) => {
           this.acteMedical.set(response);
@@ -71,7 +71,7 @@ export class ActeMedicalDetail implements OnInit, AfterViewInit {
           setTimeout(() => createIcons({ icons }), 50);
         },
         error: (error) => {
-          this.errorMessage.set('Impossible de charger les dÃ©tails de l\'acte mÃ©dical');
+          this.errorMessage.set('Impossible de charger les détails de l\'acte médical');
           this.isLoading.set(false);
         }
       });

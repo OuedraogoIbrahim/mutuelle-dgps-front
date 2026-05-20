@@ -32,7 +32,7 @@ export class Login implements AfterViewInit, OnInit {
     }
 
     ngOnInit() {
-        // Si dÃ©jÃ  connectÃ©, rediriger vers le dashboard
+        // Si déjÃ  connecté, rediriger vers le dashboard
         if (this.authService.isLoggedIn()) {
             this.router.navigate(['/']);
         }
@@ -55,28 +55,28 @@ export class Login implements AfterViewInit, OnInit {
                 next: (response: LoginResponse) => {
                     this.isLoading = false;
                     
-                    // RÃ©cupÃ©rer l'URL de retour ou rediriger vers dashboard
+                    // Récupérer l'URL de retour ou rediriger vers dashboard
                     const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
                     this.router.navigate([returnUrl]).then(
-                        success => console.log('âœ… Navigation admin rÃ©ussie:', success),
+                        success => console.log('âœ… Navigation admin réussie:', success),
                         error => console.error('âŒ Erreur navigation admin:', error)
                     );
                 },
                 error: (err: any) => {
                     this.isLoading = false;
                     
-                    // Extraire le message d'erreur de la rÃ©ponse backend
+                    // Extraire le message d'erreur de la réponse backend
                     if (err.error?.message) {
                         this.errorMessage = err.error.message;
                     } else if (err.status === 401) {
                         this.errorMessage = 'Email ou mot de passe incorrect.';
                     } else if (err.status === 0) {
-                        this.errorMessage = 'Impossible de se connecter au serveur. VÃ©rifiez que le backend est dÃ©marrÃ©.';
+                        this.errorMessage = 'Impossible de se connecter au serveur. Vérifiez que le backend est démarré.';
                     } else {
                         this.errorMessage = 'Une erreur est survenue lors de la connexion.';
                     }
                     
-                    // Forcer la dÃ©tection de changements
+                    // Forcer la détection de changements
                     this.cdr.detectChanges();
                 }
             });

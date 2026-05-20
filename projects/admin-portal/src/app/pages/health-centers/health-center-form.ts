@@ -70,7 +70,7 @@ export class HealthCenterFormComponent implements OnInit {
                 this.loading = false;
             },
             error: (err: any) => {
-                this.notificationService.error('Erreur lors du chargement du centre de santÃ©');
+                this.notificationService.error('Erreur lors du chargement du centre de santé');
                 this.loading = false;
                 this.router.navigate(['/health-centers']);
             }
@@ -88,22 +88,22 @@ export class HealthCenterFormComponent implements OnInit {
         if (this.isEditMode && this.healthCenterId) {
             this.centreSanteService.update(this.healthCenterId, this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Centre de santÃ© modifiÃ© avec succÃ¨s');
+                    this.notificationService.success('Centre de santé modifié avec succès');
                     this.router.navigate(['/centres-sante']);
                 },
                 error: (err: any) => {
-                    this.notificationService.error('Erreur lors de la modification du centre de santÃ©');
+                    this.notificationService.error('Erreur lors de la modification du centre de santé');
                     this.loading = false;
                 }
             });
         } else {
             this.centreSanteService.create(this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Centre de santÃ© crÃ©Ã© avec succÃ¨s');
+                    this.notificationService.success('Centre de santé créé avec succès');
                     this.router.navigate(['/centres-sante']);
                 },
                 error: (err: any) => {
-                    this.notificationService.error('Erreur lors de la crÃ©ation du centre de santÃ©');
+                    this.notificationService.error('Erreur lors de la création du centre de santé');
                     this.loading = false;
                 }
             });

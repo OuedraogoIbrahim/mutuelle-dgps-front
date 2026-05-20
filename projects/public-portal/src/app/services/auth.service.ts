@@ -56,8 +56,8 @@ export class AuthService {
         const token = this.getToken();
         if (token) {
             this.http.post(`${this.apiUrl}/auth/logout`, {}).subscribe({
-                next: () => console.log('âœ… DÃ©connexion rÃ©ussie'),
-                error: (err) => console.error('âŒ Erreur lors de la dÃ©connexion', err)
+                next: () => console.log('âœ… Déconnexion réussie'),
+                error: (err) => console.error('âŒ Erreur lors de la déconnexion', err)
             });
         }
         this.clearSession();
@@ -142,7 +142,7 @@ export class AuthService {
             return false;
         }
         
-        // VÃ©rifier aussi si le token est expirÃ©
+        // Vérifier aussi si le token est expiré
         if (this.isTokenExpired()) {
             return false;
         }
@@ -156,12 +156,12 @@ export class AuthService {
             return false;
         }
         
-        // VÃ©rifier si le token est expirÃ©
+        // Vérifier si le token est expiré
         return !this.isTokenExpired();
     }
 
     /**
-     * VÃ©rifier si le token est expirÃ© en comparant avec expiresAt
+     * Vérifier si le token est expiré en comparant avec expiresAt
      */
     isTokenExpired(): boolean {
         const expiresAt = localStorage.getItem('expiresAt');

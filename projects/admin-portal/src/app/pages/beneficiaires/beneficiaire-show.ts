@@ -23,7 +23,7 @@ export class BeneficiaireShowComponent implements OnInit {
     const type = this.route.snapshot.queryParams['type'] as BeneficiaireType;
 
     if (!id || !type) {
-      this.errorMessage.set('ParamÃ¨tres manquants');
+      this.errorMessage.set('Paramètres manquants');
       return;
     }
 
@@ -40,7 +40,7 @@ export class BeneficiaireShowComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        this.errorMessage.set('Erreur lors du chargement des dÃ©tails');
+        this.errorMessage.set('Erreur lors du chargement des détails');
         this.isLoading.set(false);
       }
     });

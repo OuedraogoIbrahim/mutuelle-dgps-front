@@ -83,7 +83,7 @@ export class BeneficiairesListComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        this.errorMessage.set('Erreur lors du chargement des bÃ©nÃ©ficiaires');
+        this.errorMessage.set('Erreur lors du chargement des bénéficiaires');
         this.isLoading.set(false);
       }
     });
@@ -115,7 +115,7 @@ export class BeneficiairesListComponent implements OnInit {
     });
   }
 
-  // MÃ©thodes pour searchable select mutuelle
+  // Méthodes pour searchable select mutuelle
   selectMutuelle(mutuelle: any) {
     this.filterMutuelleId.set(mutuelle.id);
     this.searchMutuelle.set('');

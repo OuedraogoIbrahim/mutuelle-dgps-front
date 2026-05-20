@@ -83,7 +83,7 @@ export class ParametresComponent implements OnInit, AfterViewInit {
                 this.loading.set(false);
             },
             error: (err) => {
-                this.error.set('Erreur lors du chargement des paramÃ¨tres');
+                this.error.set('Erreur lors du chargement des paramètres');
                 this.loading.set(false);
             }
         });
@@ -100,7 +100,7 @@ export class ParametresComponent implements OnInit, AfterViewInit {
         this.success.set('');
         this.validationErrors.set({});
 
-        // Ajouter le statut actuel (non modifiable par le centre de santÃ©)
+        // Ajouter le statut actuel (non modifiable par le centre de santé)
         const formData = {
             ...this.parametresForm.value,
             statut: this.centreSante()?.statut
@@ -109,7 +109,7 @@ export class ParametresComponent implements OnInit, AfterViewInit {
         this.parametresService.updateParametres(formData).subscribe({
             next: (data) => {
                 this.centreSante.set(data);
-                this.success.set('ParamÃ¨tres mis Ã  jour avec succÃ¨s');
+                this.success.set('Paramètres mis Ã  jour avec succès');
                 this.saving.set(false);
                 setTimeout(() => this.success.set(''), 3000);
             },
@@ -120,7 +120,7 @@ export class ParametresComponent implements OnInit, AfterViewInit {
                     this.validationErrors.set(err.error.errors);
                     this.error.set(err.error.message || 'Erreur de validation');
                 } else {
-                    this.error.set('Erreur lors de la mise Ã  jour des paramÃ¨tres');
+                    this.error.set('Erreur lors de la mise Ã  jour des paramètres');
                 }
                 
                 this.saving.set(false);

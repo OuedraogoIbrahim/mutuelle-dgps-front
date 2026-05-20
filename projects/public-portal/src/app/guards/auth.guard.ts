@@ -23,13 +23,13 @@ export const authGuard: CanActivateFn = (route, state) => {
     const authService = inject(AuthService);
     const router = inject(Router);
     
-    // VÃ©rifier si authentifiÃ©
+    // Vérifier si authentifié
     if (!authService.isAuthenticated()) {
         router.navigate(['/login']);
         return false;
     }
 
-    // VÃ©rifier si le token est expirÃ©
+    // Vérifier si le token est expiré
     if (authService.isTokenExpired()) {
         authService.clearSession();
         router.navigate(['/login'], {

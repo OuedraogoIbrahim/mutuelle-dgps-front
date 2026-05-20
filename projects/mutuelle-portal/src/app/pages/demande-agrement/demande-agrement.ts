@@ -26,10 +26,10 @@ interface ConseilleMember {
 
 // Fonctions possibles pour le bureau
 const FONCTIONS_BUREAU = [
-  'PrÃ©sident',
-  'Vice-PrÃ©sident',
-  'TrÃ©sorier',
-  'SecrÃ©taire'
+  'Président',
+  'Vice-Président',
+  'Trésorier',
+  'Secrétaire'
 ];
 
 @Component({
@@ -47,7 +47,7 @@ export class DemandeAgrementComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private http = inject(HttpClient);
 
-  // FormGroup vide pour Ã©viter le rechargement de page
+  // FormGroup vide pour éviter le rechargement de page
   demandeForm!: FormGroup;
 
   // Signals
@@ -81,7 +81,7 @@ export class DemandeAgrementComponent implements OnInit {
     return this.submitting();
   }
 
-  Object = Object; // Pour accÃ©der Ã  Object.keys dans le template
+  Object = Object; // Pour accéder Ã  Object.keys dans le template
 
   // Documents requis avec leurs labels
   documentsRequis = DOCUMENTS_REQUIS_MUTUELLE.map(type => ({
@@ -100,7 +100,7 @@ export class DemandeAgrementComponent implements OnInit {
   fonctionsBureau = FONCTIONS_BUREAU;
   MAX_FILE_SIZE_MEMBER = 20 * 1024 * 1024;
 
-  // Info mutuelle connectÃ©e
+  // Info mutuelle connectée
   mutuelleNom: string | undefined;
   mutuelleCode: string | undefined;
   mutuelleEmail: string | undefined;
@@ -122,13 +122,13 @@ export class DemandeAgrementComponent implements OnInit {
     this.demandeService.getMaDemande().subscribe({
       next: (response) => {
         
-        // CAS 1: Demande existante avec donnÃ©es complÃ¨tes
+        // CAS 1: Demande existante avec données complètes
         if (response?.data) {
           this.raison.set('demande_existante');
           this.demandeExistante.set(response.data);
           this.showForm.set(false);
         }
-        // CAS 2: Mutuelle agrÃ©Ã©e sans demande
+        // CAS 2: Mutuelle agréée sans demande
         else if (response?.raison === 'est_agree') {
           this.raison.set('est_agree');
           this.errorMessage.set(response?.message || '');
@@ -146,7 +146,7 @@ export class DemandeAgrementComponent implements OnInit {
           this.errorMessage.set(response?.message || 'Erreur lors du chargement de la demande');
           this.showForm.set(true);
         }
-        // Par dÃ©faut: pas de demande, afficher le formulaire
+        // Par défaut: pas de demande, afficher le formulaire
         else {
           this.raison.set(null);
           this.showForm.set(true);
@@ -156,7 +156,7 @@ export class DemandeAgrementComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage.set('Erreur lors du chargement de la demande. Veuillez rÃ©essayer.');
+        this.errorMessage.set('Erreur lors du chargement de la demande. Veuillez réessayer.');
         this.showForm.set(true);
         this.loading.set(false);
         this.cdr.detectChanges();
@@ -187,7 +187,7 @@ export class DemandeAgrementComponent implements OnInit {
       
       // Valider la taille
       if (file.size > this.maxFileSize) {
-        this.documentsRequis[documentIndex].error = `Le fichier ne doit pas dÃ©passer ${this.maxFileSize / (1024 * 1024)} MB`;
+        this.documentsRequis[documentIndex].error = `Le fichier ne doit pas dépasser ${this.maxFileSize / (1024 * 1024)} MB`;
         this.documentsRequis[documentIndex].file = null;
         return;
       }
@@ -195,7 +195,7 @@ export class DemandeAgrementComponent implements OnInit {
       // Valider le format
       const extension = '.' + file.name.split('.').pop()?.toLowerCase();
       if (!this.acceptedFormats.includes(extension)) {
-        this.documentsRequis[documentIndex].error = 'Format de fichier non acceptÃ©. Seul le PDF est autorisÃ©.';
+        this.documentsRequis[documentIndex].error = 'Format de fichier non accepté. Seul le PDF est autorisé.';
         this.documentsRequis[documentIndex].file = null;
         return;
       }
@@ -257,7 +257,7 @@ export class DemandeAgrementComponent implements OnInit {
 
       // Valider la taille
       if (file.size > this.MAX_FILE_SIZE_MEMBER) {
-        memberArray[memberIndex].casierError = `Le fichier ne doit pas dÃ©passer 20 MB`;
+        memberArray[memberIndex].casierError = `Le fichier ne doit pas dépasser 20 MB`;
         memberArray[memberIndex].casierFile = null;
         return;
       }
@@ -265,7 +265,7 @@ export class DemandeAgrementComponent implements OnInit {
       // Valider le format
       const extension = '.' + file.name.split('.').pop()?.toLowerCase();
       if (!ACCEPTED_FILE_FORMATS.includes(extension)) {
-        memberArray[memberIndex].casierError = 'Format acceptÃ©: PDF, JPG, PNG uniquement';
+        memberArray[memberIndex].casierError = 'Format accepté: PDF, JPG, PNG uniquement';
         memberArray[memberIndex].casierFile = null;
         return;
       }
@@ -305,13 +305,13 @@ export class DemandeAgrementComponent implements OnInit {
   }
 
   validateMembers(): boolean {
-    // VÃ©rifier qu'au moins un membre du conseil a Ã©tÃ© ajoutÃ©
+    // Vérifier qu'au moins un membre du conseil a été ajouté
     if (this.conseilleMembers.length === 0) {
       this.errorMessage.set('Veuillez ajouter au moins un membre du conseil d\'administration');
       return false;
     }
 
-    // VÃ©rifier qu'au moins un membre de l'organe a Ã©tÃ© ajoutÃ©
+    // Vérifier qu'au moins un membre de l'organe a été ajouté
     if (this.organeMembers.length === 0) {
       this.errorMessage.set('Veuillez ajouter au moins un membre de l\'organe de contrÃ´le');
       return false;
@@ -335,7 +335,7 @@ export class DemandeAgrementComponent implements OnInit {
     });
 
     if (!allValid) {
-      this.errorMessage.set('Veuillez complÃ©ter tous les champs de tous les membres');
+      this.errorMessage.set('Veuillez compléter tous les champs de tous les membres');
     }
 
     return allValid;
@@ -358,11 +358,11 @@ export class DemandeAgrementComponent implements OnInit {
       event.preventDefault();
     }
     
-    // Valider la dÃ©claration sur l'honneur
+    // Valider la déclaration sur l'honneur
     if (!this.demandeForm.get('declarationHonneur')?.value) {
-      this.errorMessage.set('Vous devez accepter la dÃ©claration sur l\'honneur');
+      this.errorMessage.set('Vous devez accepter la déclaration sur l\'honneur');
       this.fieldErrors.set({
-        declarationHonneur: 'Vous devez accepter la dÃ©claration sur l\'honneur'
+        declarationHonneur: 'Vous devez accepter la déclaration sur l\'honneur'
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -381,7 +381,7 @@ export class DemandeAgrementComponent implements OnInit {
       return;
     }
     
-    // Ã‰tape 1 : CrÃ©er la demande
+    // étape 1 : Créer la demande
     this.submitting.set(true);
     this.errorMessage.set('');
     this.cdr.detectChanges();
@@ -398,16 +398,16 @@ export class DemandeAgrementComponent implements OnInit {
           const demandeId = response.data.id;
           const code = response.data.code;
           
-          // Ã‰tape 2 : Uploader les documents un par un
+          // étape 2 : Uploader les documents un par un
           this.uploaderDocumentsSequentiellement(demandeId, code);
         } else {
-          this.errorMessage.set(response.message || 'Erreur lors de la crÃ©ation de la demande');
+          this.errorMessage.set(response.message || 'Erreur lors de la création de la demande');
           this.submitting.set(false);
           this.cdr.detectChanges();
         }
       },
       error: (err) => {
-        // VÃ©rifier si c'est une erreur de validation (400) avec erreurs par champ
+        // Vérifier si c'est une erreur de validation (400) avec erreurs par champ
         if (err.status === 400 && err.error?.errors) {
           // Formater les erreurs par champ
           const fieldErrorsObj: Record<string, string> = {};
@@ -422,7 +422,7 @@ export class DemandeAgrementComponent implements OnInit {
           this.errorMessage.set(errorLines.join('\n'));
         } else {
           // Erreur standard
-          const message = err.error?.message || 'Erreur lors de la crÃ©ation de la demande. Veuillez rÃ©essayer.';
+          const message = err.error?.message || 'Erreur lors de la création de la demande. Veuillez réessayer.';
           this.errorMessage.set(message);
           this.fieldErrors.set({});
         }
@@ -443,7 +443,7 @@ export class DemandeAgrementComponent implements OnInit {
 
     const uploadNext = () => {
       if (uploadIndex >= documentsAUploader.length) {
-        // Tous les documents ont Ã©tÃ© uploadÃ©s, passer aux membres
+        // Tous les documents ont été uploadés, passer aux membres
         this.uploaderMembresSequentiellement(demandeId, code);
         return;
       }
@@ -470,7 +470,7 @@ export class DemandeAgrementComponent implements OnInit {
       });
     };
 
-    uploadNext(); // DÃ©marrer l'upload du premier document
+    uploadNext(); // Démarrer l'upload du premier document
   }
 
   private uploaderMembresSequentiellement(demandeId: string, code: string) {
@@ -479,14 +479,14 @@ export class DemandeAgrementComponent implements OnInit {
 
     const uploadNextMember = () => {
       if (memberIndex >= totalMembers) {
-        // Tous les membres ont Ã©tÃ© uploadÃ©s avec succÃ¨s
-        this.successMessage.set(`Demande soumise avec succÃ¨s ! Code de suivi: ${code}`);
+        // Tous les membres ont été uploadés avec succès
+        this.successMessage.set(`Demande soumise avec succès ! Code de suivi: ${code}`);
         this.demandeCode.set(code);
         this.submitting.set(false);
         this.cdr.detectChanges();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         
-        // Recharger la page aprÃ¨s 3 secondes
+        // Recharger la page après 3 secondes
         setTimeout(() => {
           location.reload();
         }, 3000);
@@ -494,14 +494,14 @@ export class DemandeAgrementComponent implements OnInit {
         return;
       }
 
-      // DÃ©terminer si c'est un membre du conseil ou de l'organe
+      // Déterminer si c'est un membre du conseil ou de l'organe
       const isConseil = memberIndex < this.conseilleMembers.length;
       const memberArray = isConseil ? this.conseilleMembers : this.organeMembers;
       const arrayIndex = isConseil ? memberIndex : memberIndex - this.conseilleMembers.length;
       const member = memberArray[arrayIndex];
       const memberType = isConseil ? 'conseil' : 'organe';
       
-      // CrÃ©er FormData pour l'upload du membre
+      // Créer FormData pour l'upload du membre
       const formData = new FormData();
       formData.append('nom', member.nom);
       formData.append('prenom', member.prenom);
@@ -535,7 +535,7 @@ export class DemandeAgrementComponent implements OnInit {
       });
     };
 
-    uploadNextMember(); // DÃ©marrer l'upload du premier membre
+    uploadNextMember(); // Démarrer l'upload du premier membre
   }
 
   formatFileSize(bytes: number): string {
@@ -550,14 +550,14 @@ export class DemandeAgrementComponent implements OnInit {
     const code = this.demandeCode();
     if (code) {
       navigator.clipboard.writeText(code).then(() => {
-        alert('Code copiÃ© dans le presse-papiers !');
+        alert('Code copié dans le presse-papiers !');
       });
     }
   }
 
   /**
-   * Affiche le formulaire pour crÃ©er une nouvelle demande
-   * (aprÃ¨s un rejet par exemple)
+   * Affiche le formulaire pour créer une nouvelle demande
+   * (après un rejet par exemple)
    */
   creerNouvelleDemande(): void {
     this.showForm.set(true);
@@ -568,13 +568,13 @@ export class DemandeAgrementComponent implements OnInit {
     this.demandeCode.set('');
     this.demandeForm.reset();
     
-    // RÃ©initialiser les documents
+    // Réinitialiser les documents
     this.documentsRequis.forEach(doc => {
       doc.file = null;
       doc.error = '';
     });
     
-    // RÃ©initialiser les membres du conseil et l'organe
+    // Réinitialiser les membres du conseil et l'organe
     this.conseilleMembers = [];
     this.organeMembers = [];
     
@@ -583,14 +583,14 @@ export class DemandeAgrementComponent implements OnInit {
   }
 
   /**
-   * PrÃ©visualise un document dans un modal
+   * Prévisualise un document dans un modal
    */
   previsualiserDocument(demandeId: string, documentId: string, nomFichier: string = 'Document'): void {
     this.loading.set(true);
     
     this.demandeService.previewDocument(demandeId, documentId).subscribe({
       next: (blob) => {
-        // CrÃ©er une URL d'objet Ã  partir du blob
+        // Créer une URL d'objet Ã  partir du blob
         const objectUrl = URL.createObjectURL(blob);
         this.previewUrl.set(objectUrl);
         this.previewFileName.set(nomFichier);
@@ -598,17 +598,17 @@ export class DemandeAgrementComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set('Erreur lors de la prÃ©visualisation du document');
+        this.errorMessage.set('Erreur lors de la prévisualisation du document');
         this.loading.set(false);
       }
     });
   }
 
   /**
-   * Ferme le modal de prÃ©visualisation
+   * Ferme le modal de prévisualisation
    */
   fermerPreview(): void {
-    // LibÃ©rer l'URL d'objet pour Ã©viter les fuites mÃ©moire
+    // Libérer l'URL d'objet pour éviter les fuites mémoire
     const url = this.previewUrl();
     if (url && url.startsWith('blob:')) {
       URL.revokeObjectURL(url);
@@ -619,14 +619,14 @@ export class DemandeAgrementComponent implements OnInit {
   }
 
   /**
-   * TÃ©lÃ©charge un document
+   * Télécharge un document
    */
   telechargerDocument(demandeId: string, documentId: string, nomFichier: string): void {
     this.loading.set(true);
     
     this.demandeService.downloadDocument(demandeId, documentId).subscribe({
       next: (blob) => {
-        // CrÃ©er une URL d'objet et dÃ©clencher le tÃ©lÃ©chargement
+        // Créer une URL d'objet et déclencher le téléchargement
         const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = objectUrl;
@@ -634,22 +634,22 @@ export class DemandeAgrementComponent implements OnInit {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        // LibÃ©rer l'URL aprÃ¨s un court dÃ©lai
+        // Libérer l'URL après un court délai
         setTimeout(() => URL.revokeObjectURL(objectUrl), 100);
         this.loading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set('Erreur lors du tÃ©lÃ©chargement du document');
+        this.errorMessage.set('Erreur lors du téléchargement du document');
         this.loading.set(false);
       }
     });
   }
 
   /**
-   * PrÃ©visualise un casier judiciaire
+   * Prévisualise un casier judiciaire
    */
   previsualiserCasier(urlCasier: string, nomMembre: string): void {
-    // Construire l'URL complÃ¨te si nÃ©cessaire
+    // Construire l'URL complète si nécessaire
     let urlComplete = urlCasier;
     if (!urlCasier.startsWith('http')) {
       urlComplete = 'http://' + urlCasier;

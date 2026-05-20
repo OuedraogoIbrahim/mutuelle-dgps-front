@@ -53,7 +53,7 @@ export class UserDetailsComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err: any) => {
-                this.error = err.error?.message || 'Impossible de charger les dÃ©tails de l\'utilisateur.';
+                this.error = err.error?.message || 'Impossible de charger les détails de l\'utilisateur.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -83,7 +83,7 @@ export class UserDetailsComponent implements OnInit {
         this.userService.toggleUserStatus(this.user.id, newStatus).subscribe({
             next: (updatedUser) => {
                 this.user = updatedUser;
-                this.notificationService.success(`Utilisateur ${newStatus ? 'activÃ©' : 'dÃ©sactivÃ©'} avec succÃ¨s`);
+                this.notificationService.success(`Utilisateur ${newStatus ? 'activé' : 'désactivé'} avec succès`);
             },
             error: (err: any) => {
                 this.error = err.error?.message || 'Erreur lors de la modification du statut';
@@ -106,7 +106,7 @@ export class UserDetailsComponent implements OnInit {
         this.userService.deleteUser(this.user.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('Utilisateur supprimÃ© avec succÃ¨s');
+                this.notificationService.success('Utilisateur supprimé avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/users']);
                 }, 1000);
@@ -135,10 +135,10 @@ export class UserDetailsComponent implements OnInit {
         this.userService.resetPassword(this.user.id).subscribe({
             next: () => {
                 this.closePasswordModal();
-                this.notificationService.success('Mot de passe rÃ©initialisÃ© avec succÃ¨s');
+                this.notificationService.success('Mot de passe réinitialisé avec succès');
             },
             error: (err: any) => {
-                this.error = err.error?.message || 'Erreur lors de la rÃ©initialisation du mot de passe';
+                this.error = err.error?.message || 'Erreur lors de la réinitialisation du mot de passe';
                 this.cdr.detectChanges();
             }
         });

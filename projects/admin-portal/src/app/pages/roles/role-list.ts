@@ -54,7 +54,7 @@ export class RoleListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les rÃ´les. VÃ©rifiez votre connexion.';
+                this.error = 'Impossible de charger les rÃ´les. Vérifiez votre connexion.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -126,7 +126,7 @@ export class RoleListComponent implements OnInit {
         this.roleService.deleteRole(this.roleToDelete.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.successMessage = 'RÃ´le supprimÃ© avec succÃ¨s';
+                this.successMessage = 'RÃ´le supprimé avec succès';
                 this.cdr.detectChanges();
                 setTimeout(() => {
                     this.showSuccessModal = true;
@@ -155,7 +155,7 @@ export class RoleListComponent implements OnInit {
         this.roleService.toggleRoleStatus(role.id, newStatus).subscribe({
             next: () => {
                 role.actif = newStatus;
-                this.successMessage = `RÃ´le ${newStatus ? 'activÃ©' : 'dÃ©sactivÃ©'} avec succÃ¨s`;
+                this.successMessage = `RÃ´le ${newStatus ? 'activé' : 'désactivé'} avec succès`;
                 this.cdr.detectChanges();
                 setTimeout(() => {
                     this.showSuccessModal = true;

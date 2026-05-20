@@ -41,9 +41,9 @@ export class MutuelleDetails implements OnInit {
       },
       error: (err) => {
         if (err.status === 404) {
-          this.error.set('Mutuelle non trouvÃ©e ou inactive');
+          this.error.set('Mutuelle non trouvée ou inactive');
         } else {
-          this.error.set('Erreur lors du chargement des dÃ©tails de la mutuelle');
+          this.error.set('Erreur lors du chargement des détails de la mutuelle');
         }
         this.loading.set(false);
       }

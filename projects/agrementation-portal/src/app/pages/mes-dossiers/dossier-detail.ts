@@ -88,12 +88,12 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
     editingComment = signal<Commentaire | null>(null);
     savingComment = signal(false);
 
-    // SynthÃ¨se
+    // Synthèse
     showSyntheseForm = signal(false);
     syntheseForm = signal({ contenu: '' });
     savingSynthese = signal(false);
 
-    // DÃ©cision
+    // Décision
     showDecisionModal = signal(false);
     decisionForm = signal({ decision: 'APPROUVEE' as 'APPROUVEE' | 'REJETEE', motif: '' });
     savingDecision = signal(false);
@@ -128,7 +128,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
         this.loading.set(true);
         this.error.set(null);
 
-        // Charger l'assignation (contient dÃ©jÃ  toutes les infos de la demande)
+        // Charger l'assignation (contient déjÃ  toutes les infos de la demande)
         this.assignationService.getDossierAssigne(demandeId).subscribe({
             next: (assignation) => {
                 this.assignation.set(assignation);
@@ -212,7 +212,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 window.URL.revokeObjectURL(url);
             },
             error: (err: any) => {
-                this.error.set(err.error?.message || 'Erreur lors du tÃ©lÃ©chargement');
+                this.error.set(err.error?.message || 'Erreur lors du téléchargement');
             }
         });
     }
@@ -287,7 +287,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
         return user?.id === comment.auteur.id;
     }
 
-    // Gestion de la synthÃ¨se
+    // Gestion de la synthèse
     openSyntheseForm() {
         this.showSyntheseForm.set(true);
         const existing = this.synthese();
@@ -314,13 +314,13 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 this.savingSynthese.set(false);
             },
             error: (err) => {
-                this.error.set(err.error?.message || 'Erreur lors de la sauvegarde de la synthÃ¨se');
+                this.error.set(err.error?.message || 'Erreur lors de la sauvegarde de la synthèse');
                 this.savingSynthese.set(false);
             }
         });
     }
 
-    // Gestion de la dÃ©cision
+    // Gestion de la décision
     openDecisionModal(decision: 'APPROUVEE' | 'REJETEE') {
         this.decisionForm.set({ decision, motif: '' });
         this.showDecisionModal.set(true);
@@ -351,7 +351,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 this.loadDossier(demandeId);
             },
             error: (err: any) => {
-                this.error.set(err.error?.message || 'Erreur lors de la prise de dÃ©cision');
+                this.error.set(err.error?.message || 'Erreur lors de la prise de décision');
                 this.savingDecision.set(false);
             }
         });
@@ -384,9 +384,9 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
         const libelles: Record<string, string> = {
             'EN_ATTENTE': 'En attente',
             'EN_COURS_TRAITEMENT': 'En cours de traitement',
-            'APPROUVEE': 'ApprouvÃ©e',
-            'REJETEE': 'RejetÃ©e',
-            'ANNULEE': 'AnnulÃ©e'
+            'APPROUVEE': 'Approuvée',
+            'REJETEE': 'Rejetée',
+            'ANNULEE': 'Annulée'
         };
         return libelles[statut] || statut;
     }
@@ -423,7 +423,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                 this.actionLoading.set(false);
                 this.showValidateModal.set(false);
                 this.selectedDomaineActivite = '';
-                this.actionSuccess.set(response.message || 'Demande validÃ©e et immatriculÃ©e avec succÃ¨s');
+                this.actionSuccess.set(response.message || 'Demande validée et immatriculée avec succès');
                 // Recharger le dossier
                 this.loadDossier(demandeId);
                 setTimeout(() => createIcons({ icons }), 50);
@@ -453,7 +453,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
             next: (response) => {
                 this.actionLoading.set(false);
                 this.showRejectModal.set(false);
-                this.actionSuccess.set(response.message || 'Demande rejetÃ©e');
+                this.actionSuccess.set(response.message || 'Demande rejetée');
                 // Recharger le dossier
                 this.loadDossier(demandeId);
                 setTimeout(() => createIcons({ icons }), 50);
@@ -479,7 +479,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
     // Gestion du casier judiciaire des membres
     previsualiserCasierMembre(urlCasier: string) {
         if (urlCasier) {
-            // VÃ©rifier et corriger l'URL si nÃ©cessaire (enlever les doubles //)
+            // Vérifier et corriger l'URL si nécessaire (enlever les doubles //)
             let urlComplet = urlCasier;
             if (!urlComplet.startsWith('http://') && !urlComplet.startsWith('https://')) {
                 urlComplet = 'http://' + urlComplet;
@@ -498,10 +498,10 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
             }
             urlComplet = urlComplet.replace(/([^:]\/)\/+/g, '$1');
             
-            // TÃ©lÃ©charger via fetch avec blob
+            // Télécharger via fetch avec blob
             fetch(urlComplet)
                 .then(response => {
-                    if (!response.ok) throw new Error('Erreur lors du tÃ©lÃ©chargement');
+                    if (!response.ok) throw new Error('Erreur lors du téléchargement');
                     return response.blob();
                 })
                 .then(blob => {
@@ -515,7 +515,7 @@ export class DossierDetailComponent implements OnInit, AfterViewInit {
                     window.URL.revokeObjectURL(blobUrl);
                 })
                 .catch(err => {
-                    this.error.set('Erreur lors du tÃ©lÃ©chargement du fichier');
+                    this.error.set('Erreur lors du téléchargement du fichier');
                 });
         }
     }

@@ -88,8 +88,8 @@ export class StructuresAccompagnementComponent implements OnInit {
     this.structureService.toggleStatut(this.structureToToggle.id).subscribe({
       next: (updated) => {
         this.closeToggleModal();
-        const newStatut = updated.statut === 'ACTIVE' ? 'activÃ©e' : 'dÃ©sactivÃ©e';
-        this.notificationService.success(`Structure ${newStatut} avec succÃ¨s`);
+        const newStatut = updated.statut === 'ACTIVE' ? 'activée' : 'désactivée';
+        this.notificationService.success(`Structure ${newStatut} avec succès`);
         this.loadStructures();
       },
       error: (err: any) => {

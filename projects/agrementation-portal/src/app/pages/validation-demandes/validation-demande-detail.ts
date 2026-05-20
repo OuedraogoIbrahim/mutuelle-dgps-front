@@ -135,7 +135,7 @@ export class ValidationDemandeDetailComponent implements OnInit, AfterViewInit, 
                 window.URL.revokeObjectURL(url);
             },
             error: (err: any) => {
-                this.error.set('Erreur lors du tÃ©lÃ©chargement du document');
+                this.error.set('Erreur lors du téléchargement du document');
             }
         });
     }
@@ -164,7 +164,7 @@ export class ValidationDemandeDetailComponent implements OnInit, AfterViewInit, 
                 this.demande.set(response.data);
                 this.actionLoading.set(false);
                 this.showValidateModal.set(false);
-                this.actionSuccess.set(response.message || 'Demande validÃ©e avec succÃ¨s');
+                this.actionSuccess.set(response.message || 'Demande validée avec succès');
                 setTimeout(() => createIcons({ icons }), 50);
             },
             error: (err) => {
@@ -190,7 +190,7 @@ export class ValidationDemandeDetailComponent implements OnInit, AfterViewInit, 
                 this.demande.set(response.data);
                 this.actionLoading.set(false);
                 this.showRejectModal.set(false);
-                this.actionSuccess.set(response.message || 'Demande rejetÃ©e');
+                this.actionSuccess.set(response.message || 'Demande rejetée');
                 setTimeout(() => createIcons({ icons }), 50);
             },
             error: (err) => {
@@ -223,9 +223,9 @@ export class ValidationDemandeDetailComponent implements OnInit, AfterViewInit, 
 
     getStatutLabel(statut: string): string {
         const labels: Record<string, string> = {
-            'APPROUVEE': 'ApprouvÃ©e',
-            'TERMINEE': 'TerminÃ©e',
-            'REJETEE': 'RejetÃ©e'
+            'APPROUVEE': 'Approuvée',
+            'TERMINEE': 'Terminée',
+            'REJETEE': 'Rejetée'
         };
         return labels[statut] || statut;
     }

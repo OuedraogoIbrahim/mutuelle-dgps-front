@@ -75,7 +75,7 @@ export class FederationList implements OnInit, AfterViewInit {
 
   deleteFederation(id: string, event: Event) {
     event.stopPropagation();
-    if (confirm('ÃŠtes-vous sÃ»r de vouloir supprimer cette fÃ©dÃ©ration ?')) {
+    if (confirm('ÃŠtes-vous sÃ»r de vouloir supprimer cette fédération ?')) {
       this.federationService.delete(id).subscribe(
         success => {
           if (success) {

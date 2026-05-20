@@ -134,7 +134,7 @@ export class Reglementations implements OnInit, OnDestroy {
         }
       });
     } else {
-      // Pour les autres types, tÃ©lÃ©charger directement
+      // Pour les autres types, télécharger directement
       this.downloadDocument(doc);
     }
   }

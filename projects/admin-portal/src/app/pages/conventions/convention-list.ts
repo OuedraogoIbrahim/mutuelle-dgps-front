@@ -22,7 +22,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     private router = inject(Router);
     private notificationService = inject(NotificationService);
 
-    // Signaux pour gÃ©rer l'Ã©tat
+    // Signaux pour gérer l'état
     conventions = signal<ConventionListItem[]>([]);
     mutuelles = signal<any[]>([]);
     centresSante = signal<any[]>([]);
@@ -33,7 +33,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     searchMutuelle = signal('');
     showMutuelleDropdown = signal(false);
     
-    // Searchable select centre de santÃ©
+    // Searchable select centre de santé
     searchCentreSante = signal('');
     showCentreSanteDropdown = signal(false);
 
@@ -59,7 +59,7 @@ export class ConventionList implements OnInit, AfterViewInit {
         return this.mutuelles().filter(m => m.nom.toLowerCase().includes(search));
     });
 
-    // Computed pour filtrer les centres de santÃ©
+    // Computed pour filtrer les centres de santé
     filteredCentresSante = computed(() => {
         const search = this.searchCentreSante().toLowerCase();
         if (!search) return this.centresSante();
@@ -90,7 +90,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * Charge la liste des centres de santÃ©
+     * Charge la liste des centres de santé
      */
     loadCentresSante(): void {
         this.centreSanteService.getCentresSante(0, 1000).subscribe({
@@ -148,7 +148,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * Applique les filtres et rÃ©initialise Ã  la premiÃ¨re page
+     * Applique les filtres et réinitialise Ã  la première page
      */
     applyFilters(): void {
         this.currentPage.set(0);
@@ -156,7 +156,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * RÃ©initialise tous les filtres
+     * Réinitialise tous les filtres
      */
     resetFilters(): void {
         this.filterMutuelleId.set('');
@@ -191,7 +191,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * Page prÃ©cÃ©dente
+     * Page précédente
      */
     previousPage(): void {
         if (this.hasPrevious()) {
@@ -209,14 +209,14 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * Affiche les dÃ©tails d'une convention
+     * Affiche les détails d'une convention
      */
     viewDetails(convention: ConventionListItem): void {
         this.router.navigate(['/conventions', convention.id]);
     }
 
     /**
-     * Formatte un nombre avec 2 dÃ©cimales
+     * Formatte un nombre avec 2 décimales
      */
     formatPercentage(value: number): string {
         return value.toFixed(1);
@@ -232,7 +232,7 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * Retourne la classe CSS pour le statut de la convention (basÃ© sur estActif)
+     * Retourne la classe CSS pour le statut de la convention (basé sur estActif)
      */
     getStatusClass(estActif: boolean): string {
         return estActif
@@ -241,13 +241,13 @@ export class ConventionList implements OnInit, AfterViewInit {
     }
 
     /**
-     * Retourne le texte du statut (basÃ© sur estActif)
+     * Retourne le texte du statut (basé sur estActif)
      */
     getStatusText(estActif: boolean): string {
-        return estActif ? 'ActivÃ©e' : 'DÃ©sactivÃ©e';
+        return estActif ? 'Activée' : 'Désactivée';
     }
 
-    // MÃ©thodes pour searchable select mutuelle
+    // Méthodes pour searchable select mutuelle
     selectMutuelle(mutuelle: any) {
         this.filterMutuelleId.set(mutuelle.id);
         this.searchMutuelle.set('');
@@ -273,7 +273,7 @@ export class ConventionList implements OnInit, AfterViewInit {
         return mutuelle?.nom || '';
     }
 
-    // MÃ©thodes pour searchable select centre de santÃ©
+    // Méthodes pour searchable select centre de santé
     selectCentreSante(centre: any) {
         this.filterCentreSanteId.set(centre.id);
         this.searchCentreSante.set('');

@@ -81,7 +81,7 @@ export class DemandeAgrementDetailsComponent implements OnInit, OnDestroy {
         if (response.success && response.data) {
           this.demande.set(response.data);
         } else {
-          this.error.set('Demande non trouvÃ©e');
+          this.error.set('Demande non trouvée');
         }
         this.loading.set(false);
         this.cdr.detectChanges();
@@ -126,7 +126,7 @@ export class DemandeAgrementDetailsComponent implements OnInit, OnDestroy {
     this.demandeService.approuverDemande(demande.id, request).subscribe({
       next: (response: any) => {
         if (response.success) {
-          this.successMessage.set('Demande approuvÃ©e avec succÃ¨s. La mutuelle a Ã©tÃ© crÃ©Ã©e.');
+          this.successMessage.set('Demande approuvée avec succès. La mutuelle a été créée.');
           this.closeApprouverModal();
           this.loadDemande(); // Recharger pour voir le nouveau statut
         } else {
@@ -162,7 +162,7 @@ export class DemandeAgrementDetailsComponent implements OnInit, OnDestroy {
     this.demandeService.rejeterDemande(demande.id, request).subscribe({
       next: (response: any) => {
         if (response.success) {
-          this.successMessage.set('Demande rejetÃ©e avec succÃ¨s.');
+          this.successMessage.set('Demande rejetée avec succès.');
           this.closeRejeterModal();
           this.loadDemande();
         } else {
@@ -190,7 +190,7 @@ export class DemandeAgrementDetailsComponent implements OnInit, OnDestroy {
         window.URL.revokeObjectURL(url);
       },
       error: (err: any) => {
-        this.error.set('Erreur lors du tÃ©lÃ©chargement du document');
+        this.error.set('Erreur lors du téléchargement du document');
         this.cdr.detectChanges();
       }
     });
@@ -199,7 +199,7 @@ export class DemandeAgrementDetailsComponent implements OnInit, OnDestroy {
   viewDocument(documentId: string) {
     this.selectedDocumentId = documentId;
     
-    // LibÃ©rer l'ancienne URL si elle existe
+    // Libérer l'ancienne URL si elle existe
     if (this.pdfUrl) {
       URL.revokeObjectURL(this.pdfUrl);
     }
@@ -224,7 +224,7 @@ export class DemandeAgrementDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // LibÃ©rer l'URL object lors de la destruction du composant
+    // Libérer l'URL object lors de la destruction du composant
     if (this.pdfUrl) {
       URL.revokeObjectURL(this.pdfUrl);
     }

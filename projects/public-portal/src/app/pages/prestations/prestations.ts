@@ -24,7 +24,7 @@ export class PrestationsComponent implements OnInit, AfterViewInit {
   prixMax: number | null = null;
   showActiveOnly: boolean = true;
 
-  // CatÃ©gories disponibles
+  // Catégories disponibles
   categories: string[] = [
     'CONSULTATION',
     'HOSPITALISATION',
@@ -91,7 +91,7 @@ export class PrestationsComponent implements OnInit, AfterViewInit {
         return false;
       }
 
-      // Filtre recherche (libellÃ©, code)
+      // Filtre recherche (libellé, code)
       if (this.searchTerm) {
         const term = this.searchTerm.toLowerCase();
         const matchLibelle = prestation.libelle?.toLowerCase().includes(term);
@@ -106,7 +106,7 @@ export class PrestationsComponent implements OnInit, AfterViewInit {
         return false;
       }
 
-      // Filtre catÃ©gorie
+      // Filtre catégorie
       if (this.selectedCategorie && prestation.categoriePrestation !== this.selectedCategorie) {
         return false;
       }
@@ -142,7 +142,7 @@ export class PrestationsComponent implements OnInit, AfterViewInit {
       this.groupedPrestations.get(categorie)?.push(prestation);
     });
 
-    // Trier les catÃ©gories
+    // Trier les catégories
     this.groupedPrestations = new Map([...this.groupedPrestations.entries()].sort());
   }
 
@@ -188,10 +188,10 @@ export class PrestationsComponent implements OnInit, AfterViewInit {
       'CONSULTATION': 'Consultation',
       'HOSPITALISATION': 'Hospitalisation',
       'LABORATOIRE': 'Analyses de laboratoire',
-      'IMAGERIE': 'Imagerie mÃ©dicale',
+      'IMAGERIE': 'Imagerie médicale',
       'PHARMACIE': 'Pharmacie',
       'CHIRURGIE': 'Chirurgie',
-      'MATERNITE': 'MaternitÃ©',
+      'MATERNITE': 'Maternité',
       'URGENCE': 'Urgences',
       'AUTRE': 'Autres prestations'
     };

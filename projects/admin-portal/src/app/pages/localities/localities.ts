@@ -73,7 +73,7 @@ export class LocalitiesComponent implements OnInit {
                 this.regionsLoading = false;
             },
             error: (err: any) => {
-                this.regionsError = err.error?.message || err.message || 'Erreur lors du chargement des rÃ©gions';
+                this.regionsError = err.error?.message || err.message || 'Erreur lors du chargement des régions';
                 this.regionsLoading = false;
                 this.regions = [];
             },
@@ -166,7 +166,7 @@ export class LocalitiesComponent implements OnInit {
 
         if (this.activeTab === 'provinces') {
             if (!this.formData.regionId) {
-                this.notificationService.error('La rÃ©gion est obligatoire');
+                this.notificationService.error('La région est obligatoire');
                 return false;
             }
         }
@@ -192,23 +192,23 @@ export class LocalitiesComponent implements OnInit {
             if (this.showAddModal) {
                 this.regionService.createRegion(this.formData).subscribe({
                     next: () => {
-                        this.notificationService.success('RÃ©gion crÃ©Ã©e avec succÃ¨s');
+                        this.notificationService.success('Région créée avec succès');
                         this.loadRegions();
                         this.closeModals();
                     },
                     error: (err) => {
-                        this.notificationService.error(err.error?.message || 'Ã‰chec de la crÃ©ation');
+                        this.notificationService.error(err.error?.message || 'échec de la création');
                     }
                 });
             } else if (this.showEditModal && this.currentItem) {
                 this.regionService.updateRegion(this.currentItem.id, this.formData).subscribe({
                     next: () => {
-                        this.notificationService.success('RÃ©gion modifiÃ©e avec succÃ¨s');
+                        this.notificationService.success('Région modifiée avec succès');
                         this.loadRegions();
                         this.closeModals();
                     },
                     error: (err) => {
-                        this.notificationService.error(err.error?.message || 'Ã‰chec de la modification');
+                        this.notificationService.error(err.error?.message || 'échec de la modification');
                     }
                 });
             }
@@ -216,23 +216,23 @@ export class LocalitiesComponent implements OnInit {
             if (this.showAddModal) {
                 this.provinceService.createProvince(this.formData).subscribe({
                     next: () => {
-                        this.notificationService.success('Province crÃ©Ã©e avec succÃ¨s');
+                        this.notificationService.success('Province créée avec succès');
                         this.loadProvinces();
                         this.closeModals();
                     },
                     error: (err) => {
-                        this.notificationService.error(err.error?.message || 'Ã‰chec de la crÃ©ation');
+                        this.notificationService.error(err.error?.message || 'échec de la création');
                     }
                 });
             } else if (this.showEditModal && this.currentItem) {
                 this.provinceService.updateProvince(this.currentItem.id, this.formData).subscribe({
                     next: () => {
-                        this.notificationService.success('Province modifiÃ©e avec succÃ¨s');
+                        this.notificationService.success('Province modifiée avec succès');
                         this.loadProvinces();
                         this.closeModals();
                     },
                     error: (err) => {
-                        this.notificationService.error(err.error?.message || 'Ã‰chec de la modification');
+                        this.notificationService.error(err.error?.message || 'échec de la modification');
                     }
                 });
             }
@@ -240,23 +240,23 @@ export class LocalitiesComponent implements OnInit {
             if (this.showAddModal) {
                 this.communeService.createCommune(this.formData).subscribe({
                     next: () => {
-                        this.notificationService.success('Commune crÃ©Ã©e avec succÃ¨s');
+                        this.notificationService.success('Commune créée avec succès');
                         this.loadCommunes();
                         this.closeModals();
                     },
                     error: (err) => {
-                        this.notificationService.error(err.error?.message || 'Ã‰chec de la crÃ©ation');
+                        this.notificationService.error(err.error?.message || 'échec de la création');
                     }
                 });
             } else if (this.showEditModal && this.currentItem) {
                 this.communeService.updateCommune(this.currentItem.id, this.formData).subscribe({
                     next: () => {
-                        this.notificationService.success('Commune modifiÃ©e avec succÃ¨s');
+                        this.notificationService.success('Commune modifiée avec succès');
                         this.loadCommunes();
                         this.closeModals();
                     },
                     error: (err) => {
-                        this.notificationService.error(err.error?.message || 'Ã‰chec de la modification');
+                        this.notificationService.error(err.error?.message || 'échec de la modification');
                     }
                 });
             }
@@ -271,10 +271,10 @@ export class LocalitiesComponent implements OnInit {
                 next: () => {
                     this.loadRegions();
                     this.closeModals();
-                    this.notificationService.success('RÃ©gion supprimÃ©e avec succÃ¨s');
+                    this.notificationService.success('Région supprimée avec succès');
                 },
                 error: (err) => {
-                    this.notificationService.error(err.error?.message || 'Erreur lors de la suppression de la rÃ©gion');
+                    this.notificationService.error(err.error?.message || 'Erreur lors de la suppression de la région');
                 }
             });
         } else if (this.activeTab === 'provinces') {
@@ -282,7 +282,7 @@ export class LocalitiesComponent implements OnInit {
                 next: () => {
                     this.loadProvinces();
                     this.closeModals();
-                    this.notificationService.success('Province supprimÃ©e avec succÃ¨s');
+                    this.notificationService.success('Province supprimée avec succès');
                 },
                 error: (err) => {
                     this.notificationService.error(err.error?.message || 'Erreur lors de la suppression de la province');
@@ -293,7 +293,7 @@ export class LocalitiesComponent implements OnInit {
                 next: () => {
                     this.loadCommunes();
                     this.closeModals();
-                    this.notificationService.success('Commune supprimÃ©e avec succÃ¨s');
+                    this.notificationService.success('Commune supprimée avec succès');
                 },
                 error: (err) => {
                     this.notificationService.error(err.error?.message || 'Erreur lors de la suppression de la commune');

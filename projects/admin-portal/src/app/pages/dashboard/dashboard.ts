@@ -82,7 +82,7 @@ export class Dashboard implements OnInit, AfterViewInit {
     this.loadMutuelles();
     this.loadCentresSante();
     
-    // Charger les donnÃ©es du dashboard
+    // Charger les données du dashboard
     this.loadDashboardData();
   }
 
@@ -101,7 +101,7 @@ export class Dashboard implements OnInit, AfterViewInit {
   }
 
   loadCentresSante() {
-    // Charger tous les centres (pagination avec page 0, size trÃ¨s grand)
+    // Charger tous les centres (pagination avec page 0, size très grand)
     this.centreSanteService.getCentresSante(0, 1000).subscribe({
       next: (response: any) => {
         const centres: CentreSante[] = response.content || [];
@@ -163,7 +163,7 @@ export class Dashboard implements OnInit, AfterViewInit {
       queryParamsHandling: 'merge'
     });
     
-    // Recharger les donnÃ©es
+    // Recharger les données
     this.loadDashboardData();
   }
 
@@ -188,9 +188,9 @@ export class Dashboard implements OnInit, AfterViewInit {
       'ADMIN_DGPS': 'Admin DGPS',
       'AGENT_CENTRE': 'Agent Centre',
       'GESTIONNAIRE_MUTUELLE': 'Gest. Mutuelle',
-      'SECRETARIAT_COTEMS': 'SecrÃ©tariat COTEMS',
+      'SECRETARIAT_COTEMS': 'Secrétariat COTEMS',
       'UTILISATEUR_COTEMS': 'Utilisateur COTEMS',
-      'VALIDATEUR_AGREMENT': 'Validateur AgrÃ©ment',
+      'VALIDATEUR_AGREMENT': 'Validateur Agrément',
       'ADMINISTRATEUR': 'Administrateur',
     };
     return roleLabels[role] || role;
@@ -230,7 +230,7 @@ export class Dashboard implements OnInit, AfterViewInit {
         setTimeout(() => this.initCharts(), 100);
       },
       error: (err) => {
-        this.error.set('Erreur lors du chargement des donnÃ©es du dashboard');
+        this.error.set('Erreur lors du chargement des données du dashboard');
         this.loading.set(false);
       }
     });
@@ -257,12 +257,12 @@ export class Dashboard implements OnInit, AfterViewInit {
     const ctx = document.getElementById('adherentsChart') as HTMLCanvasElement;
     if (!ctx) return;
 
-    // âœ… DonnÃ©es des adhÃ©rents
+    // âœ… Données des adhérents
     const adherentsDonnees = data.adherentsSixDerniersMois.donnees;
     const adherentsLabels = adherentsDonnees.map(d => d.moisNom);
     const adherentsValues = adherentsDonnees.map(d => d.nombreAdherents);
 
-    // âœ… DonnÃ©es des bÃ©nÃ©ficiaires
+    // âœ… Données des bénéficiaires
     const beneficiairesDonnees = data.beneficiairesSixDerniersMois.donnees;
     const beneficiairesValues = beneficiairesDonnees.map((d: any) => d.nombre);
 
@@ -272,7 +272,7 @@ export class Dashboard implements OnInit, AfterViewInit {
         labels: adherentsLabels,
         datasets: [
           {
-            label: 'Nombre d\'adhÃ©rents',
+            label: 'Nombre d\'adhérents',
             data: adherentsValues,
             borderColor: '#009739',
             backgroundColor: 'rgba(0, 151, 57, 0.1)',
@@ -285,7 +285,7 @@ export class Dashboard implements OnInit, AfterViewInit {
             pointBorderWidth: 2
           },
           {
-            label: 'Nombre de bÃ©nÃ©ficiaires',
+            label: 'Nombre de bénéficiaires',
             data: beneficiairesValues,
             borderColor: '#0c4a6e',
             backgroundColor: 'rgba(12, 74, 110, 0.1)',
@@ -457,10 +457,10 @@ export class Dashboard implements OnInit, AfterViewInit {
     const labels = regions.map(r => r.regionNom);
     const values = regions.map(r => r.nombreMutuelles);
 
-    // Palette de couleurs pour chaque rÃ©gion
+    // Palette de couleurs pour chaque région
     const colors = [
       '#009739', // Vert
-      '#0c4a6e', // Bleu foncÃ©
+      '#0c4a6e', // Bleu foncé
       '#dc2626', // Rouge
       '#ea580c', // Orange
       '#f59e0b', // Ambre
@@ -468,9 +468,9 @@ export class Dashboard implements OnInit, AfterViewInit {
       '#06b6d4', // Cyan
       '#ec4899', // Rose
       '#14b8a6', // Teal
-      '#f97316', // Orange brÃ»lÃ©
+      '#f97316', // Orange brÃ»lé
       '#6366f1', // Indigo
-      '#10b981', // Vert Ã©meraude
+      '#10b981', // Vert émeraude
     ];
 
     const backgroundColor = values.map((_, index) => colors[index % colors.length]);
@@ -528,7 +528,7 @@ export class Dashboard implements OnInit, AfterViewInit {
       data: {
         labels,
         datasets: [{
-          label: 'Nombre de bÃ©nÃ©ficiaires',
+          label: 'Nombre de bénéficiaires',
           data: values,
           backgroundColor: '#7c3aed',
           borderRadius: 8,
@@ -580,7 +580,7 @@ export class Dashboard implements OnInit, AfterViewInit {
       data: {
         labels,
         datasets: [{
-          label: 'Montant cotisations payÃ©es (FCFA)',
+          label: 'Montant cotisations payées (FCFA)',
           data: values,
           backgroundColor: '#f59e0b',
           borderRadius: 8,
@@ -629,11 +629,11 @@ export class Dashboard implements OnInit, AfterViewInit {
     const ctx = document.getElementById('facturesChart') as HTMLCanvasElement;
     if (!ctx) return;
 
-    // Si pas de donnÃ©es, gÃ©nÃ©rer 3 mois par dÃ©faut avec des valeurs Ã  0
+    // Si pas de données, générer 3 mois par défaut avec des valeurs Ã  0
     let donnees = data.prestationsStats?.donnees || [];
     if (donnees.length === 0) {
       const moisActuel = new Date().getMonth();
-      const moisNoms = ['Jan', 'FÃ©v', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'AoÃ»', 'Sep', 'Oct', 'Nov', 'DÃ©c'];
+      const moisNoms = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'AoÃ»', 'Sep', 'Oct', 'Nov', 'Déc'];
       donnees = [
         {
           moisCode: String(moisActuel - 2).padStart(2, '0'),
@@ -683,7 +683,7 @@ export class Dashboard implements OnInit, AfterViewInit {
             pointBorderWidth: 2
           },
           {
-            label: 'Part BÃ©nÃ©ficiaire',
+            label: 'Part Bénéficiaire',
             data: partsBeneficiaire,
             borderColor: '#10b981',
             backgroundColor: 'rgba(16, 185, 129, 0.1)',

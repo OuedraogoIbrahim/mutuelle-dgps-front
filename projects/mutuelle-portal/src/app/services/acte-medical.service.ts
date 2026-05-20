@@ -27,7 +27,7 @@ export class ActeMedicalService {
   private readonly baseUrl = `${this.config.apiUrl}/mutuelle/actes-medicaux`;
 
   /**
-   * VÃ©rifie l'Ã©ligibilitÃ© d'un bÃ©nÃ©ficiaire pour un centre de santÃ©
+   * Vérifie l'éligibilité d'un bénéficiaire pour un centre de santé
    */
   verifierEligibilite(centreSanteId: string, request: VerifierEligibiliteRequest): Observable<EligibiliteResponse> {
     const url = `${this.baseUrl}/centre-sante/${centreSanteId}/verifier-eligibilite`;
@@ -40,7 +40,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * CrÃ©e un nouvel acte mÃ©dical pour un centre de santÃ©
+   * Crée un nouvel acte médical pour un centre de santé
    */
   createActeMedical(centreSanteId: string, request: CreateActeMedicalRequest): Observable<ActeMedical> {
     const url = `${this.baseUrl}/centre-sante/${centreSanteId}`;
@@ -53,7 +53,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * Liste les actes mÃ©dicaux crÃ©Ã©s par la mutuelle
+   * Liste les actes médicaux créés par la mutuelle
    */
   getActesMedicaux(
     page: number = 0,
@@ -89,14 +89,14 @@ export class ActeMedicalService {
   }
 
   /**
-   * RÃ©cupÃ¨re un acte mÃ©dical par son ID
+   * Récupère un acte médical par son ID
    */
   getActeMedical(id: string): Observable<ActeMedical> {
     return this.http.get<ActeMedical>(`${this.baseUrl}/${id}`);
   }
 
   /**
-   * Liste les centres de santÃ© avec conventions actives
+   * Liste les centres de santé avec conventions actives
    */
   getCentresSanteAvecConventions(): Observable<CentreSante[]> {
     return this.http.get<CentreSantePageResponse>(`${this.baseUrl}/centres-sante`).pipe(
@@ -105,7 +105,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * RÃ©cupÃ¨re les centres des mutuelles partenaires via les conventions inter-mutuelles actives
+   * Récupère les centres des mutuelles partenaires via les conventions inter-mutuelles actives
    */
   getCentresPartenairesAvecConventions(): Observable<PartenaireCentre[]> {
     const conventionsUrl = `${this.config.apiUrl}/mutuelle/conventions-intermutuelle/partenaires`;
@@ -144,7 +144,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * RÃ©cupÃ¨re les actes inter-mutuels oÃ¹ la mutuelle est bÃ©nÃ©ficiaire
+   * Récupère les actes inter-mutuels oÃ¹ la mutuelle est bénéficiaire
    */
   getActesInterMutuelleBeneficiaire(
     page: number = 0,
@@ -185,7 +185,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * RÃ©cupÃ¨re les actes inter-mutuels oÃ¹ la mutuelle est prestataire
+   * Récupère les actes inter-mutuels oÃ¹ la mutuelle est prestataire
    */
   getActesInterMutuellePrestataire(
     page: number = 0,
@@ -226,7 +226,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * RÃ©cupÃ¨re un acte inter-mutuel par son ID
+   * Récupère un acte inter-mutuel par son ID
    */
   getActeInterMutuelleDetail(id: string): Observable<ActeMedicalInterMutualite> {
     const url = `${this.baseUrl}/inter-mutuelle/${id}`;
@@ -234,7 +234,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * Liste les actes mÃ©dicaux payÃ©s entiÃ¨rement par les bÃ©nÃ©ficiaires
+   * Liste les actes médicaux payés entièrement par les bénéficiaires
    */
   getActesMedicauxPayesParBeneficiaires(
     page: number = 0,
@@ -267,7 +267,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * RÃ©cupÃ¨re un acte payÃ© par un bÃ©nÃ©ficiaire par son ID
+   * Récupère un acte payé par un bénéficiaire par son ID
    */
   getActeMedicalPayeParBeneficiaire(id: string): Observable<ActeMedicalPayeParBeneficiaire> {
     const url = `${this.baseUrl}/payees-par-beneficiaires/${id}`;
@@ -275,7 +275,7 @@ export class ActeMedicalService {
   }
 
   /**
-   * Marque un acte payÃ© par bÃ©nÃ©ficiaire comme remboursÃ© par la mutuelle
+   * Marque un acte payé par bénéficiaire comme remboursé par la mutuelle
    */
   marquerActeCommeRembourse(id: string): Observable<ActeMedicalPayeParBeneficiaire> {
     const url = `${this.baseUrl}/payees-par-beneficiaires/${id}/rembourser`;

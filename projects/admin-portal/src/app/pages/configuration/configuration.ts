@@ -89,7 +89,7 @@ export class ConfigurationComponent implements OnInit {
         this.configService.updateConfiguration(updateData).subscribe({
             next: () => {
                 this.saving.set(false);
-                this.successMessage.set('Configuration mise Ã  jour avec succÃ¨s');
+                this.successMessage.set('Configuration mise Ã  jour avec succès');
                 this.showSuccessModal.set(true);
             },
             error: (err) => {

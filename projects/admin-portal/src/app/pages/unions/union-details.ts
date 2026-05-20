@@ -64,7 +64,7 @@ export class UnionDetailsComponent implements OnInit {
         this.unionService.deleteUnion(this.union.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('Union supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Union supprimée avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/unions']);
                 }, 1000);

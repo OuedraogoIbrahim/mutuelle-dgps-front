@@ -67,7 +67,7 @@ export class CentreSanteFormComponent implements OnInit {
             next: (regions: Region[]) => {
                 this.regions.set(regions);
             },
-            error: (err: any) => console.error('Erreur chargement rÃ©gions:', err)
+            error: (err: any) => console.error('Erreur chargement régions:', err)
         });
     }
 
@@ -127,7 +127,7 @@ export class CentreSanteFormComponent implements OnInit {
         request$.subscribe({
             next: () => {
                 this.saving.set(false);
-                const message = this.isEditMode ? 'Centre modifiÃ© avec succÃ¨s' : 'Centre crÃ©Ã© avec succÃ¨s';
+                const message = this.isEditMode ? 'Centre modifié avec succès' : 'Centre créé avec succès';
                 this.notificationService.success(message);
                 setTimeout(() => {
                     this.router.navigate(['/centres-sante']);

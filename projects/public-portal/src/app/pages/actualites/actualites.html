@@ -109,7 +109,7 @@
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                                 <circle cx="12" cy="7" r="4"/>
                             </svg>
-                            <span>{{ article.mutuelleNom }}</span>
+                            <span>{{ article.mutuelleNom || "Administration" }}</span>
                         </div>
 
                         <!-- Date -->
@@ -120,7 +120,7 @@
                                 <line x1="8" x2="8" y1="2" y2="6"/>
                                 <line x1="3" x2="21" y1="10" y2="10"/>
                             </svg>
-                            <span class="font-medium">{{ article.datePublication | date: 'dd MMMM yyyy':'':'fr' }}</span>
+                            <span class="font-medium">{{ article.datePublication | date: 'dd/MM/yyyy' }}</span>
                         </div>
 
                         <!-- Title -->

@@ -43,7 +43,7 @@ export class FederationDetailsComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de charger la fÃ©dÃ©ration.';
+                this.error = err.error?.message || 'Impossible de charger la fédération.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -64,13 +64,13 @@ export class FederationDetailsComponent implements OnInit {
         this.federationService.deleteFederation(this.federation.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('FÃ©dÃ©ration supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Fédération supprimée avec succès');
                 setTimeout(() => {
                     this.router.navigate(['/federations']);
                 }, 1000);
             },
             error: (err) => {
-                this.error = err.error?.message || 'Impossible de supprimer la fÃ©dÃ©ration.';
+                this.error = err.error?.message || 'Impossible de supprimer la fédération.';
                 this.notificationService.error(this.error);
                 this.closeDeleteModal();
                 this.cdr.detectChanges();

@@ -71,7 +71,7 @@ export class ProvinceListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.error = 'Impossible de charger les provinces. VÃ©rifiez votre connexion.';
+                this.error = 'Impossible de charger les provinces. Vérifiez votre connexion.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -95,7 +95,7 @@ export class ProvinceListComponent implements OnInit {
             filtered = filtered.filter(p => p.region?.id === this.selectedRegionId);
         }
 
-        // Trier par ordre alphabÃ©tique
+        // Trier par ordre alphabétique
         filtered.sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }));
 
         this.filteredProvinces = filtered;
@@ -130,7 +130,7 @@ export class ProvinceListComponent implements OnInit {
         this.provinceService.deleteProvince(this.provinceToDelete.id).subscribe({
             next: () => {
                 this.closeDeleteModal();
-                this.notificationService.success('Province supprimÃ©e avec succÃ¨s');
+                this.notificationService.success('Province supprimée avec succès');
                 this.loadProvinces();
             },
             error: (err) => {
@@ -151,7 +151,7 @@ export class ProvinceListComponent implements OnInit {
         return this.filteredProvinces.length;
     }
 
-    // MÃ©thodes pour le select saisissable rÃ©gion
+    // Méthodes pour le select saisissable région
     get filteredRegions(): Region[] {
         const search = this.searchRegion().toLowerCase();
         if (!search) return this.regions;

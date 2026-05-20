@@ -41,16 +41,16 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
   statutOptions: { label: string; value: StatutActualite | undefined }[] = [
     { label: 'Tous', value: undefined },
     { label: 'Soumis', value: 'SOUMIS' },
-    { label: 'PubliÃ©', value: 'PUBLIE' },
-    { label: 'RejetÃ©', value: 'REJETE' },
-    { label: 'ArchivÃ©', value: 'ARCHIVE' }
+    { label: 'Publié', value: 'PUBLIE' },
+    { label: 'Rejeté', value: 'REJETE' },
+    { label: 'Archivé', value: 'ARCHIVE' }
   ];
 
   typeOptions: { label: string; value: string | undefined }[] = [
     { label: 'Tous', value: undefined },
     { label: 'Admin', value: 'ADMIN' },
     { label: 'Mutuelle', value: 'MUTUELLE' },
-    { label: 'FÃ©dÃ©ration', value: 'FEDERATION' },
+    { label: 'Fédération', value: 'FEDERATION' },
     { label: 'Union', value: 'UNION' },
     { label: 'Structure d\'appui', value: 'STRUCTURE_APPUI' }
   ];
@@ -71,7 +71,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
   dateValidite = signal('');
   isSubmittingValidation = signal(false);
 
-  // Formulaire de modification date de validitÃ©
+  // Formulaire de modification date de validité
   nouvelleDateValidite = signal('');
   isSubmittingDateValidite = signal(false);
 
@@ -98,7 +98,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
       this.selectedType()
     ).subscribe({
       next: (response) => {
-        console.log('ðŸ“Š Structure de la rÃ©ponse:', {
+        console.log('ðŸ“Š Structure de la réponse:', {
           hasContent: !!response.content,
           contentLength: response.content?.length,
           totalElements: response.page.totalElements,
@@ -117,7 +117,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
         }, 100);
       },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'Erreur lors du chargement des actualitÃ©s');
+        this.errorMessage.set(error.error?.message || 'Erreur lors du chargement des actualités');
         this.isLoading.set(false);
       }
     });
@@ -183,26 +183,26 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
   validerActualite(actualite: ActualiteAdmin): void {
     if (actualite.statut !== 'SOUMIS') {
-      this.notificationService.warning('Seules les actualitÃ©s soumises peuvent Ãªtre validÃ©es');
+      this.notificationService.warning('Seules les actualités soumises peuvent Ãªtre validées');
       return;
     }
 
-    // RÃ©cupÃ©rer la configuration pour vÃ©rifier le dÃ©lai de validitÃ© des actualitÃ©s
+    // Récupérer la configuration pour vérifier le délai de validité des actualités
     this.configurationService.getConfiguration().subscribe({
       next: (config) => {
         if (config.delaiValiditeActualite && config.delaiValiditeActualite > 0) {
-          // Calculer automatiquement la date de validitÃ© basÃ©e sur le dÃ©lai configurÃ©
+          // Calculer automatiquement la date de validité basée sur le délai configuré
           const dateValiditeAuto = this.calculateDateValidite(config.delaiValiditeActualite);
           this.validateActualiteDirectly(actualite, dateValiditeAuto);
         } else {
-          // Afficher le modal pour permettre Ã  l'utilisateur de choisir la date de validitÃ©
+          // Afficher le modal pour permettre Ã  l'utilisateur de choisir la date de validité
           this.selectedActualite.set(actualite);
           this.dateValidite.set('');
           this.showValidationModal.set(true);
         }
       },
       error: (error) => {
-        // En cas d'erreur, afficher le modal par dÃ©faut
+        // En cas d'erreur, afficher le modal par défaut
         this.selectedActualite.set(actualite);
         this.dateValidite.set('');
         this.showValidationModal.set(true);
@@ -230,12 +230,12 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
     this.actualiteService.valider(actualite.id, dateValidite).subscribe({
       next: () => {
-        this.notificationService.success(`ActualitÃ© validÃ©e avec succÃ¨s (date de validitÃ© : ${dateValidite})`);
+        this.notificationService.success(`Actualité validée avec succès (date de validité : ${dateValidite})`);
         this.isSubmittingValidation.set(false);
         this.loadActualites();
       },
       error: (error) => {
-        this.notificationService.error(error.error?.message || 'Erreur lors de la validation de l\'actualitÃ©');
+        this.notificationService.error(error.error?.message || 'Erreur lors de la validation de l\'actualité');
         this.isSubmittingValidation.set(false);
       }
     });
@@ -251,7 +251,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
     this.actualiteService.valider(actualite.id, dateValiditeValue).subscribe({
       next: () => {
-        this.notificationService.success('ActualitÃ© validÃ©e avec succÃ¨s');
+        this.notificationService.success('Actualité validée avec succès');
         this.showValidationModal.set(false);
         this.selectedActualite.set(null);
         this.dateValidite.set('');
@@ -259,7 +259,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
         this.loadActualites();
       },
       error: (error) => {
-        this.notificationService.error(error.error?.message || 'Erreur lors de la validation de l\'actualitÃ©');
+        this.notificationService.error(error.error?.message || 'Erreur lors de la validation de l\'actualité');
         this.isSubmittingValidation.set(false);
       }
     });
@@ -284,13 +284,13 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
     this.actualiteService.rejeter(actualite.id, { motifRejet: this.motifRejet() }).subscribe({
       next: () => {
-        this.notificationService.success('ActualitÃ© rejetÃ©e avec succÃ¨s');
+        this.notificationService.success('Actualité rejetée avec succès');
         this.closeRejetModal();
         this.loadActualites();
         this.isSubmittingRejet.set(false);
       },
       error: (error) => {
-        this.notificationService.error(error.error?.message || 'Erreur lors du rejet de l\'actualitÃ©');
+        this.notificationService.error(error.error?.message || 'Erreur lors du rejet de l\'actualité');
         this.isSubmittingRejet.set(false);
       }
     });
@@ -298,21 +298,21 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
   archiverActualite(actualite: ActualiteAdmin): void {
     if (actualite.statut !== 'PUBLIE') {
-      this.notificationService.warning('Seules les actualitÃ©s publiÃ©es peuvent Ãªtre archivÃ©es');
+      this.notificationService.warning('Seules les actualités publiées peuvent Ãªtre archivées');
       return;
     }
 
-    if (!confirm(`Voulez-vous vraiment archiver l'actualitÃ© "${actualite.titre}" ?`)) {
+    if (!confirm(`Voulez-vous vraiment archiver l'actualité "${actualite.titre}" ?`)) {
       return;
     }
 
     this.actualiteService.archiver(actualite.id).subscribe({
       next: () => {
-        this.notificationService.success('ActualitÃ© archivÃ©e avec succÃ¨s');
+        this.notificationService.success('Actualité archivée avec succès');
         this.loadActualites();
       },
       error: (error) => {
-        this.notificationService.error(error.error?.message || 'Erreur lors de l\'archivage de l\'actualitÃ©');
+        this.notificationService.error(error.error?.message || 'Erreur lors de l\'archivage de l\'actualité');
       }
     });
   }
@@ -323,12 +323,12 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
     this.actualiteService.supprimer(actualite.id).subscribe({
       next: () => {
-        this.notificationService.success('ActualitÃ© supprimÃ©e avec succÃ¨s');
+        this.notificationService.success('Actualité supprimée avec succès');
         this.closeDeleteModal();
         this.loadActualites();
       },
       error: (error) => {
-        this.notificationService.error(error.error?.message || 'Erreur lors de la suppression de l\'actualitÃ©');
+        this.notificationService.error(error.error?.message || 'Erreur lors de la suppression de l\'actualité');
       }
     });
   }
@@ -361,7 +361,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
   }
 
   canModifier(actualite: ActualiteAdmin): boolean {
-    // Seules les actualitÃ©s de l'admin (mutuelleId null) soumises peuvent Ãªtre modifiÃ©es
+    // Seules les actualités de l'admin (mutuelleId null) soumises peuvent Ãªtre modifiées
     return actualite.mutuelleId === null && actualite.statut === 'SOUMIS';
   }
 
@@ -391,7 +391,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
     const isExpired = this.isActualiteExpiree(actualite);
     if (isExpired) {
       return {
-        label: 'ExpirÃ©e',
+        label: 'Expirée',
         class: 'bg-red-50 text-red-700 ring-1 ring-red-600/20',
         icon: 'calendar-x'
       };
@@ -430,12 +430,12 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
 
     this.actualiteService.modifierDateValidite(actualite.id, nouvelleDateValue).subscribe({
       next: () => {
-        this.notificationService.success('Date de validitÃ© modifiÃ©e avec succÃ¨s');
+        this.notificationService.success('Date de validité modifiée avec succès');
         this.fermerModifierDateModal();
         this.loadActualites();
       },
       error: (error) => {
-        this.notificationService.error(error.error?.message || 'Erreur lors de la modification de la date de validitÃ©');
+        this.notificationService.error(error.error?.message || 'Erreur lors de la modification de la date de validité');
         this.isSubmittingDateValidite.set(false);
       }
     });
@@ -466,7 +466,7 @@ export class ActualitesListComponent implements OnInit, AfterViewInit {
       case 'MUTUELLE':
         return 'Mutuelle';
       case 'FEDERATION':
-        return 'FÃ©dÃ©ration';
+        return 'Fédération';
       case 'UNION':
         return 'Union';
       case 'STRUCTURE_APPUI':

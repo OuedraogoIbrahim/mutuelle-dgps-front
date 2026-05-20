@@ -42,18 +42,18 @@ export class InitiativeMutuelleFormComponent implements OnInit {
   federations: any[] = [];
   categories = ['COMMUNAUTAIRE', 'PROFESSIONNELLE'];
 
-  // Signaux pour les listes filtrÃ©es
+  // Signaux pour les listes filtrées
   filteredProvinces = signal<Province[]>([]);
   isAgreed = signal<boolean>(false);
   filteredCommunes = signal<Commune[]>([]);
 
-  // Computed pour afficher les provinces filtrÃ©es
+  // Computed pour afficher les provinces filtrées
   displayProvinces = computed(() => {
     const provinces = this.filteredProvinces();
     return provinces;
   });
   
-  // Computed pour afficher les communes filtrÃ©es
+  // Computed pour afficher les communes filtrées
   displayCommunes = computed(() => {
     const communes = this.filteredCommunes();
     return communes;
@@ -64,7 +64,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
     const type = this.route.snapshot.queryParamMap.get('type');
 
     if (!type || !['MUTUELLE', 'FEDERATION', 'UNION'].includes(type)) {
-      this.error = 'Type invalide. AcceptÃ©s: MUTUELLE, FEDERATION, UNION';
+      this.error = 'Type invalide. Acceptés: MUTUELLE, FEDERATION, UNION';
       return;
     }
 
@@ -308,7 +308,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
       this.form.get('numeroArrete')?.disable({ emitEvent: false });
     }
 
-    // Watch for isAgreed changes to enable/disable immatriculation and arrÃªtÃ© fields
+    // Watch for isAgreed changes to enable/disable immatriculation and arrÃªté fields
     this.form.get('isAgreed')?.valueChanges.subscribe((isAgreed: boolean) => {
       const immatControl = this.form.get('numeroImmatriculation');
       const arreteControl = this.form.get('numeroArrete');
@@ -362,7 +362,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
       this.form.get('numeroArrete')?.disable({ emitEvent: false });
     }
 
-    // Watch for isAgreed changes to enable/disable immatriculation and arrÃªtÃ© fields
+    // Watch for isAgreed changes to enable/disable immatriculation and arrÃªté fields
     this.form.get('isAgreed')?.valueChanges.subscribe((isAgreed: boolean) => {
       const immatControl = this.form.get('numeroImmatriculation');
       const arreteControl = this.form.get('numeroArrete');
@@ -397,27 +397,27 @@ export class InitiativeMutuelleFormComponent implements OnInit {
     const fieldLabels: Record<string, string> = {
       code: 'Code',
       nom: 'Nom',
-      abbreviation: 'AbrÃ©viation',
-      categorie: 'CatÃ©gorie',
+      abbreviation: 'Abréviation',
+      categorie: 'Catégorie',
       mail: 'Email',
       adresse: 'Adresse',
-      telephone: 'TÃ©lÃ©phone',
+      telephone: 'Téléphone',
       montantCotisation: 'Montant Cotisation',
-      dureeObservationMois: 'DurÃ©e Observation',
-      regionId: 'RÃ©gion',
+      dureeObservationMois: 'Durée Observation',
+      regionId: 'Région',
       provinceId: 'Province',
       communeId: 'Commune',
       structureAccompagnementId: 'Structure d\'accompagnement',
-      intitule: 'IntitulÃ©',
+      intitule: 'Intitulé',
       sigle: 'Sigle',
       email: 'Email',
-      nomPresident: 'Nom du PrÃ©sident',
-      prenomPresident: 'PrÃ©nom du PrÃ©sident',
-      telephonePresident: 'TÃ©lÃ©phone du PrÃ©sident',
-      numeroImmatriculation: 'NumÃ©ro Immatriculation',
-      numeroArrete: 'NumÃ©ro ArrÃªtÃ©',
-      federationId: 'FÃ©dÃ©ration',
-      abreviation: 'AbrÃ©viation'
+      nomPresident: 'Nom du Président',
+      prenomPresident: 'Prénom du Président',
+      telephonePresident: 'Téléphone du Président',
+      numeroImmatriculation: 'Numéro Immatriculation',
+      numeroArrete: 'Numéro ArrÃªté',
+      federationId: 'Fédération',
+      abreviation: 'Abréviation'
     };
 
     Object.keys(this.form.controls).forEach(key => {
@@ -429,7 +429,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
         } else if (control.hasError('email')) {
           this.notificationService.error(`${label} doit Ãªtre un email valide`);
         } else if (control.hasError('min')) {
-          this.notificationService.error(`${label} doit Ãªtre supÃ©rieur ou Ã©gal Ã  0`);
+          this.notificationService.error(`${label} doit Ãªtre supérieur ou égal Ã  0`);
         }
       }
     });
@@ -464,7 +464,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
       // Update
       this.initiativeMutuelleService.updateInitiativeMutuelle(id, payload, this.initiativeType!).subscribe({
         next: () => {
-          this.notificationService.success('Initiative mise Ã  jour avec succÃ¨s');
+          this.notificationService.success('Initiative mise Ã  jour avec succès');
           this.router.navigate(['/initiatives-mutuelles', id], {
             queryParams: { type: this.initiativeType }
           });
@@ -482,7 +482,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
       // Create
       this.initiativeMutuelleService.createInitiativeMutuelle(payload, this.initiativeType!).subscribe({
         next: (created: any) => {
-          this.notificationService.success('Initiative crÃ©Ã©e avec succÃ¨s');
+          this.notificationService.success('Initiative créée avec succès');
           this.router.navigate(['/initiatives-mutuelles', created.id], {
             queryParams: { type: this.initiativeType }
           });
@@ -490,7 +490,7 @@ export class InitiativeMutuelleFormComponent implements OnInit {
           this.cdr.detectChanges();
         },
         error: (err: any) => {
-          this.error = 'Erreur lors de la crÃ©ation. ' + (err.message || '');
+          this.error = 'Erreur lors de la création. ' + (err.message || '');
           this.notificationService.error(this.error);
           this.submitting = false;
           this.cdr.detectChanges();
@@ -512,9 +512,9 @@ export class InitiativeMutuelleFormComponent implements OnInit {
   getFormTitle(): string {
     if (!this.initiativeType) return '';
     const label = this.initiativeType === 'MUTUELLE' ? 'Initiative Mutuelle'
-                : this.initiativeType === 'FEDERATION' ? 'FÃ©dÃ©ration'
+                : this.initiativeType === 'FEDERATION' ? 'Fédération'
                 : 'Union';
-    return this.isEditMode ? `Modifier ${label}` : `CrÃ©er ${label}`;
+    return this.isEditMode ? `Modifier ${label}` : `Créer ${label}`;
   }
 }
 

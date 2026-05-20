@@ -68,7 +68,7 @@ export class ConventionFormComponent implements OnInit {
                 this.centresSante = data;
             },
             error: (err: any) => {
-                this.notificationService.error('Erreur lors du chargement des centres de santÃ©');
+                this.notificationService.error('Erreur lors du chargement des centres de santé');
             }
         });
     }
@@ -125,7 +125,7 @@ export class ConventionFormComponent implements OnInit {
         if (this.isEditMode && this.conventionId) {
             this.conventionService.update(this.conventionId, this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Convention modifiÃ©e avec succÃ¨s');
+                    this.notificationService.success('Convention modifiée avec succès');
                     this.router.navigate(['/conventions']);
                 },
                 error: (err: any) => {
@@ -136,11 +136,11 @@ export class ConventionFormComponent implements OnInit {
         } else {
             this.conventionService.create(this.formData).subscribe({
                 next: () => {
-                    this.notificationService.success('Convention crÃ©Ã©e avec succÃ¨s');
+                    this.notificationService.success('Convention créée avec succès');
                     this.router.navigate(['/conventions']);
                 },
                 error: (err: any) => {
-                    this.notificationService.error('Erreur lors de la crÃ©ation');
+                    this.notificationService.error('Erreur lors de la création');
                     this.loading = false;
                 }
             });

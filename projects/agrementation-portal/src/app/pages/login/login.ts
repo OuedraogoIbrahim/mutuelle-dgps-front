@@ -31,7 +31,7 @@ export class Login implements AfterViewInit, OnInit {
     }
 
     ngOnInit() {
-        // Si dÃ©jÃ  connectÃ©, rediriger vers le dashboard
+        // Si déjÃ  connecté, rediriger vers le dashboard
         if (this.authService.isLoggedIn()) {
             const user = this.authService.getCurrentUser();
             const role = user?.role?.nom;
@@ -76,7 +76,7 @@ export class Login implements AfterViewInit, OnInit {
                     }
                     
                     this.router.navigate([targetUrl]).then(
-                        success => console.log('âœ… Navigation rÃ©ussie:', success),
+                        success => console.log('âœ… Navigation réussie:', success),
                         error => console.error('âŒ Erreur navigation:', error)
                     );
                 },
@@ -87,7 +87,7 @@ export class Login implements AfterViewInit, OnInit {
                     } else if (err.status === 401) {
                         this.errorMessage = 'Email ou mot de passe incorrect.';
                     } else if (err.status === 0) {
-                        this.errorMessage = 'Impossible de se connecter au serveur. VÃ©rifiez que le backend est dÃ©marrÃ©.';
+                        this.errorMessage = 'Impossible de se connecter au serveur. Vérifiez que le backend est démarré.';
                     } else {
                         this.errorMessage = 'Une erreur est survenue lors de la connexion.';
                     }

@@ -78,7 +78,7 @@ export class MutuellesComponent implements OnInit {
   showToggleModal = false;
   mutuelleToToggle: Mutuelle | null = null;
 
-  // Computed pour les listes filtrÃ©es
+  // Computed pour les listes filtrées
   filteredRegions = computed(() => {
     const search = this.searchRegion().toLowerCase();
     if (!search) return this.regions;
@@ -112,7 +112,7 @@ export class MutuellesComponent implements OnInit {
     const filters: any = {};
     if (this.filterRegionId) filters.regionId = this.filterRegionId;
     if (this.filterUnionId) filters.unionId = this.filterUnionId;
-    // Convertir la chaÃ®ne "true"/"false" en boolÃ©en
+    // Convertir la chaîne "true"/"false" en booléen
     if (this.filterEstAgree) {
       filters.estAgree = this.filterEstAgree === 'true' ? true : (this.filterEstAgree === 'false' ? false : this.filterEstAgree);
     }
@@ -121,10 +121,10 @@ export class MutuellesComponent implements OnInit {
     if (this.filterNom) filters.nom = this.filterNom;
     if (this.filterType) filters.type = this.filterType;
 
-    // Utiliser la pagination avec 10 Ã©lÃ©ments par page
+    // Utiliser la pagination avec 10 éléments par page
     this.mutuelleService.getMutuelles(this.currentPage, this.pageSize, filters).subscribe({
       next: (response) => {
-        console.log('ðŸ“Š Structure de la rÃ©ponse:', {
+        console.log('ðŸ“Š Structure de la réponse:', {
           hasContent: !!response.content,
           hasPage: !!response.page,
           hasStats: !!(response as any).stats,
@@ -158,9 +158,9 @@ export class MutuellesComponent implements OnInit {
         let errorMessage = 'Erreur lors du chargement des mutuelles.';
         
         if (err.status === 0) {
-          errorMessage = 'âš ï¸ Impossible de se connecter au backend. VÃ©rifiez que le serveur est dÃ©marrÃ©.';
+          errorMessage = 'âš ï¸ Impossible de se connecter au backend. Vérifiez que le serveur est démarré.';
         } else if (err.status === 404) {
-          errorMessage = 'âŒ Endpoint non trouvÃ©. VÃ©rifiez que /api/v1/mutuelles existe.';
+          errorMessage = 'âŒ Endpoint non trouvé. Vérifiez que /api/v1/mutuelles existe.';
         } else if (err.status === 500) {
           errorMessage = 'âŒ Erreur serveur. Consultez les logs du backend.';
         } else if (err.error?.message) {
@@ -179,8 +179,8 @@ export class MutuellesComponent implements OnInit {
   }
 
   loadReferenceData() {
-    // Ne plus charger les donnÃ©es rÃ©fÃ©rentielles sur la page de liste
-    // Elles sont chargÃ©es uniquement dans le formulaire
+    // Ne plus charger les données référentielles sur la page de liste
+    // Elles sont chargées uniquement dans le formulaire
   }
 
   loadRegions() {
@@ -252,7 +252,7 @@ export class MutuellesComponent implements OnInit {
       filtered = filtered.filter(m => m.statut === this.statutFilter);
     }
     
-    // Filtre par agrÃ©ment
+    // Filtre par agrément
     if (this.agreementFilter === 'agreee') {
       filtered = filtered.filter(m => m.estAgreee === true);
     } else if (this.agreementFilter === 'non_agreee') {
@@ -264,7 +264,7 @@ export class MutuellesComponent implements OnInit {
       filtered = filtered.filter(m => m.union?.id === this.unionFilter);
     }
     
-    // Filtre par rÃ©gion
+    // Filtre par région
     if (this.regionFilter) {
       filtered = filtered.filter(m => m.region?.id === this.regionFilter);
     }
@@ -303,8 +303,8 @@ export class MutuellesComponent implements OnInit {
     this.mutuelleService.toggleStatut(this.mutuelleToToggle.id).subscribe({
       next: (updated) => {
         this.closeToggleModal();
-        const newStatut = updated.statut === 'ACTIVE' ? 'activÃ©e' : 'dÃ©sactivÃ©e';
-        this.notificationService.success(`Mutuelle ${newStatut} avec succÃ¨s`);
+        const newStatut = updated.statut === 'ACTIVE' ? 'activée' : 'désactivée';
+        this.notificationService.success(`Mutuelle ${newStatut} avec succès`);
         this.loadMutuelles();
       },
       error: (err: any) => {

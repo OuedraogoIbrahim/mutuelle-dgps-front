@@ -50,7 +50,7 @@ export class Dashboard implements OnInit {
                 this.loading.set(false);
             },
             error: (error) => {
-                this.error.set('Impossible de charger les mutuelles. Veuillez rÃ©essayer.');
+                this.error.set('Impossible de charger les mutuelles. Veuillez réessayer.');
                 this.loading.set(false);
             }
         });

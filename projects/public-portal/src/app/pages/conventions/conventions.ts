@@ -25,7 +25,7 @@ export class ConventionsComponent implements OnInit {
   error = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
-  // Modale Ã©tat
+  // Modale état
   showCreateModal = signal(false);
   showDetailModal = signal(false);
   selectedConvention = signal<ConventionUnionResponse | null>(null);
@@ -106,7 +106,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Charge la liste des centres de santÃ©
+   * Charge la liste des centres de santé
    */
   loadCentresSante() {
     this.conventionService.getCentresSante().subscribe({
@@ -119,7 +119,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Charge la liste des fÃ©dÃ©rations
+   * Charge la liste des fédérations
    */
   loadFederations() {
     this.conventionService.getFederations().subscribe({
@@ -132,7 +132,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Ouvre la modale de crÃ©ation
+   * Ouvre la modale de création
    */
   openCreateModal() {
     this.resetFormData();
@@ -140,7 +140,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Ferme la modale de crÃ©ation
+   * Ferme la modale de création
    */
   closeCreateModal() {
     this.showCreateModal.set(false);
@@ -148,7 +148,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * RÃ©initialise les donnÃ©es du formulaire
+   * Réinitialise les données du formulaire
    */
   resetFormData() {
     this.formData.set({
@@ -176,7 +176,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * GÃ¨re la sÃ©lection de fichier
+   * Gère la sélection de fichier
    */
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -185,13 +185,13 @@ export class ConventionsComponent implements OnInit {
       
       // Valider format PDF
       if (file.type !== 'application/pdf') {
-        this.error.set('Seuls les fichiers PDF sont acceptÃ©s');
+        this.error.set('Seuls les fichiers PDF sont acceptés');
         return;
       }
       
       // Valider taille (max 10 MB)
       if (file.size > 10 * 1024 * 1024) {
-        this.error.set('La taille du fichier ne doit pas dÃ©passer 10 MB');
+        this.error.set('La taille du fichier ne doit pas dépasser 10 MB');
         return;
       }
       
@@ -205,7 +205,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Bascule la sÃ©lection d'un centre de santÃ©
+   * Bascule la sélection d'un centre de santé
    */
   toggleCentre(centreId: string) {
     const currentFormData = this.formData();
@@ -225,7 +225,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Bascule la sÃ©lection d'une fÃ©dÃ©ration
+   * Bascule la sélection d'une fédération
    */
   toggleFederation(federationId: string) {
     const currentFormData = this.formData();
@@ -245,7 +245,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * CrÃ©e une nouvelle convention
+   * Crée une nouvelle convention
    */
   createConvention() {
     if (!this.isFormValid()) {
@@ -267,7 +267,7 @@ export class ConventionsComponent implements OnInit {
     this.conventionService.create(dto, this.formData().fichier || undefined).subscribe({
       next: (response) => {
         this.isSubmitting.set(false);
-        this.successMessage.set('Convention crÃ©Ã©e avec succÃ¨s');
+        this.successMessage.set('Convention créée avec succès');
         this.closeCreateModal();
         this.loadConventions(0);
         
@@ -276,7 +276,7 @@ export class ConventionsComponent implements OnInit {
         }, 3000);
       },
       error: (err) => {
-        const errorMsg = err.error?.message || 'Erreur lors de la crÃ©ation de la convention';
+        const errorMsg = err.error?.message || 'Erreur lors de la création de la convention';
         this.error.set(errorMsg);
         this.isSubmitting.set(false);
       }
@@ -284,7 +284,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Ouvre la modale de dÃ©tail
+   * Ouvre la modale de détail
    */
   openDetailModal(convention: ConventionUnionResponse) {
     this.selectedConvention.set(convention);
@@ -292,7 +292,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * Ferme la modale de dÃ©tail
+   * Ferme la modale de détail
    */
   closeDetailModal() {
     this.showDetailModal.set(false);
@@ -303,11 +303,11 @@ export class ConventionsComponent implements OnInit {
    * Bascule le statut actif/inactif d'une convention
    */
   toggleActif(convention: ConventionUnionResponse) {
-    if (confirm('ÃŠtes-vous sÃ»r de vouloir modifier l\'Ã©tat actif de cette convention ?')) {
+    if (confirm('ÃŠtes-vous sÃ»r de vouloir modifier l\'état actif de cette convention ?')) {
       this.conventionService.toggleActif(convention.id).subscribe({
         next: (response) => {
           this.successMessage.set(
-            response.estActif ? 'Convention activÃ©e avec succÃ¨s' : 'Convention dÃ©sactivÃ©e avec succÃ¨s'
+            response.estActif ? 'Convention activée avec succès' : 'Convention désactivée avec succès'
           );
           this.loadConventions(this.currentPage());
           
@@ -319,7 +319,7 @@ export class ConventionsComponent implements OnInit {
           const errorMsg = err.error?.message || 'Erreur lors de la modification du statut';
           this.error.set(errorMsg);
           
-          // Recharger pour avoir l'Ã©tat correct
+          // Recharger pour avoir l'état correct
           this.loadConventions(this.currentPage());
           
           setTimeout(() => {
@@ -337,7 +337,7 @@ export class ConventionsComponent implements OnInit {
     if (confirm('ÃŠtes-vous sÃ»r de vouloir supprimer cette convention ?')) {
       this.conventionService.delete(convention.id).subscribe({
         next: () => {
-          this.successMessage.set('Convention supprimÃ©e avec succÃ¨s');
+          this.successMessage.set('Convention supprimée avec succès');
           this.loadConventions(0);
           
           setTimeout(() => {
@@ -357,7 +357,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * TÃ©lÃ©charge le fichier d'une convention
+   * Télécharge le fichier d'une convention
    */
   downloadFile(convention: ConventionUnionResponse) {
     if (!convention.fichierConvention) {
@@ -377,7 +377,7 @@ export class ConventionsComponent implements OnInit {
         window.URL.revokeObjectURL(url);
       },
       error: (err) => {
-        this.error.set('Erreur lors du tÃ©lÃ©chargement du fichier');
+        this.error.set('Erreur lors du téléchargement du fichier');
       }
     });
   }
@@ -391,7 +391,7 @@ export class ConventionsComponent implements OnInit {
   }
 
   /**
-   * RÃ©initialise les filtres
+   * Réinitialise les filtres
    */
   resetFilters() {
     this.filterReference.set('');
