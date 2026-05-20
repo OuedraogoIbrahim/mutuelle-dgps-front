@@ -280,6 +280,7 @@ export const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
  * Liste des types de documents requis (tous obligatoires) - Portail Public
  */
 export const DOCUMENTS_REQUIS: TypeDocumentAgrement[] = [
+  TypeDocumentAgrement.DEMANDE_AGREMENT,
   TypeDocumentAgrement.PROCES_VERBAL_AG,
   TypeDocumentAgrement.RAPPORT_FAISABILITE,
   TypeDocumentAgrement.STATUTS_MUTUELLE,
