@@ -40,8 +40,7 @@ export interface InitiativesMutuellsListResponse {
 })
 export class InitiativeMutuelleService {
   private http = inject(HttpClient);
-  private API_URL = 'http://localhost:8080/api/v1/initiatives-mutuelles';
-  private apiBaseUrl = inject(API_BASE_URL, { optional: true }) || 'http://localhost:8080/api/v1';
+  private readonly API_URL = inject(API_BASE_URL);
 
   constructor() {
   }
@@ -64,7 +63,7 @@ export class InitiativeMutuelleService {
       if (filters.size !== undefined) params.size = filters.size.toString();
       if (filters.sort) params.sort = filters.sort;
     }
-    return this.http.get<InitiativesMutuellsListResponse>(`${this.API_URL}`, { params });
+    return this.http.get<InitiativesMutuellsListResponse>(`${this.API_URL}/initiatives-mutuelles`, { params });
   }
 
   // Récupérer la liste paginée avec recherche avancée
@@ -87,43 +86,43 @@ export class InitiativeMutuelleService {
       if (filters.size !== undefined) params.size = filters.size.toString();
       if (filters.sort) params.sort = filters.sort;
     }
-    return this.http.get<any>(`${this.API_URL}/search`, { params });
+    return this.http.get<any>(`${this.API_URL}/initiatives-mutuelles/search`, { params });
   }
 
   // Récupérer une initiative mutualiste par ID avec le type
   getInitiativeMutuellById(id: string, type: string): Observable<any> {
-    return this.http.get<any>(`${this.API_URL}/${id}`, { 
+    return this.http.get<any>(`${this.API_URL}/initiatives-mutuelles/${id}`, { 
       params: { type }
     });
   }
 
   // Modifier une initiative mutualiste avec le type
   updateInitiativeMutuelle(id: string, data: any, type: string): Observable<any> {
-    return this.http.put<any>(`${this.API_URL}/${id}`, data, { 
+    return this.http.put<any>(`${this.API_URL}/initiatives-mutuelles/${id}`, data, { 
       params: { type }
     });
   }
 
   // Supprimer une initiative mutualiste
   deleteInitiativeMutuelle(id: string): Observable<any> {
-    return this.http.delete(`${this.API_URL}/${id}`);
+    return this.http.delete(`${this.API_URL}/initiatives-mutuelles/${id}`);
   }
 
   // Créer une nouvelle initiative mutualiste avec le type
   createInitiativeMutuelle(data: any, type: string): Observable<any> {
-    return this.http.post<any>(`${this.API_URL}`, data, { 
+    return this.http.post<any>(`${this.API_URL}/initiatives-mutuelles`, data, { 
       params: { type }
     });
   }
 
   // Récupérer toutes les initiatives (non paginé)
   getAllInitiativesMutuelles(): Observable<Mutuelle[]> {
-    return this.http.get<Mutuelle[]>(`${this.API_URL}/all`);
+    return this.http.get<Mutuelle[]>(`${this.API_URL}/initiatives-mutuelles/all`);
   }
 
   // Récupérer toutes les fédérations
   getAllFederations(): Observable<any[]> {
-    const url = `${this.apiBaseUrl}/federations`;
+    const url = `${this.API_URL}/federations`;
     return this.http.get<any>(url).pipe(
       map(response => {
         // Handle both paginated response and direct array
@@ -135,7 +134,7 @@ export class InitiativeMutuelleService {
 
   // Récupérer toutes les provinces
   getAllProvinces(): Observable<Province[]> {
-    const url = `${this.apiBaseUrl}/provinces`;
+    const url = `${this.API_URL}/provinces`;
     return this.http.get<Province[]>(url).pipe(
       map(data => {
         return data || [];
@@ -145,7 +144,7 @@ export class InitiativeMutuelleService {
 
   // Récupérer toutes les communes
   getAllCommunes(): Observable<Commune[]> {
-    const url = `${this.apiBaseUrl}/communes`;
+    const url = `${this.API_URL}/communes`;
     const params = new HttpParams().set('page', '0').set('size', '1000');
     return this.http.get<any>(url, { params }).pipe(
       tap(response => {
