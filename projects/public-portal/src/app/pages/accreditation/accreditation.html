@@ -79,7 +79,7 @@
       @if (selectedDemandType() === 'mutuelle') {
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          1. Informations générales
+          {{ getSectionHeading('general') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="md:col-span-2">
@@ -165,7 +165,7 @@
       <!-- Section 2: Localisation -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          2. Localisation
+          {{ getSectionHeading('localisation') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
@@ -227,7 +227,7 @@
       <!-- Section 3: Paramètres -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          3. Paramètres financiers et opérationnels
+          {{ getSectionHeading('settings') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
@@ -262,7 +262,7 @@
       <!-- Section 4: Informations légales -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          4. Informations légales
+          {{ getSectionHeading('legal') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
@@ -313,7 +313,7 @@
       @if (selectedDemandType() === 'federation') {
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          1. Informations générales
+          {{ getSectionHeading('general') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="md:col-span-2">
@@ -397,7 +397,7 @@
       <!-- Président -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          2. Informations du Président
+          {{ getSectionHeading('president') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
@@ -450,7 +450,7 @@
       <!-- Section 3: Informations légales -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          3. Informations légales
+          {{ getSectionHeading('legal') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
@@ -501,7 +501,7 @@
       @if (selectedDemandType() === 'union') {
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          1. Informations générales
+          {{ getSectionHeading('general') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="md:col-span-2">
@@ -609,7 +609,7 @@
       <!-- Section 3: Informations légales -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          3. Informations légales
+          {{ getSectionHeading('legal') }}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
@@ -658,7 +658,7 @@
       <!-- Section 4: Membres du Conseil d'Administration -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          5. Membres du Conseil d'Administration
+          {{ getSectionHeading('council') }}
         </h2>
         <p class="text-sm text-slate-600 mb-4">
           Ajoutez les membres du conseil d'administration (au moins un membre requis). Tous les champs sont obligatoires.
@@ -821,7 +821,7 @@
       <!-- Section 5: Membres de l'Organe de Contrôle -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          6. Membres de l'Organe de Contrôle
+          {{ getSectionHeading('control') }}
         </h2>
         <p class="text-sm text-slate-600 mb-4">
           Ajoutez les membres de l'organe de contrôle (optionnel). Tous les champs sont obligatoires.
@@ -978,10 +978,10 @@
         </button>
       </div>
 
-      <!-- Section 6: Documents requis -->
+      <!-- Section documents -->
       <div class="mb-8">
         <h2 class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b-2 border-primary/20">
-          7. Documents requis
+          {{ getSectionHeading('documents') }}
         </h2>
         <p class="text-sm text-slate-600 mb-4">
           Tous les documents doivent être au format PDF uniquement (max 10 MB chacun)

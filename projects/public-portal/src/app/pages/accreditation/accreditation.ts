@@ -105,6 +105,58 @@ export class Accreditation implements OnInit {
   acceptedFormats = ACCEPTED_FILE_FORMATS;
   maxFileSize = MAX_FILE_SIZE;
 
+  private readonly sectionOrderByDemandType: Record<'mutuelle' | 'federation' | 'union', string[]> = {
+    mutuelle: ['general', 'localisation', 'settings', 'legal', 'council', 'control', 'documents'],
+    federation: ['general', 'president', 'legal', 'council', 'control', 'documents'],
+    union: ['general', 'legal', 'council', 'control', 'documents']
+  };
+
+  private readonly sectionTitlesByDemandType: Record<'mutuelle' | 'federation' | 'union', Record<string, string>> = {
+    mutuelle: {
+      general: 'Informations générales',
+      localisation: 'Localisation',
+      settings: 'Paramètres financiers et opérationnels',
+      legal: 'Informations légales',
+      council: 'Membres du Conseil d\'Administration',
+      control: 'Membres de l\'Organe de Contrôle',
+      documents: 'Documents requis'
+    },
+    federation: {
+      general: 'Informations générales',
+      president: 'Informations du Président',
+      legal: 'Informations légales',
+      council: 'Membres du Conseil d\'Administration',
+      control: 'Membres de l\'Organe de Contrôle',
+      documents: 'Documents requis'
+    },
+    union: {
+      general: 'Informations générales',
+      legal: 'Informations légales',
+      council: 'Membres du Conseil d\'Administration',
+      control: 'Membres de l\'Organe de Contrôle',
+      documents: 'Documents requis'
+    }
+  };
+
+  getSectionHeading(sectionKey: string): string {
+    const sectionNumber = this.getSectionNumber(sectionKey);
+    const sectionTitle = this.getSectionTitle(sectionKey);
+
+    return sectionNumber > 0 && sectionTitle ? `${sectionNumber}. ${sectionTitle}` : sectionTitle;
+  }
+
+  private getSectionNumber(sectionKey: string): number {
+    const currentOrder = this.sectionOrderByDemandType[this.selectedDemandType()];
+    const index = currentOrder.indexOf(sectionKey);
+
+    return index >= 0 ? index + 1 : 0;
+  }
+
+  private getSectionTitle(sectionKey: string): string {
+    const titles = this.sectionTitlesByDemandType[this.selectedDemandType()];
+    return titles[sectionKey] ?? '';
+  }
+
   ngOnInit() {
     this.initForm();
     this.updateValidators(this.selectedDemandType());
