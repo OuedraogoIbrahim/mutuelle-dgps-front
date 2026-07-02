@@ -4,12 +4,15 @@
     <div class="container mx-auto min-h-[80px] px-5 sm:px-10 flex items-center gap-4">
         <!-- Logo -->
         <a routerLink="/" class="flex items-center gap-3 flex-shrink-0">
-            <img src="assets/images/logo/armoirie.png" alt="Armoirie du Burkina Faso"
-                class="h-12 w-auto object-contain drop-shadow-sm">
-            <div class="font-bold text-xl text-slate-800 tracking-tight">
-                {{ config().nom_application || 'SAPROMUS/MSP' }}
-            </div>
-        </a>
+    <img src="assets/images/logo/armoirie.png" alt="Armoirie du Burkina Faso"
+        class="h-12 w-auto object-contain drop-shadow-sm">
+    <div class="flex flex-col">
+        <div class="font-bold text-xl text-slate-800 tracking-tight">
+            {{ config().nom_application || 'SAPROMUS' }}
+        </div>
+        <span class="text-xs text-slate-500">Ministère des serviteurs du peuple</span>
+    </div>
+    </a>
 
         <!-- Desktop Menu -->
         <nav class="hidden lg:flex items-center gap-2 flex-wrap">
