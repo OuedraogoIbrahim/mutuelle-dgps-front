@@ -30,4 +30,16 @@ export class RegionService {
     deleteRegion(id: string): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/regions/${id}`);
     }
+
+    exportExcel(): Observable<Blob> {
+        return this.http.get(`${this.API_URL}/regions/export/excel`, {
+            responseType: 'blob'
+        });
+    }
+
+    importExcel(file: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post<any>(`${this.API_URL}/regions/import/excel`, formData);
+    }
 }

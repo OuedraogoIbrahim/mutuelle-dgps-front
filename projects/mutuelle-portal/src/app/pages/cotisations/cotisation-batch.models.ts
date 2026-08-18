@@ -32,6 +32,11 @@ export interface CotisationCreated {
   datePaiement: string;
   dateDebutSoins: string;
   montantCotisation: number;
+  montantPaye?: number;
+  fraisSupplementaires?: number;
+  fraisSupplementairesAppliques?: boolean;
+  nombreMaxMembres?: number;
+  nombreMembresPrisEnCompte?: number;
   statut: string;
   annee: number;
 }

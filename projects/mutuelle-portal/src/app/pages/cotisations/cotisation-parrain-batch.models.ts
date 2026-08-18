@@ -25,6 +25,10 @@ export interface CotisationParrainCreated {
   dateDebutSoins: string;
   montantCotisation: number;
   montantPaye: number;
+  fraisSupplementaires?: number;
+  fraisSupplementairesAppliques?: boolean;
+  nombreMaxMembres?: number;
+  nombreMembresPrisEnCompte?: number;
   statut: string;
   annee: number;
 }

@@ -30,4 +30,16 @@ export class ProvinceService {
     deleteProvince(id: string): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/provinces/${id}`);
     }
+
+    exportExcel(): Observable<Blob> {
+        return this.http.get(`${this.API_URL}/provinces/export/excel`, {
+            responseType: 'blob'
+        });
+    }
+
+    importExcel(file: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post<any>(`${this.API_URL}/provinces/import/excel`, formData);
+    }
 }

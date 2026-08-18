@@ -1,10 +1,12 @@
-﻿import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommuneService } from '../../services/commune.service';
 import { Commune, PagedResponse } from '../../models/commune.models';
 import { NotificationService } from 'ui-kit';
+
+type ImportResult = { success: boolean; message: string; createdCount: number; updatedCount: number; skippedCount: number; errors: string[] };
 
 @Component({
   selector: 'app-commune-list',
@@ -23,6 +25,15 @@ export class CommuneListComponent implements OnInit {
 
   showDeleteModal = false;
   communeToDelete: Commune | null = null;
+
+  // Import Excel
+  showImportModal = false;
+  importFile: File | null = null;
+  importLoading = false;
+  importResult: ImportResult | null = null;
+
+  // Export Excel
+  exportLoading = false;
 
   private communeService = inject(CommuneService);
   private router = inject(Router);
@@ -43,7 +54,7 @@ export class CommuneListComponent implements OnInit {
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error = 'Impossible de charger les communes.';
         this.loading = false;
         this.cdr.detectChanges();
@@ -89,7 +100,7 @@ export class CommuneListComponent implements OnInit {
         this.notificationService.success('Commune supprimée avec succès');
         this.loadCommunes();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error = err.error?.message || 'Impossible de supprimer la commune.';
         this.notificationService.error(this.error);
         this.loading = false;
@@ -102,5 +113,80 @@ export class CommuneListComponent implements OnInit {
   createCommune() {
     this.router.navigate(['/communes/new']);
   }
-}
 
+  // ── Export Excel ──────────────────────────────────────────────────────────
+
+  exportExcel() {
+    this.exportLoading = true;
+    this.communeService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'communes.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.exportLoading = false;
+        this.notificationService.success('Export Excel réalisé avec succès');
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        this.exportLoading = false;
+        this.notificationService.error(err.error?.message || 'Erreur lors de l\'export Excel.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  // ── Import Excel ──────────────────────────────────────────────────────────
+
+  openImportModal() {
+    this.showImportModal = true;
+    this.importFile = null;
+    this.importResult = null;
+  }
+
+  closeImportModal() {
+    this.showImportModal = false;
+    this.importFile = null;
+    this.importResult = null;
+  }
+
+  onImportFileChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.importFile = input.files?.[0] ?? null;
+    this.importResult = null;
+  }
+
+  confirmImport() {
+    if (!this.importFile) return;
+    this.importLoading = true;
+    this.importResult = null;
+    this.communeService.importExcel(this.importFile).subscribe({
+      next: (res: any) => {
+        this.importLoading = false;
+        this.importResult = res as ImportResult;
+        if (res.success) {
+          this.notificationService.success(res.message || 'Import réalisé avec succès');
+          this.loadCommunes();
+        } else {
+          this.notificationService.error(res.message || 'Des erreurs sont survenues lors de l\'import.');
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        this.importLoading = false;
+        this.importResult = {
+          success: false,
+          message: err.error?.message || 'Erreur lors de l\'import Excel.',
+          createdCount: 0,
+          updatedCount: 0,
+          skippedCount: 0,
+          errors: err.error?.errors || []
+        };
+        this.notificationService.error(this.importResult!.message);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+}
